@@ -1821,7 +1821,7 @@ function endScreen(g){
   let extra='',mastExtra='';
   if(ST.mode==='ai'&&!ST.recorded&&g.winner!==null){
     ST.recorded=true;
-    if(won&&(ST.kind==='mission'||ST.kind==='draft')){const tm=ST.lastTeams[ST.seat];const mx=PF.addMastery(ST.me,tm);PF.save();mastExtra=mastHTML(tm,mx);}
+    if(won&&(ST.kind==='mission'||ST.kind==='draft')){const rp=ST.kind==='mission'&&ST.me.missions[ST.mission.id]&&ST.me.missions[ST.mission.id].done;if(rp){mastExtra='<p class="mt">🔁 Missão já concluída: não rende maestria de novo.</p>';}else{const tm=ST.lastTeams[ST.seat];const mx=PF.addMastery(ST.me,tm);PF.save();mastExtra=mastHTML(tm,mx);}}
     if(ST.kind==='mission'){
       if(won){const r=PF.completeMission(ST.me,ST.mission);PF.save();extra=resultHTML(r,'mission');}
       else extra='<p class="mt">Missão não concluída. Tente de novo!</p>';
