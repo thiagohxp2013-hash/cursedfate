@@ -1003,7 +1003,7 @@ const TRACK=[[10,'a_c_arqueiro'],[25,'f_bronze'],[40,'a_c_mago'],[60,'t_estrateg
 const RANKS=[[0,'Bronze','🥉'],[100,'Prata','🥈'],[250,'Ouro','🥇'],[450,'Platina','💠'],[750,'Diamante','💎'],[1100,'Mestre','🔮'],[1600,'Lenda','👑']];
 const GAIN={easy:8,adv:12,master:18};
 const STARTERS=['velho','prime','vrar','mineiro','guerreiro','fazendeiro','slime','mago','anjo','jane','impacto','gigantoave','curildo','cresciboca','arqueiro','arqueiroe','coelho','hipo','guerreiroe','goblin','alves','minhoca','novato'];
-const SHOP_CARDS={leo:750,princesa:750,atlas:500,ella:500,brobos:300,guardi:300,edu:150,valentina:150};
+const SHOP_CARDS={leo:750,princesa:750,atlas:500,ella:500,brobos:300,guardi:300,edu:150,valentina:150,get tim(){return Date.now()>=EARLY_T0+EARLY_MS?500:0;}};
 const CAMPAIGN={m6:'morte',m7:'magoe',m8:'salamandra',m24:'futuro',m36:'gobe'};
 const COIN={'Fácil':15,'Médio':30,'Difícil':50,'Lendária':150};
 const LEGACY={},SHOPITEMS=[];
@@ -1101,8 +1101,8 @@ function hasCard(p,id){return !p||p.guest||!Array.isArray(p.cards)||p.cards.incl
 function earlyLeft(p){if(!p||p.guest)return 0;const n=Date.now();if(n<EARLY_T0)return 0;return Math.max(0,EARLY_T0+EARLY_MS-n);}
 function earlyDone(p){return EARLY.filter(i=>p.missions&&p.missions[i]&&p.missions[i].done).length;}
 function cardHow(id){
- if(id==='tim')return 'Acesso antecipado: vença as 3 missões em 24h';
  if(SHOP_CARDS[id])return 'Loja: '+SHOP_CARDS[id]+' moedas';
+ if(id==='tim')return 'Acesso antecipado: vença as 3 missões em 24h';
  for(const k in CAMPAIGN)if(CAMPAIGN[k]===id){const m=MISSIONS.find(x=>x.id===k);return 'Campanha: missão '+(m?m.name:k);}
  return '';
 }
@@ -1467,7 +1467,7 @@ const NEWS_V='11.1';
 function newsNew(){try{return localStorage.getItem('cf_news')!==NEWS_V;}catch(e){return false;}}
 function newsHTML(){
   return `<div class="newsb"><h3>📰 Novidades · v${NEWS_V}</h3>
-  <div class="nw"><b>🦆 Acesso antecipado: Tim e Pato</b><p>Nova aba em Missões, disponível só por 24h a partir da liberação desta atualização. Vença as 3 missões para ganhar o Tim e Pato, que ataca duas vezes por turno.</p></div>
+  <div class="nw"><b>🦆 Acesso antecipado: Tim e Pato</b><p>Nova aba em Missões, disponível só por 24h a partir da liberação desta atualização. Vença as 3 missões para ganhar o Tim e Pato, que ataca duas vezes por turno. Depois, ele passa a ser vendido na loja por 500 🪙.</p></div>
   <div class="nw"><b>🎨 Skins</b><p>Novas artes alternativas para vários personagens. Compre na loja (aba Skins, de 80 a 200 🪙) ou ganhe nas missões Difíceis da campanha. Troque a skin na aba Cartas, tocando no personagem.</p></div>
   <div class="nw"><b>🎨 Novas imagens</b><p>Todos os personagens ganharam novas artes com fundo transparente, nas cartas e nos ícones de perfil.</p></div>
   <div class="nw"><b>🛒 Loja</b><p>Gaste suas 🪙 moedas em cartas novas, molduras e fotos de perfil. As cartas mais caras custam no máximo 750.</p></div>
@@ -2054,7 +2054,7 @@ function shopHTML(){
   const tabs=[['cards','Cartas'],['skin','Skins'],['avatar','Avatares'],['frame','Molduras'],['title','Títulos']].map(([k,l])=>`<button class="seg ${tab===k?'on':''}" data-act="stab" data-v="${k}">${l}</button>`).join('');
   let body='';
   if(tab==='cards'){
-    const ids=Object.keys(PF.SHOP_CARDS).sort((a,b)=>PF.SHOP_CARDS[a]-PF.SHOP_CARDS[b]);
+    const ids=Object.keys(PF.SHOP_CARDS).filter(k=>PF.SHOP_CARDS[k]).sort((a,b)=>PF.SHOP_CARDS[a]-PF.SHOP_CARDS[b]);
     body=`<p class="hint">Cartas bloqueadas só entram nos seus drafts depois de liberadas. As de campanha vêm de missões.</p><div class="grid">`+ids.concat(Object.values(PF.CAMPAIGN)).map(id=>{const own=PF.hasCard(p,id),pr=PF.SHOP_CARDS[id];
       return libTile(id,{act:(own||!pr)?'openCard':'buyCard',cls:own?'taken':(pr?'':'locked'),tag:own?'✔ Sua':(pr?'🪙 '+pr:'🔒 Campanha'),tagc:own?'me':''});}).join('')+`</div>`;
   }else if(tab==='skin'){
