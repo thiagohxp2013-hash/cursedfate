@@ -251,6 +251,8 @@ input{-webkit-user-select:text;user-select:text;font:inherit;color:#fff;backgrou
 .lib.locked{opacity:.55;filter:grayscale(.7)}
 .shi{display:flex;align-items:center;gap:10px;background:#241545;border-radius:12px;padding:8px 10px;margin:6px 0;position:relative}.shi .shv{flex:1;display:flex;align-items:center;gap:8px}.shi.hot{outline:2px solid #ffd36a}.shi .off{position:absolute;top:-8px;right:8px;background:#ffd36a;color:#3a2a08;border-radius:8px;padding:1px 7px;font-size:11px;font-weight:700}.shi.own{opacity:.6}
 .sm{padding:6px 12px;min-width:84px}
+
+.gear.news{right:62px;font-size:20px}.gear .dot{position:absolute;top:5px;right:5px;width:11px;height:11px;border-radius:50%;background:#ff4d6a;border:2px solid #2a1a4a}.newsb{max-height:60vh;overflow:auto;text-align:left}.nw{background:#241540;border-radius:10px;padding:8px 10px;margin:8px 0}.nw b{color:#ffd36a}.nw p{margin:3px 0 0;font-size:13px;line-height:1.35}
 </style></head>
 <body><script src="js/neutralino.js"></script><div id="app"></div><div id="modal"></div>
 <script>// Cursed Fate — motor do jogo (geradores: o mesmo código roda para IA, simulação e jogador humano)
@@ -1405,10 +1407,22 @@ function render(){const _fx=document.getElementById('fx');if(_fx&&ST.screen!=='b
   if(pv===ST.screen&&ST.screen!=='battle')window.scrollTo(0,sy);
   syncMusic();
 }
+const NEWS_V='10.3';
+function newsNew(){try{return localStorage.getItem('cf_news')!==NEWS_V;}catch(e){return false;}}
+function newsHTML(){
+  return `<div class="newsb"><h3>📰 Novidades · v${NEWS_V}</h3>
+  <div class="nw"><b>🛒 Loja</b><p>Gaste suas 🪙 moedas em cartas novas, molduras e fotos de perfil. As cartas mais caras custam no máximo 750.</p></div>
+  <div class="nw"><b>🔓 Desbloqueio de personagens</b><p>Você começa com uma boa parte das cartas. As outras são liberadas na loja ou ao vencer missões da campanha. Nos modos Personalizado e IA vs IA, todos os personagens ficam liberados. No online, o anfitrião escolhe se vale todas as cartas ou só as que cada um tem.</p></div>
+  <div class="nw"><b>🪙 Moedas</b><p>Ganhe moedas em partidas e missões: fáceis 15, médias 30, difíceis 50, lendárias 150 e campanha 60. Contas antigas receberam 25 moedas de compensação.</p></div>
+  <div class="nw"><b>📅 Missões do dia</b><p>5 missões por dia, com 2 trocas grátis e depois 20 moedas por troca. Missões já concluídas ficam salvas no arquivo para jogar de novo.</p></div>
+  <div class="nw"><b>☁️ Backup com senha</b><p>No Perfil, crie um backup com nome e senha e recupere seu progresso em qualquer aparelho.</p></div>
+  <div class="nw"><b>🔄 Atualização automática</b><p>O app baixa as novidades sozinho quando abre com internet.</p></div>
+  <button class="big" data-act="newsOk"><b>Entendi</b></button></div>`;
+}
 function homeHTML(){
   const seg=(key,val,lab)=>`<button class="seg ${ST[key]===val?'on':''}" data-act="set" data-k="${key}" data-v="${val}">${lab}</button>`;
   const mp=ST.me,rk=PF.rankOf(mp.points);const dd=PF.daily(mp),dn=dd.slots.filter(s=>s.done).length;
-  return `<div class="home"><span class="coins" data-act="shop">🪙 ${mp.coins}</span><button class="gear" data-act="cfg" aria-label="Configurações">⚙️</button><div class="logo"><span>Cursed Fate</span><small>Coliseu</small></div>
+  return `<div class="home"><span class="coins" data-act="shop">🪙 ${mp.coins}</span><button class="gear" data-act="cfg" aria-label="Configurações">⚙️</button><button class="gear news" data-act="news" aria-label="Novidades">📰${newsNew()?'<i class="dot"></i>':''}</button><div class="logo"><span>Cursed Fate</span><small>Coliseu</small></div>
   <div class="pstrip" data-act="profile">${PF.profCard(mp,img,{size:54})}<div class="pbar"><i style="width:${rk.pct}%"></i></div><small class="hint c">Toque para editar seu perfil e ver desbloqueáveis</small></div>
   <div class="menu">
    <button class="big" data-act="startVS"><b>⚔️ VS</b><small>Jogo de verdade: draft alternado e batalha</small></button>
@@ -2345,6 +2359,8 @@ document.addEventListener('click',async e=>{
   if(act==='viewProf'){viewProf(el.dataset.id);return;}
   if(act==='favOpen'){favPicker();return;}
   if(act==='setFav'){PF.setFav(ST.me,el.dataset.id);PF.save();closeModal();render();return;}
+  if(act==='news'){try{localStorage.setItem('cf_news',NEWS_V);}catch(e){}showModal(newsHTML());render();return;}
+  if(act==='newsOk'){closeModal();return;}
   if(act==='cfg'){showModal(cfgHTML());return;}
   if(act==='cfgset'){const k=el.dataset.k,v=el.dataset.v;if(k==='diff')ST.diff=v;else if(k==='variety')ST.variety=v==='1';else if(k==='anim'){ST.anim=v==='1';applyAnim();}save();showModal(cfgHTML());return;}
   if(act==='setVar'){ST.variety=el.dataset.v==='1';save();render();return;}
