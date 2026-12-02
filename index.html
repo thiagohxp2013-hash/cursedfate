@@ -1603,6 +1603,9 @@ function startCustomGame(){
   if(ST.mode==='ai'){const seat=ST.first==='ai'?1:(ST.first==='rand'?(Math.random()<.5?0:1):0);applySeat(seat);t[seat]=c.me.slice();t[1-seat]=c.ai.slice();startBattle(t[0],t[1],seat);}
   else startBattle(c.me.slice(),c.ai.slice(),0);
 }
+function showErr(m){try{let e=document.getElementById('errb');if(!e){e=document.createElement('div');e.id='errb';e.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#7a1020;color:#fff;font:12px/1.3 sans-serif;padding:6px 8px;max-height:30vh;overflow:auto';e.onclick=()=>e.remove();document.body.appendChild(e);}e.textContent='⚠️ Erro (toque para fechar): '+m;}catch(x){}}
+window.addEventListener('error',ev=>{if(typeof ST!=='undefined'&&ST.mode==='online')showErr((ev.message||'')+' '+(ev.filename||'').split('/').pop()+':'+(ev.lineno||''));});
+window.addEventListener('unhandledrejection',ev=>{if(typeof ST!=='undefined'&&ST.mode==='online'){const r=ev.reason;showErr(String(r&&r.stack||r).slice(0,300));}});
 async function startBattle(t0,t1,seat){
   const df=DIFFS[ST.kind==='mission'?'adv':ST.diff];CF.LOOK.K=df.K;CF.LOOK.M=df.M;CF.LOOK.D=df.D;
   ST.seat=seat;ST.teams=[t0,t1];ST.lastTeams=[t0,t1];ST.tok++;ST.recorded=false;const tok0=ST.tok;
@@ -1615,6 +1618,7 @@ async function startBattle(t0,t1,seat){
   render();
   g.msg(`Batalha iniciada! ${solo()?(seat===0?'Você ataca primeiro.':nameOf(0)+' ataca primeiro.'):nameOf(0)+' ataca primeiro.'}`);
   const full=(function*(){yield* g.setup();yield* g.play();})();
+  try{
   let r=full.next();
   while(true){
     await flush(g);
@@ -1628,6 +1632,7 @@ async function startBattle(t0,t1,seat){
     await sleep(30);
     r=full.next(ans);
   }
+  }catch(e){showErr('batalha: '+String(e&&e.stack||e).slice(0,300));ST.busy=false;updateBanner();return;}
   ST.busy=false;
   await flush(g);
   if(ST.game===g)endScreen(g);
@@ -1636,7 +1641,7 @@ function updateBanner(){const b=$('#banner');if(!b)return;const g=ST.game;if(!g)
   if(ST.over){b.textContent='Fim de jogo';return;}
   const p=g.turn%2;const mine=p===ST.seat;
   if(ST.mode==='aivai'){b.innerHTML=`🤖 <b>${esc(nameOf(p))}</b> joga · turno ${g.turn+1}`;return;}
-  if(ST.mode==='online'){b.innerHTML=ST.T?`<b>Sua vez</b> · turno ${g.turn+1}`:(ST.waitOpp?`Vez de <b>${esc(nameOf(1-ST.seat))}</b> · turno ${g.turn+1}`:`Resolvendo… · turno ${g.turn+1}`);return;}
+  if(ST.mode==='online'){b.innerHTML=ST.T?`<b>Sua vez</b> · turno ${g.turn+1}`:(ST.waitOpp?`Vez de <b>${esc(nameOf(1-ST.seat))}</b> · turno ${g.turn+1} <small>#${ON.n}</small>`:`Resolvendo… · turno ${g.turn+1}`);return;}
   if(ST.mode==='local'){b.innerHTML=ST.T?`<b>Vez de ${esc(nameOf(ST.seat))}</b> · turno ${g.turn+1}`:`Resolvendo… · turno ${g.turn+1}`;return;}
   b.innerHTML=ST.T?`<b>Sua vez</b> · turno ${g.turn+1}`:(ST.busy?(mine?'Resolvendo…':'🤖 IA pensando…'):`Turno ${g.turn+1}`);
 }
