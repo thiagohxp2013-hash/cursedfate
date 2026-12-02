@@ -1181,6 +1181,48 @@ async function pubAcc(a){
  try{await fetch(u+'/players/'+encodeURIComponent(a.id)+'.json',{method:'PUT',body:JSON.stringify(pubRow(a))});}catch(e){}
 }
 function pubQueue(all){const u=DB();if(!u)return;clearTimeout(S.pubT);S.pubT=setTimeout(()=>{if(all)Object.values(S.accs).forEach(pubAcc);else pubAcc(me());},all?800:1500);}
+
+// ---------- backup na nuvem com senha (Firebase REST)
+function sha256(s){
+ const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+ const b=[];s=unescape(encodeURIComponent(s));for(let i=0;i<s.length;i++)b.push(s.charCodeAt(i));
+ const l=b.length*8;b.push(0x80);while(b.length%64!==56)b.push(0);
+ for(let i=7;i>=0;i--)b.push(i>3?0:(l>>>(i*8))&255);
+ let h=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+ const R=(x,n)=>(x>>>n)|(x<<(32-n));
+ for(let o=0;o<b.length;o+=64){
+  const w=new Array(64);
+  for(let i=0;i<16;i++)w[i]=(b[o+i*4]<<24)|(b[o+i*4+1]<<16)|(b[o+i*4+2]<<8)|b[o+i*4+3];
+  for(let i=16;i<64;i++){const s0=R(w[i-15],7)^R(w[i-15],18)^(w[i-15]>>>3),s1=R(w[i-2],17)^R(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0;}
+  let [a,c,d,e,f,g,hh,j]=h;
+  for(let i=0;i<64;i++){
+   const S1=R(f,6)^R(f,11)^R(f,25),ch=(f&g)^(~f&hh),t1=(j+S1+ch+K[i]+w[i])|0,S0=R(a,2)^R(a,13)^R(a,22),mj=(a&c)^(a&d)^(c&d),t2=(S0+mj)|0;
+   j=hh;hh=g;g=f;f=(e+t1)|0;e=d;d=c;c=a;a=(t1+t2)|0;
+  }
+  h=[(h[0]+a)|0,(h[1]+c)|0,(h[2]+d)|0,(h[3]+e)|0,(h[4]+f)|0,(h[5]+g)|0,(h[6]+hh)|0,(h[7]+j)|0];
+ }
+ return h.map(x=>('00000000'+(x>>>0).toString(16)).slice(-8)).join('');
+}
+function bkKey(user,pw){let k='cf1|'+String(user||'').trim().toLowerCase()+'|'+String(pw||'');for(let i=0;i<3000;i++)k=sha256(k+i);return k.slice(0,48);}
+function bkLink(){try{return JSON.parse(localStorage.getItem('cf_bk')||'null');}catch(e){return null;}}
+function bkSetLink(l){try{if(l)localStorage.setItem('cf_bk',JSON.stringify(l));else localStorage.removeItem('cf_bk');}catch(e){}}
+async function bkGet(key){const u=DB();if(!u)throw new Error('off');const r=await fetch(u+'/saves/'+key+'.json');if(!r.ok)throw new Error('net');return await r.json();}
+async function bkPut(key){const u=DB();if(!u)throw new Error('off');const a=me();const r=await fetch(u+'/saves/'+key+'.json',{method:'PUT',body:JSON.stringify({v:1,acc:JSON.parse(JSON.stringify(a)),upd:Date.now()})});if(!r.ok)throw new Error('net');return true;}
+async function bkCreate(user,pw){
+ const key=bkKey(user,pw);const cur=await bkGet(key);
+ if(cur&&cur.acc)return{err:'exists'};
+ await bkPut(key);bkSetLink({key,user:String(user).trim(),t:Date.now()});return{ok:true};
+}
+async function bkFetch(user,pw){
+ const key=bkKey(user,pw);const d=await bkGet(key);
+ if(!d||!d.acc||typeof d.acc!=='object'||!d.acc.id)return{err:'notfound'};
+ return{key,acc:d.acc,upd:d.upd||0};
+}
+function bkApply(r,user){
+ const a=fix(r.acc);S.accs[a.id]=a;S.cur=a.id;saveLocal();bkSetLink({key:r.key,user:String(user).trim(),t:Date.now()});pubQueue(false);
+}
+async function bkNow(){const l=bkLink();if(!l||!DB())return false;try{await bkPut(l.key);l.t=Date.now();bkSetLink(l);return true;}catch(e){return false;}}
+let bkT=null;function bkQueue(){if(!bkLink()||!DB())return;clearTimeout(bkT);bkT=setTimeout(bkNow,4000);}
 // ---------- armazenamento (por aparelho + nuvem quando disponível)
 const S={accs:{},cur:null,cloud:null,cloudOn:false,dirty:false,busy:false,board:[],boardOk:false,pubT:null};
 function loadLocal(){
@@ -1190,7 +1232,7 @@ function loadLocal(){
 }
 function saveLocal(){const s=JSON.stringify({cur:S.cur,accs:S.accs});try{localStorage.setItem('cf_accs',s);}catch(e){}try{if(window.__NEU)Neutralino.storage.setData('cf_accs',s).catch(()=>{});}catch(e){}}
 function me(){return fix(S.accs[S.cur]);}
-function save(){me().upd=Date.now();saveLocal();cloudQueue();pubQueue(false);}
+function save(){me().upd=Date.now();saveLocal();cloudQueue();pubQueue(false);bkQueue();}
 function cloudQueue(){if(!S.cloud)return;S.dirty=true;if(S.busy)return;clearTimeout(S.t);S.t=setTimeout(cloudFlush,1200);}
 async function cloudFlush(){
  if(!S.cloud||S.busy||!S.dirty)return;S.busy=true;S.dirty=false;
@@ -1231,7 +1273,7 @@ function itemChip(id,img){
  if(id.startsWith('f_'))return `<div class="avatar ${id}" style="--s:34px"><span>🙂</span></div><span>Moldura ${esc(it.name)}</span>`;
  return `<span class="ttl">🏷️ ${esc(it.name)}</span>`;
 }
-return{STARTERS,SHOP_CARDS,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,fetchBoard,pubQueue,MAXM,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
+return{bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,fetchBoard,pubQueue,MAXM,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
 })();
 if(typeof module!=='undefined')module.exports=PF;
 </script>
@@ -1797,6 +1839,27 @@ function resultHTML(r,kind){
   }
   return h+'</div>';
 }
+function bkHTML(){
+  if(!window.CF_DB)return '<small class="hint">Disponível no app e no site do jogo (precisa de internet).</small>';
+  const l=PF.bkLink();
+  if(l)return `<small class="hint">✅ Backup ativo como <b>${esc(l.user)}</b>. Seu progresso é salvo na nuvem automaticamente.</small><div class="btns"><button class="ghost" data-act="bkNow">Salvar agora</button><button class="ghost" data-act="bkOff">Desconectar</button></div>`;
+  return `<small class="hint">Guarde seu progresso com um nome e uma senha e recupere em qualquer aparelho.</small><div class="btns"><button class="ghost" data-act="bkNew">🔐 Criar backup</button><button class="ghost" data-act="bkIn">📥 Recuperar</button></div>`;
+}
+function bkModal(mode){
+  const m=$('#modal');m.className='on';
+  m.innerHTML=`<div class="sheet"><h3>${mode==='new'?'🔐 Criar backup':'📥 Recuperar progresso'}</h3><p class="mt">${mode==='new'?'Escolha um nome de backup e uma senha (mín. 4 caracteres). Anote: não dá para recuperar a senha.':'Digite o nome e a senha do backup. O progresso salvo substitui o desta conta neste aparelho.'}</p><input id="bkU" maxlength="24" placeholder="Nome do backup" autocomplete="off"><input id="bkP" type="password" maxlength="40" placeholder="Senha" autocomplete="off" style="margin-top:8px"><p class="mt" id="bkMsg" style="min-height:18px"></p><button class="big" data-act="${mode==='new'?'bkNewGo':'bkInGo'}"><b>Confirmar</b></button><button class="ghost" data-act="closeModal" style="margin-top:8px">Cancelar</button></div>`;
+}
+async function bkGo(mode){
+  const U=$('#bkU').value.trim(),P=$('#bkP').value,M=$('#bkMsg');
+  if(U.length<3||P.length<4){M.textContent='Nome (mín. 3) e senha (mín. 4).';return;}
+  M.textContent='Conectando…';
+  try{
+    if(mode==='new'){const r=await PF.bkCreate(U,P);if(r.err){M.textContent='Esse nome já existe. Use "Recuperar" ou escolha outro nome.';return;}closeModal();render();return;}
+    const r=await PF.bkFetch(U,P);
+    if(r.err){M.textContent='Nome ou senha incorretos (ou backup inexistente).';return;}
+    PF.bkApply(r,U);ST.me=PF.me();closeModal();render();
+  }catch(e){M.textContent='Sem conexão com o servidor. Tente de novo.';}
+}
 function profileHTML(){
   const p=ST.me,rk=PF.rankOf(p.points);const tab=ST.ptab;
   const list=tab==='avatar'?PF.AVATARS:(tab==='frame'?PF.FRAMES:PF.TITLES);
@@ -1822,6 +1885,7 @@ function profileHTML(){
    <div class="tabs"><button class="seg ${tab==='avatar'?'on':''}" data-act="ptab" data-v="avatar">Fotos</button><button class="seg ${tab==='frame'?'on':''}" data-act="ptab" data-v="frame">Molduras</button><button class="seg ${tab==='title'?'on':''}" data-act="ptab" data-v="title">Títulos</button></div>
    <div class="igrid">${list.map(cell).join('')}</div>
    <p class="hint">Desbloqueie fotos, molduras e títulos vencendo <b>missões</b> ou partidas de <b>draft contra a IA</b> (quanto mais vitórias e quanto mais difícil a IA, mais pontos).</p>
+   <div class="accs"><b>☁️ Backup com senha</b>${bkHTML()}</div>
    <div class="accs"><b>Contas neste aparelho</b>${accs.map(a=>`<div class="acc ${a.id===p.id?'cur':''}"><span>${esc(a.name)} <small>${a.points} pts</small></span>${a.id===p.id?'<em>em uso</em>':`<button class="ghost sm" data-act="switchAcc" data-id="${a.id}">Entrar</button>`}</div>`).join('')}
     <div class="btns"><button class="ghost" data-act="newAcc">➕ Nova conta</button><button class="ghost" data-act="delAcc">🗑️ Excluir esta</button></div>
     <small class="hint">${PF.S.cloudOn?'☁️ Suas contas estão sincronizadas com a sua conta Claude.':'📱 Contas salvas neste navegador. Cada pessoa que entra recebe uma conta própria.'}</small></div></div>`;
@@ -2252,6 +2316,13 @@ document.addEventListener('click',async e=>{
   if(act==='ptab'){ST.ptab=el.dataset.v;render();return;}
   if(act==='equip'){const id=el.dataset.id;ST.me[PF.kindOf(id)==='avatar'?'avatar':(PF.kindOf(id)==='frame'?'frame':'title')]=id;PF.save();render();return;}
   if(act==='locked'){const id=el.dataset.id;await askChoice({title:'🔒 '+PF.itemName(id),text:PF.itemHow(id),options:[{label:'Ok',value:1}]});return;}
+  if(act==='bkNew'){bkModal('new');return;}
+  if(act==='bkIn'){bkModal('in');return;}
+  if(act==='bkNewGo'){await bkGo('new');return;}
+  if(act==='bkInGo'){await bkGo('in');return;}
+  if(act==='closeModal'){closeModal();return;}
+  if(act==='bkNow'){const ok=await PF.bkNow();await askChoice({title:ok?'☁️ Salvo':'Falhou',text:ok?'Progresso salvo na nuvem.':'Sem conexão com o servidor.',options:[{label:'Ok',value:1}]});return;}
+  if(act==='bkOff'){const v=await askChoice({title:'Desconectar backup?',text:'O backup continua na nuvem, mas este aparelho deixa de enviar o progresso. Você pode recuperar depois com nome e senha.',options:[{label:'Desconectar',value:1}],cancel:'Cancelar'});if(v){PF.bkSetLink(null);render();}return;}
   if(act==='saveName'){const v=$('#nameIn').value;if(setName(v))render();return;}
   if(act==='saveName2'){const v=$('#nameIn2').value;if(setName(v)){closeModal();render();}return;}
   if(act==='newAcc'){const v=await askChoice({title:'Nova conta',text:'Criar uma nova conta neste aparelho? A conta atual continua salva e você pode voltar a ela.',options:[{label:'Criar nova conta',value:1}],cancel:'Cancelar'});if(v){PF.newAccount();ST.me=PF.me();render();nameModal(true);}return;}
@@ -2335,5 +2406,5 @@ function initApp(){
 // em "attr", clicar no atributo já mostra modificadores; precisamos mostrar mods antes de escolher
 (function(){const old=renderPanel;})();
 
-initApp();try{if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');}catch(e){}</script>
+initApp();</script>
 </body></html>
