@@ -979,7 +979,7 @@ const GAIN={easy:8,adv:12,master:18};
 const STARTERS=['velho','prime','vrar','mineiro','guerreiro','fazendeiro','slime','mago','anjo','jane','impacto','gigantoave','curildo','cresciboca','arqueiro','arqueiroe','coelho','hipo','guerreiroe','goblin','alves','minhoca','novato'];
 const SHOP_CARDS={leo:750,princesa:750,atlas:500,ella:500,brobos:300,guardi:300,edu:150,valentina:150};
 const CAMPAIGN={m6:'morte',m7:'magoe',m8:'salamandra',m24:'futuro',m36:'gobe'};
-const COIN={'Fácil':8,'Médio':15,'Difícil':50,'Lendária':150};
+const COIN={'Fácil':15,'Médio':30,'Difícil':50,'Lendária':150};
 const LEGACY={},SHOPITEMS=[];
 MISSIONS.forEach(m=>{m.camp=CAMPAIGN[m.id]||null;m.coins=m.camp?60:(COIN[m.dif]||0);if(m.dif==='Fácil'&&m.reward.length>1){LEGACY[m.id]=m.reward.slice(1);m.reward=m.reward.slice(0,1);LEGACY[m.id].forEach(x=>SHOPITEMS.push(x));}});
 const PRICE={avatar:150,title:250,frame:500};
@@ -1001,7 +1001,7 @@ function nextTrack(pts){return TRACK.find(x=>x[0]>pts)||null;}
 // ---------- perfis
 function uid(){return 'p'+Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);}
 function newProfile(name){
- return{id:uid(),name:name||('Jogador'+Math.floor(1000+Math.random()*9000)),avatar:'a_smile',frame:'f_none',title:'t_novato',points:0,wins:0,losses:0,streak:0,best:0,games:0,missions:{},mast:{},fav:'',unlocked:FREE.slice(),cards:STARTERS.slice(),coins:100,mig:10,daily:null,drec:[],created:Date.now(),upd:Date.now()};
+ return{id:uid(),name:name||('Jogador'+Math.floor(1000+Math.random()*9000)),avatar:'a_smile',frame:'f_none',title:'t_novato',points:0,wins:0,losses:0,streak:0,best:0,games:0,missions:{},mast:{},fav:'',unlocked:FREE.slice(),cards:STARTERS.slice(),coins:100,comp25:true,mig:10,daily:null,drec:[],created:Date.now(),upd:Date.now()};
 }
 function owned(p,id){return p.unlocked.includes(id);}
 function grant(p,id,out){if(!p.unlocked.includes(id)){p.unlocked.push(id);if(out)out.push(id);}}
@@ -1037,6 +1037,7 @@ function fix(p){
  if(!p||p.guest)return p;
  if(!Array.isArray(p.cards))p.cards=STARTERS.slice();
  if(typeof p.coins!=='number')p.coins=0;
+ if(!p.comp25){p.comp25=true;p.coins+=25;p.upd=Date.now();}
  if(!Array.isArray(p.drec))p.drec=[];
  if(!p.mig){p.mig=10;
   for(const id in (p.missions||{})){const r=p.missions[id];if(!r||!r.done)continue;
