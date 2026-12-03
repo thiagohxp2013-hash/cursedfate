@@ -2470,7 +2470,11 @@ document.addEventListener('click',async e=>{
   if(act==='setAnim'){ST.anim=el.dataset.v==='1';applyAnim();save();render();return;}
   if(act==='menuBattle'){
     const v=await askChoice({title:'Menu',options:[{label:'Ver regras',value:'r'},{label:'Desistir e voltar ao menu',value:'q'}],cancel:'Continuar'});
-    if(v==='r')showModal(rulesHTML());else if(v==='q'){if(ST.mode==='online'){onlineForfeit();return;}if(ST.mode==='ai'&&ST.kind==='draft'&&!ST.recorded&&!ST.over){ST.recorded=true;PF.awardLoss(ST.me);PF.save();}ST.tok++;ST.game=null;ST.T=null;ST.over=false;ST.screen='home';ST.gen=null;ST.quit=true;render();}
+    if(v==='r')showModal(rulesHTML());else if(v==='q'){
+      const loss=ST.mode==='online'||(ST.mode==='ai'&&ST.kind==='draft'&&!ST.recorded&&!ST.over);
+      const ok=await askChoice({title:'Tem certeza que quer sair?',text:loss?'Sair no meio da partida conta como DERROTA.'+(ST.mode==='online'?' Seu oponente vence.':' Sua sequência de vitórias será zerada.'):'Você vai abandonar esta partida e voltar ao menu.',options:[{label:loss?'Sair e aceitar a derrota':'Sair da partida',value:true}],cancel:'Continuar jogando'});
+      if(!ok)return;
+      if(ST.mode==='online'){onlineForfeit();return;}if(ST.mode==='ai'&&ST.kind==='draft'&&!ST.recorded&&!ST.over){ST.recorded=true;PF.awardLoss(ST.me);PF.save();}ST.tok++;ST.game=null;ST.T=null;ST.over=false;ST.screen='home';ST.gen=null;ST.quit=true;render();}
     return;}
   // ações da batalha
   const T=ST.T;
