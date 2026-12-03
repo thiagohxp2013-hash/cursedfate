@@ -1056,12 +1056,13 @@ function checkTrack(p){const out=[];for(const[pts,id]of TRACK)if(p.points>=pts)g
 function awardWin(p,level){
  const before=rankOf(p.points).idx;
  p.streak++;p.best=Math.max(p.best,p.streak);p.wins++;p.games++;
- const gain=(GAIN[level]||10)+Math.min(p.streak-1,5)*2;
+ const bonus=Math.min(p.streak-1,5)*3;const gain=(GAIN[level]||10)+bonus;
  p.points+=gain;
  const d=daily(p);d.wins=(d.wins||0)+1;const coins=d.wins>15?10:40;p.coins+=coins;
  const items=checkTrack(p);p.upd=Date.now();
- return{gain,coins,items,streak:p.streak,rankUp:rankOf(p.points).idx>before?rankOf(p.points):null};
+ return{gain,bonus,coins,items,streak:p.streak,rankUp:rankOf(p.points).idx>before?rankOf(p.points):null};
 }
+function streakBonus(p){return Math.min(p.streak,5)*3;}
 function awardLoss(p){p.streak=0;p.losses++;p.games++;const d=daily(p);d.loss=(d.loss||0)+1;const coins=d.loss>10?0:10;p.coins+=coins;p.upd=Date.now();return{coins};}
 function awardOnline(p,won,turns){if(turns<6)return 0;const d=daily(p);d.on=(d.on||0)+1;if(d.on>10)return 0;const c=won?40:10;p.coins+=c;p.upd=Date.now();return c;}
 function completeMission(p,m){
@@ -1378,7 +1379,7 @@ function itemChip(id,img){
  if(id.startsWith('f_'))return `<div class="avatar ${id}" style="--s:34px"><span>🙂</span></div><span>Moldura ${esc(it.name)}</span>`;
  return `<span class="ttl">🏷️ ${esc(it.name)}</span>`;
 }
-return{codeMake,codeRead,codeInfo,redeemCode,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,fetchBoard,pubQueue,MAXM,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
+return{streakBonus,codeMake,codeRead,codeInfo,redeemCode,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,fetchBoard,pubQueue,MAXM,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
 })();
 if(typeof module!=='undefined')module.exports=PF;
 </script>
@@ -1519,6 +1520,7 @@ function newsNew(){try{return localStorage.getItem('cf_news')!==NEWS_V;}catch(e)
 function newsHTML(){
   return `<div class="newsb"><h3>📰 Novidades · v${NEWS_V}</h3>
   <div class="nw"><b>🦆 Acesso antecipado: Tim e Pato</b><p>Nova aba em Missões, disponível só por 24h a partir da liberação desta atualização. Vença as 4 missões para ganhar o Tim e Pato, que ataca duas vezes por turno. Depois, ele passa a ser vendido na loja por 500 🪙.</p></div>
+  <div class="nw"><b>🔥 Sequência de vitórias</b><p>No VS contra a IA, sua sequência aparece no menu e antes da luta. Cada vitória seguida dá +3 pontos de bônus, até +15.</p></div>
   <div class="nw"><b>🎟️ Códigos</b><p>Em Configurações há um botão de código para resgatar recompensas de uso único (moedas, cartas ou skins).</p></div>
   <div class="nw"><b>🎨 Skins</b><p>Novas artes alternativas para vários personagens. Compre na loja (aba Skins, de 80 a 200 🪙) ou ganhe nas missões Difíceis da campanha. Troque a skin na aba Cartas, tocando no personagem.</p></div>
   <div class="nw"><b>🎨 Novas imagens</b><p>Todos os personagens ganharam novas artes com fundo transparente, nas cartas e nos ícones de perfil.</p></div>
@@ -1536,7 +1538,7 @@ function homeHTML(){
   return `<div class="home"><span class="coins" data-act="shop">🪙 ${mp.coins}</span><button class="gear" data-act="cfg" aria-label="Configurações">⚙️</button><button class="gear news" data-act="news" aria-label="Novidades">📰${newsNew()?'<i class="dot"></i>':''}</button><div class="logo"><span>Cursed Fate</span><small>Coliseu</small></div>
   <div class="pstrip" data-act="profile">${PF.profCard(mp,img,{size:54})}<div class="pbar"><i style="width:${rk.pct}%"></i></div><small class="hint c">Toque para editar seu perfil e ver desbloqueáveis</small></div>
   <div class="menu">
-   <button class="big" data-act="startVS"><b>⚔️ VS</b><small>Jogo de verdade: draft alternado e batalha</small></button>
+   <button class="big" data-act="startVS"><b>⚔️ VS${mp.streak>0?` <span class="cnt">🔥 ${mp.streak} ${mp.streak===1?'vitória':'vitórias'} seguidas</span>`:''}</b><small>${mp.streak>0?`Próxima vitória vale +${PF.streakBonus(mp)} pontos de bônus`:'Jogo de verdade: draft alternado e batalha'}</small></button>
    <button class="big alt" data-act="startCustom"><b>🧪 Personalizado</b><small>Escolha as cartas suas e da IA</small></button>
    <button class="big miss" data-act="missions"><b>🎯 Missões <span class="cnt">Hoje ${dn}/${dd.slots.length}</span></b><small>5 missões novas por dia, campanha e arquivo</small></button>
    <div class="two"><button class="big ghost" data-act="startAIvAI"><b>🤖 IA vs IA</b><small>Assista e teste matchups</small></button>
@@ -1964,7 +1966,7 @@ function resultHTML(r,kind){
   else{
     h+=`<div class="gain">+${r.gain} pontos</div>`;
     if(kind==='draft'&&r.coins)h+=`<div class="coinbox">+${r.coins} 🪙</div>`;
-    if(kind==='draft'&&r.streak>1)h+=`<small>Sequência de ${r.streak} vitórias (bônus incluído)</small>`;
+    if(kind==='draft')h+=`<div class="coinbox">🔥 Sequência: ${r.streak} ${r.streak===1?'vitória':'vitórias'}</div>`+(r.bonus?`<small>Bônus de sequência: +${r.bonus} pontos</small>`:'<small>Vença de novo para ganhar bônus de sequência</small>');
     if(r.rankUp)h+=`<div class="rankup">${r.rankUp.icon} Novo rank: ${esc(r.rankUp.name)}!</div>`;
     const rw=kind==='mission'?ST.mission.reward.filter(x=>r.items.includes(x)).concat(r.items.filter(x=>!ST.mission.reward.includes(x))):r.items;
     if(rw.length)h+=`<div class="unl"><b>🎁 Desbloqueado</b>${rw.map(id=>`<div class="chip2">${PF.itemChip(id,img)}</div>`).join('')}</div>`;
@@ -2133,7 +2135,7 @@ function versusHTML(){
     return `<div class="vside">${PF.profCard(p,img,{size:68,cls:'lg'})}<div class="vteam">${t[seat].map(id=>`<div><img src="${img(id,seat)}" alt=""><small>${esc(nm(id))}</small></div>`).join('')}</div>${seat===0?'<div class="vfirst">⚔️ Ataca primeiro</div>':''}</div>`;
   };
   const lvl=ST.mode==='online'?'🌐 Partida online':ST.mode==='aivai'?'🤖 IA vs IA':(ST.mode==='local'?'👥 Partida local':(ST.kind==='mission'?'🎯 '+esc(ST.mission.name):'IA '+DIFFS[ST.diff].n));
-  return `<div class="versus"><div class="vtitle">${lvl}</div>${side(topSeat)}<div class="vvs">VS</div>${side(botSeat)}
+  return `<div class="versus"><div class="vtitle">${lvl}</div>${side(topSeat)}<div class="vvs">VS</div>${side(botSeat)}${ST.mode==='ai'&&ST.kind==='draft'&&ST.me.streak>0?`<div class="vfirst" style="text-align:center;margin:8px 0">🔥 Sequência: ${ST.me.streak} · vitória rende +${PF.streakBonus(ST.me)} de bônus</div>`:''}
    <div class="cta static"><button class="big" data-act="goVs"><b>${ST.mode==='aivai'?'Começar (auto em 5s)':'⚔️ Lutar!'}</b></button></div></div>`;
 }
 function startMission(id){
