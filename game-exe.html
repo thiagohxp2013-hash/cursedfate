@@ -1633,7 +1633,7 @@ function setMode(mode){
 }
 async function startVS(mode){
   ST.diff=(mode||'ai')==='ai'?PF.vsLevel(ST.me.points):'adv';setMode(mode||'ai');const tok=ST.tok;
-  ST.draft={t:[[],[]],pool:ownIdx(),k:0,turnSeat:0};ST.draft.all=ST.draft.pool.slice();ST.screen='draft';render();
+  ST.draft={t:[[],[]],pool:ownIdx(),k:0,turnSeat:0};ST.draft.all=ST.draft.pool.slice();ST.draft.aiN=0;ST.draft.bonus=Math.random()<0.2?Math.floor(Math.random()*3):-1;ST.screen='draft';render();
   const ORDER=[0,1,0,1,0,1];
   CF.setModel(MODEL);CF.setVariety(ST.variety?0.9:0);
   for(let k=0;k<6;k++){
@@ -1645,10 +1645,14 @@ async function startVS(mode){
       if(tok!==ST.tok)return;
     }else{
       await sleep(ST.mode==='aivai'&&!ST.anim?150:450);if(tok!==ST.tok)return;
-      const r=CF.draftChoose(ST.draft.t[0],ST.draft.t[1],ST.draft.pool,k,k===0?2:1);
+      const tI=IDS.indexOf('tim'),relT=PF.SHOP_CARDS.tim>0;
+      let cp=ST.draft.pool.filter(i=>relT||i!==tI);
+      if(ST.mode==='ai'&&ST.draft.bonus===ST.draft.aiN){const ex=IDS.map((_,i)=>i).filter(i=>!ST.draft.all.includes(i)&&(relT||i!==tI));if(ex.length)cp=ex;}
+      ST.draft.aiN++;
+      const r=CF.draftChoose(ST.draft.t[0],ST.draft.t[1],cp,k,k===0?2:1);
       pick=r.card;await sleep(ST.mode==='aivai'&&!ST.anim?100:450);if(tok!==ST.tok)return;
     }
-    ST.draft.pool.splice(ST.draft.pool.indexOf(pick),1);ST.draft.t[seat].push(pick);ST.draft.resolve=null;
+    {const pi=ST.draft.pool.indexOf(pick);if(pi>=0)ST.draft.pool.splice(pi,1);}ST.draft.t[seat].push(pick);ST.draft.resolve=null;
     render();await announcePick(seat,IDS[pick],tok);if(tok!==ST.tok)return;
   }
   ST.draft.k=6;render();await sleep(1000);if(tok!==ST.tok)return;
