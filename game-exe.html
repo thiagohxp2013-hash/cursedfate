@@ -1584,7 +1584,7 @@ function draftHTML(){
     return libTile(id,{cls:lock?'taken locked':(taken>=0?'taken':''),tag:lock?'🔒 Bloqueada':(taken>=0?nameOf(taken):''),tagc:taken===order[0]?'me':'ai'});
   }).join('');
   const mini=p=>p?`<span class="mini">${PF.avatarHTML(p,26,img)}<b>${esc(p.name)}</b></span>`:'';
-  return `<div class="draft dg"><div class="hdr"><button class="ghost sm" data-act="home">‹ Menu</button><b>Draft — ${status}</b></div>
+  return `<div class="draft dg"><div class="hdr"><b>Draft — ${status}</b></div>
    ${ST.prof[0]?`<div class="dstrip">${mini(ST.prof[order[0]])}<em>vs</em>${mini(ST.prof[order[1]])}</div>`:''}
    <div class="teams">${order.map(s=>`<div><small>${esc(nameOf(s))} ${s===0?'(1º)':'(2º)'}</small><div class="slots">${slot(s)}</div></div>`).join('')}</div>
    <div class="grid">${grid}</div></div>`;
