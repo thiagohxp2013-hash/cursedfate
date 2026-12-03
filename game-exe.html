@@ -1529,6 +1529,7 @@ function newsNew(){try{return localStorage.getItem('cf_news')!==NEWS_V;}catch(e)
 function newsHTML(){
   return `<div class="newsb"><h3>📰 Novidades · v${NEWS_V}</h3>
   <div class="nw"><b>🦆 Acesso antecipado: Tim e Pato</b><p>Nova aba em Missões, disponível só por 24h a partir da liberação desta atualização. Vença as 4 missões para ganhar o Tim e Pato, que ataca duas vezes por turno. Depois, ele passa a ser vendido na loja por 500 🪙.</p></div>
+  <div class="nw"><b>⭐ Carta reservada</b><p>No VS contra a IA, antes do draft você reserva 1 carta: só você pode pegá-la. A IA também reserva uma. Se as duas forem iguais, cada lado fica com uma cópia.</p></div>
   <div class="nw"><b>🔥 Sequência de vitórias</b><p>No VS contra a IA, sua sequência aparece no menu e antes da luta. Cada vitória seguida dá +3 pontos de bônus, até +15.</p></div>
   <div class="nw"><b>🎟️ Códigos</b><p>Em Configurações há um botão de código para resgatar recompensas de uso único (moedas, cartas ou skins).</p></div>
   <div class="nw"><b>🎨 Skins</b><p>Novas artes alternativas para vários personagens. Compre na loja (aba Skins, de 80 a 200 🪙) ou ganhe nas missões Difíceis da campanha. Troque a skin na aba Cartas, tocando no personagem.</p></div>
@@ -1579,12 +1580,14 @@ function rulesHTML(){
   <p><b>VS:</b> o 1º jogador escolhe uma carta, o 2º escolhe outra, e assim até 3 cada. O 1º jogador ataca primeiro.</p></div><button class="ghost" data-act="mclose">Fechar</button>`;
 }
 function nameOf(s){return ST.names[s];}
+function dAvail(d,i,seat){if(!d.pool.includes(i)||d.t[seat].includes(i))return false;const r=d.res;if(r&&r[1-seat]===i&&r[seat]!==i)return false;return true;}
 function draftHTML(){
   const d=ST.draft;
   const slot=(seat)=>[0,1,2].map(i=>{const id=d.t[seat][i];return id!==undefined?`<div class="slot f"><img src="${img(IDS[id],seat)}"><small>${esc(nm(IDS[id]))}</small></div>`:'<div class="slot"></div>';}).join('');
   const order=solo()?[ST.seat,1-ST.seat]:[0,1];
   let status;
   if(d.k>=6)status='Draft completo!';
+  else if(d.rmode)status='Escolha sua carta reservada ⭐';
   else if(ST.mode==='online')status=d.turnSeat===ST.seat?'Sua vez de escolher':`${esc(nameOf(1-ST.seat))} escolhendo…`;
   else if(ST.mode==='ai')status=d.turnSeat===ST.seat?'Sua vez de escolher':'A IA está escolhendo…';
   else if(ST.mode==='local')status=`Vez de ${nameOf(d.turnSeat)}`;
@@ -1592,6 +1595,10 @@ function draftHTML(){
   const grid=IDS.map((id,i)=>{
     const taken=d.t[0].includes(i)?0:(d.t[1].includes(i)?1:-1);
     const lock=taken<0&&d.all&&!d.all.includes(i);
+    const rs=d.res&&ST.mode==='ai'?d.res:null;
+    const myR=rs&&rs[ST.seat]===i&&!d.t[ST.seat].includes(i),aiR=rs&&rs[1-ST.seat]===i&&rs[ST.seat]!==i&&!d.t[1-ST.seat].includes(i);
+    if(myR)return libTile(id,{tag:'⭐ Sua reserva',tagc:'me'});
+    if(aiR)return libTile(id,{cls:'taken locked',tag:'🔒 Reservada pela IA',tagc:'ai'});
     return libTile(id,{cls:lock?'taken locked':(taken>=0?'taken':''),tag:lock?'🔒 Bloqueada':(taken>=0?nameOf(taken):''),tagc:taken===order[0]?'me':'ai'});
   }).join('');
   const mini=p=>p?`<span class="mini">${PF.avatarHTML(p,26,img)}<b>${esc(p.name)}</b></span>`:'';
@@ -1636,6 +1643,16 @@ async function startVS(mode){
   ST.draft={t:[[],[]],pool:ownIdx(),k:0,turnSeat:0};ST.draft.all=ST.draft.pool.slice();ST.draft.aiN=0;ST.draft.bonus=Math.random()<0.2?Math.floor(Math.random()*3):-1;ST.screen='draft';render();
   const ORDER=[0,1,0,1,0,1];
   CF.setModel(MODEL);CF.setVariety(ST.variety?0.9:0);
+  if(ST.mode==='ai'){
+    const aiS=1-ST.seat,tI0=IDS.indexOf('tim'),relT0=PF.SHOP_CARDS.tim>0;
+    const cp0=ST.draft.pool.filter(i=>relT0||i!==tI0);
+    let aiR;try{aiR=CF.draftChoose([],[],cp0,aiS,2).card;}catch(e){aiR=cp0[Math.floor(Math.random()*cp0.length)];}
+    ST.draft.res=[null,null];ST.draft.rmode=true;render();
+    const mine=await new Promise(r=>{ST.draft.resolve=r;});
+    if(tok!==ST.tok)return;
+    ST.draft.resolve=null;ST.draft.rmode=false;ST.draft.res[ST.seat]=mine;ST.draft.res[aiS]=aiR;render();
+    await sleep(900);if(tok!==ST.tok)return;
+  }
   for(let k=0;k<6;k++){
     const seat=ORDER[k];ST.draft.k=k;ST.draft.turnSeat=seat;render();
     const human=ST.mode==='local'||(ST.mode==='ai'&&seat===ST.seat);
@@ -1646,13 +1663,17 @@ async function startVS(mode){
     }else{
       await sleep(ST.mode==='aivai'&&!ST.anim?150:450);if(tok!==ST.tok)return;
       const tI=IDS.indexOf('tim'),relT=PF.SHOP_CARDS.tim>0;
-      let cp=ST.draft.pool.filter(i=>relT||i!==tI);
-      if(ST.mode==='ai'&&ST.draft.bonus===ST.draft.aiN){const ex=IDS.map((_,i)=>i).filter(i=>!ST.draft.all.includes(i)&&(relT||i!==tI));if(ex.length)cp=ex;}
+      let cp=ST.draft.pool.filter(i=>(relT||i!==tI)&&dAvail(ST.draft,i,seat));
+      if(ST.mode==='ai'){
+        const ar=ST.draft.res&&ST.draft.res[seat];
+        if(ST.draft.bonus===ST.draft.aiN){const ex=IDS.map((_,i)=>i).filter(i=>!ST.draft.all.includes(i)&&(relT||i!==tI));if(ex.length)cp=ex;}
+        else if(ar!=null&&!ST.draft.t[seat].includes(ar)&&cp.includes(ar))cp=[ar];
+      }
       ST.draft.aiN++;
-      const r=CF.draftChoose(ST.draft.t[0],ST.draft.t[1],cp,k,k===0?2:1);
+      let r;if(cp.length<=1)r={card:cp[0]};else{try{r=CF.draftChoose(ST.draft.t[0],ST.draft.t[1],cp,k,k===0?2:1);}catch(e){r={card:cp[Math.floor(Math.random()*cp.length)]};}}
       pick=r.card;await sleep(ST.mode==='aivai'&&!ST.anim?100:450);if(tok!==ST.tok)return;
     }
-    {const pi=ST.draft.pool.indexOf(pick);if(pi>=0)ST.draft.pool.splice(pi,1);}ST.draft.t[seat].push(pick);ST.draft.resolve=null;
+    {const rr=ST.draft.res,sh=rr&&rr[0]!=null&&rr[0]===rr[1]&&rr[0]===pick&&!ST.draft.t[1-seat].includes(pick);const pi=ST.draft.pool.indexOf(pick);if(pi>=0&&!sh)ST.draft.pool.splice(pi,1);}ST.draft.t[seat].push(pick);ST.draft.resolve=null;
     render();await announcePick(seat,IDS[pick],tok);if(tok!==ST.tok)return;
   }
   ST.draft.k=6;render();await sleep(1000);if(tok!==ST.tok)return;
@@ -2526,8 +2547,8 @@ document.addEventListener('click',async e=>{
   if(act==='rules'){showModal(rulesHTML());return;}
   if(act==='openCard'){
     const id=el.dataset.id;const d=ST.draft;
-    if(ST.screen==='draft'&&d&&d.resolve&&d.pool.includes(IDS.indexOf(id))&&!d.t[0].includes(IDS.indexOf(id))&&!d.t[1].includes(IDS.indexOf(id))){
-      const v=await askChoice({title:nm(id),text:DATA[id].ab+' ('+DATA[id].ty+'): '+DATA[id].tx,options:[{label:'Escolher esta carta',sub:`❤️${DATA[id].v[0]} ⚔️${DATA[id].v[1]} 🏹${DATA[id].v[2]} ✨${DATA[id].v[3]} ☠️${DATA[id].v[4]} 🛡️${DATA[id].v[5]}`,value:true,img:id}],cancel:'Voltar'});
+    if(ST.screen==='draft'&&d&&d.resolve&&(d.rmode?d.pool.includes(IDS.indexOf(id)):dAvail(d,IDS.indexOf(id),ST.mode==='ai'?ST.seat:(d.turnSeat||0)))&&(d.rmode||ST.mode==='ai'||(!d.t[0].includes(IDS.indexOf(id))&&!d.t[1].includes(IDS.indexOf(id))))){
+      const v=await askChoice({title:nm(id),text:(d.rmode?'Só você poderá pegar esta carta neste draft. ':'')+DATA[id].ab+' ('+DATA[id].ty+'): '+DATA[id].tx,options:[{label:d.rmode?'Reservar esta carta':'Escolher esta carta',sub:`❤️${DATA[id].v[0]} ⚔️${DATA[id].v[1]} 🏹${DATA[id].v[2]} ✨${DATA[id].v[3]} ☠️${DATA[id].v[4]} 🛡️${DATA[id].v[5]}`,value:true,img:id}],cancel:'Voltar'});
       if(v&&d.resolve)d.resolve(IDS.indexOf(id));
     }else openDetail(id);
     return;}
