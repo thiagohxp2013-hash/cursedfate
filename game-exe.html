@@ -1062,6 +1062,14 @@ function awardWin(p,level){
  const items=checkTrack(p);p.upd=Date.now();
  return{gain,bonus,coins,items,streak:p.streak,rankUp:rankOf(p.points).idx>before?rankOf(p.points):null};
 }
+function vsLevel(pts){
+ const lerp=(a,b,x0,x1,x)=>a+(b-a)*Math.min(1,Math.max(0,(x-x0)/(x1-x0)));
+ if(pts<400)return'easy';
+ let e,m;
+ if(pts<900){e=lerp(.4,0,400,900,pts);m=lerp(0,.2,400,900,pts);}
+ else{e=0;m=lerp(.2,.7,900,1600,pts);}
+ const r=Math.random();return r<e?'easy':(r<e+m?'master':'adv');
+}
 function streakBonus(p){return Math.min(p.streak,5)*3;}
 function awardLoss(p){p.streak=0;p.losses++;p.games++;const d=daily(p);d.loss=(d.loss||0)+1;const coins=d.loss>10?0:10;p.coins+=coins;p.upd=Date.now();return{coins};}
 function awardOnline(p,won,turns){if(turns<6)return 0;const d=daily(p);d.on=(d.on||0)+1;if(d.on>10)return 0;const c=won?40:10;p.coins+=c;p.upd=Date.now();return c;}
@@ -1379,7 +1387,7 @@ function itemChip(id,img){
  if(id.startsWith('f_'))return `<div class="avatar ${id}" style="--s:34px"><span>🙂</span></div><span>Moldura ${esc(it.name)}</span>`;
  return `<span class="ttl">🏷️ ${esc(it.name)}</span>`;
 }
-return{streakBonus,codeMake,codeRead,codeInfo,redeemCode,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,fetchBoard,pubQueue,MAXM,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
+return{vsLevel,streakBonus,codeMake,codeRead,codeInfo,redeemCode,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,fetchBoard,pubQueue,MAXM,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
 })();
 if(typeof module!=='undefined')module.exports=PF;
 </script>
@@ -1623,7 +1631,7 @@ function setMode(mode){
   else{const a=PF.aiProfile(ST.diff),b=PF.aiProfile(ST.diff);ST.prof=[a,b];ST.names=[a.name,b.name];}
 }
 async function startVS(mode){
-  setMode(mode||'ai');const tok=ST.tok;
+  ST.diff=(mode||'ai')==='ai'?PF.vsLevel(ST.me.points):'adv';setMode(mode||'ai');const tok=ST.tok;
   ST.draft={t:[[],[]],pool:ownIdx(),k:0,turnSeat:0};ST.draft.all=ST.draft.pool.slice();ST.screen='draft';render();
   const ORDER=[0,1,0,1,0,1];
   CF.setModel(MODEL);CF.setVariety(ST.variety?0.9:0);
@@ -1645,7 +1653,7 @@ async function startVS(mode){
   ST.draft.k=6;render();await sleep(1000);if(tok!==ST.tok)return;
   startBattle(ST.draft.t[0].map(i=>IDS[i]),ST.draft.t[1].map(i=>IDS[i]),ST.seat);
 }
-function startCustom(mode){setMode(mode||'ai');ST.kind='custom';applySeat(0);ST.custom={me:[],ai:[],side:'me'};ST.screen='custom';render();}
+function startCustom(mode){setMode(mode||'ai');ST.diff='adv';ST.kind='custom';applySeat(0);ST.custom={me:[],ai:[],side:'me'};ST.screen='custom';render();}
 async function pickKind(mode){
   const k=await askChoice({title:mode==='local'?'👥 Local — 2 jogadores':'🤖 IA vs IA',text:mode==='local'?'Dois jogadores alternam no mesmo aparelho; o tabuleiro vira para quem joga.':'As duas IAs jogam sozinhas e você assiste. Usa o nível de IA escolhido no menu.',options:[{label:'Draft (como no VS)',sub:'Alternando as escolhas das cartas',value:'draft'},{label:'Personalizado',sub:'Escolher os dois times',value:'custom'},...(mode==='aivai'?[{label:'Times aleatórios',sub:'Sorteia 3 cartas para cada lado',value:'rand'}]:[])],cancel:'Voltar'});
   if(k==='draft')startVS(mode);else if(k==='custom')startCustom(mode);
@@ -2134,7 +2142,7 @@ function versusHTML(){
     const p=ST.prof[seat]||PF.guest(seat+1);
     return `<div class="vside">${PF.profCard(p,img,{size:68,cls:'lg'})}<div class="vteam">${t[seat].map(id=>`<div><img src="${img(id,seat)}" alt=""><small>${esc(nm(id))}</small></div>`).join('')}</div>${seat===0?'<div class="vfirst">⚔️ Ataca primeiro</div>':''}</div>`;
   };
-  const lvl=ST.mode==='online'?'🌐 Partida online':ST.mode==='aivai'?'🤖 IA vs IA':(ST.mode==='local'?'👥 Partida local':(ST.kind==='mission'?'🎯 '+esc(ST.mission.name):'IA '+DIFFS[ST.diff].n));
+  const lvl=ST.mode==='online'?'🌐 Partida online':ST.mode==='aivai'?'🤖 IA vs IA':(ST.mode==='local'?'👥 Partida local':(ST.kind==='mission'?'🎯 '+esc(ST.mission.name):(ST.kind==='draft'?'⚔️ VS':'IA')));
   return `<div class="versus"><div class="vtitle">${lvl}</div>${side(topSeat)}<div class="vvs">VS</div>${side(botSeat)}${ST.mode==='ai'&&ST.kind==='draft'&&ST.me.streak>0?`<div class="vfirst" style="text-align:center;margin:8px 0">🔥 Sequência: ${ST.me.streak} · vitória rende +${PF.streakBonus(ST.me)} de bônus</div>`:''}
    <div class="cta static"><button class="big" data-act="goVs"><b>${ST.mode==='aivai'?'Começar (auto em 5s)':'⚔️ Lutar!'}</b></button></div></div>`;
 }
