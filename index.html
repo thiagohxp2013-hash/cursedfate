@@ -904,7 +904,7 @@ const AVATARS=[
  C('guerreiro','Guerreiro'),C('ella','Ella'),C('futuro','Jovem (Futuro)'),C('morte','Morte'),C('edu','Edu'),C('brobos','Brobos'),C('vrar','Vrar'),C('novato','Jovem Novato'),
  C('arqueiro','Arqueiro'),C('mago','Mago'),C('salamandra','Salamandra'),C('anjo','Anjo da Luz'),C('slime','Slime Alfa'),C('prime','Tartarugo Prime'),C('princesa','Princesa Tartaruga'),C('hipo','Hipopótamo'),
  C('valentina','Valentina'),C('coelho','Coelho Maldito'),C('gigantoave','Gigantoave'),C('guardi','Guardi Pedras'),C('cresciboca','Cresciboca'),C('fazendeiro','Fazendeiro'),
- C('goblin','Goblin'),C('guerreiroe','Guerreiro (Esqueleto)'),C('curildo','Curildo'),C('velho','Tartarugo (Velho)'),C('leo','Leo, o Pássaro'),C('arqueiroe','Arqueiro (Esqueleto)'),C('atlas','Atlas'),C('impacto','Impacto'),C('minhoca','Minhoca Bipolar'),C('jane','Jane, a Gata'),C('mineiro','Mineiro'),C('magoe','Mago (Esqueleto)'),C('gobe','Goblin (Esqueleto)'),C('alves','Alves, o Vendedor Mágico'),
+ C('goblin','Goblin'),C('guerreiroe','Guerreiro (Esqueleto)'),C('curildo','Curildo'),C('velho','Tartarugo (Velho)'),C('leo','Leo, o Pássaro'),C('arqueiroe','Arqueiro (Esqueleto)'),C('atlas','Atlas'),C('impacto','Impacto'),C('minhoca','Minhoca Bipolar'),C('jane','Jane, a Gata'),C('mineiro','Mineiro'),C('magoe','Mago (Esqueleto)'),C('gobe','Goblin (Esqueleto)'),C('alves','Alves, o Vendedor Mágico'),C('tim','Tim e Pato'),
  A('a_e_wind','🌪️','Redemoinho'),A('a_e_pizza','🍕','Pizza'),A('a_e_skull','💀','Caveira'),A('a_e_bolt','⚡','Raio'),A('a_e_paw','🐾','Patas'),A('a_e_frog','🐸','Sapo'),A('a_e_flower','🌸','Flor'),A('a_e_trophy','🏆','Troféu'),A('a_e_star','⭐','Estrela'),A('a_e_moon','🌙','Lua'),A('a_e_anchor','⚓','Âncora'),A('a_e_ghost','👻','Fantasma'),A('a_e_rocket','🚀','Foguete'),A('a_e_gem','💎','Joia'),A('a_e_lion','🦁','Leão'),A('a_e_dragon','🐉','Dragão'),A('a_e_target','🎯','Alvo')
 ];
 const FRAMES=[
@@ -998,7 +998,7 @@ const MISSIONS=[
  {id:'m73',name:'Dupla Dinâmica',desc:'Tim e o Pato entram em campo pela primeira vez. Ataque duas vezes por turno.',me:['tim','coelho','valentina'],foe:['cresciboca','arqueiroe','jane'],foeName:'Caçador de Patos',reward:[],pts:20,dif:'Médio',early:true},
  {id:'m74',name:'Contra a Dupla',desc:'Agora é você quem enfrenta Tim e o Pato. Segure a pressão dos ataques duplos.',me:['alves','ella','novato'],foe:['tim','slime','guerreiro'],foeName:'Tim, o Pato Sortudo',reward:[],pts:20,dif:'Médio',early:true},
  {id:'m75',name:'Duelo de Duplas',desc:'Os dois lados têm um Tim e Pato. Vence quem aproveitar melhor o ataque extra.',me:['tim','novato','minhoca'],foe:['tim','coelho','arqueiroe'],foeName:'Tim Rival',reward:[],pts:20,dif:'Médio',early:true},
- {id:'m76',name:'Dupla Imparável',desc:'Bônus do acesso antecipado: Tim e Pato, junto com Atlas e o Tartarugo Velho, encaram o time mais duro da Mina. Só os mais afiados passam.',me:['tim','atlas','velho'],foe:['mineiro','guardi','arqueiroe'],foeName:'Capataz da Mina',reward:[],pts:45,dif:'Difícil',early:true},
+ {id:'m76',name:'Dupla Imparável',desc:'O desafio final do acesso antecipado: Tim e Pato, junto com Atlas e o Tartarugo Velho, encaram o time mais duro da Mina. Recompensa: o ícone do Tim e Pato.',me:['tim','atlas','velho'],foe:['mineiro','guardi','arqueiroe'],foeName:'Capataz da Mina',reward:['a_c_tim'],pts:45,dif:'Difícil',early:true,nocoin:true},
 ];
 const TRACK=[[10,'a_c_arqueiro'],[25,'f_bronze'],[40,'a_c_mago'],[60,'t_estrategista'],[85,'a_c_salamandra'],[115,'f_silver'],[150,'a_c_anjo'],[190,'a_c_slime'],[240,'f_ice'],[300,'a_c_prime'],[370,'t_mestre'],[450,'f_gold'],[550,'a_c_princesa'],[670,'a_c_hipo'],[800,'f_fire'],[950,'t_invicto'],[1100,'a_e_crown'],[1300,'f_rainbow']];
 const RANKS=[[0,'Bronze','🥉'],[100,'Prata','🥈'],[250,'Ouro','🥇'],[450,'Platina','💠'],[750,'Diamante','💎'],[1100,'Mestre','🔮'],[1600,'Lenda','👑']];
@@ -1008,8 +1008,8 @@ const SHOP_CARDS={leo:750,princesa:750,atlas:500,ella:500,brobos:300,guardi:300,
 const CAMPAIGN={m6:'morte',m7:'magoe',m8:'salamandra',m24:'futuro',m36:'gobe'};
 const COIN={'Fácil':15,'Médio':30,'Difícil':50,'Lendária':150};
 const LEGACY={},SHOPITEMS=[];
-const EARLY_T0=Date.UTC(2026,11,5,9,0,0),EARLY_MS=24*3600*1000,EARLY=['m73','m74','m75'];
-MISSIONS.forEach(m=>{m.camp=CAMPAIGN[m.id]||null;m.coins=(m.camp||m.skin)?60:(COIN[m.dif]||0);if(m.dif==='Fácil'&&m.reward.length>1){LEGACY[m.id]=m.reward.slice(1);m.reward=m.reward.slice(0,1);LEGACY[m.id].forEach(x=>SHOPITEMS.push(x));}});
+const EARLY_T0=Date.UTC(2026,11,5,9,0,0),EARLY_MS=24*3600*1000,EARLY=['m73','m74','m75','m76'];
+MISSIONS.forEach(m=>{m.camp=CAMPAIGN[m.id]||null;m.coins=m.nocoin?0:((m.camp||m.skin)?60:(COIN[m.dif]||0));if(m.dif==='Fácil'&&m.reward.length>1){LEGACY[m.id]=m.reward.slice(1);m.reward=m.reward.slice(0,1);LEGACY[m.id].forEach(x=>SHOPITEMS.push(x));}});
 const PRICE={avatar:150,title:250,frame:500};
 function priceOf(id){return PRICE[kindOf(id)]||200;}
 
@@ -1153,7 +1153,7 @@ async function redeemCode(p,raw){
 }
 function cardHow(id){
  if(SHOP_CARDS[id])return 'Loja: '+SHOP_CARDS[id]+' moedas';
- if(id==='tim')return 'Acesso antecipado: vença as 3 missões em 24h';
+ if(id==='tim')return 'Acesso antecipado: vença as 4 missões em 24h';
  for(const k in CAMPAIGN)if(CAMPAIGN[k]===id){const m=MISSIONS.find(x=>x.id===k);return 'Campanha: missão '+(m?m.name:k);}
  return '';
 }
@@ -1518,7 +1518,7 @@ const NEWS_V='11.1';
 function newsNew(){try{return localStorage.getItem('cf_news')!==NEWS_V;}catch(e){return false;}}
 function newsHTML(){
   return `<div class="newsb"><h3>📰 Novidades · v${NEWS_V}</h3>
-  <div class="nw"><b>🦆 Acesso antecipado: Tim e Pato</b><p>Nova aba em Missões, disponível só por 24h a partir da liberação desta atualização. Vença as 3 missões para ganhar o Tim e Pato, que ataca duas vezes por turno. Depois, ele passa a ser vendido na loja por 500 🪙.</p></div>
+  <div class="nw"><b>🦆 Acesso antecipado: Tim e Pato</b><p>Nova aba em Missões, disponível só por 24h a partir da liberação desta atualização. Vença as 4 missões para ganhar o Tim e Pato, que ataca duas vezes por turno. Depois, ele passa a ser vendido na loja por 500 🪙.</p></div>
   <div class="nw"><b>🎟️ Códigos</b><p>Em Configurações há um botão de código para resgatar recompensas de uso único (moedas, cartas ou skins).</p></div>
   <div class="nw"><b>🎨 Skins</b><p>Novas artes alternativas para vários personagens. Compre na loja (aba Skins, de 80 a 200 🪙) ou ganhe nas missões Difíceis da campanha. Troque a skin na aba Cartas, tocando no personagem.</p></div>
   <div class="nw"><b>🎨 Novas imagens</b><p>Todos os personagens ganharam novas artes com fundo transparente, nas cartas e nos ícones de perfil.</p></div>
@@ -2006,14 +2006,14 @@ function profileHTML(){
     return `<div class="icell ${own?'':'lock'} ${sel?'sel':''}" data-act="${own?'equip':'locked'}" data-id="${it.id}">${vis}<small>${esc(it.name)}</small>${own?'':'<i class="lk">🔒</i>'}</div>`;
   };
   const nt=PF.nextTrack(p.points);
-  const done=PF.MISSIONS.filter(m=>p.missions[m.id]&&p.missions[m.id].done).length;
+  const done=PF.MISSIONS.filter(m=>!m.early&&p.missions[m.id]&&p.missions[m.id].done).length;
   const accs=Object.values(PF.S.accs);
   return `<div class="draft prof"><div class="hdr"><button class="ghost sm" data-act="home">‹ Menu</button><b>Meu perfil</b></div>
    <div class="pbig">${PF.avatarHTML(p,92,img)}<div class="pright"><input id="nameIn" maxlength="16" value="${esc(p.name)}" autocomplete="off"><button class="ghost sm" data-act="saveName">Salvar nome</button>
     <small>${esc(PF.titleOf(p))}</small></div></div>
    <div class="rankbox"><b>${rk.icon} ${rk.name}</b> · ${p.points} pontos<div class="pbar big"><i style="width:${rk.pct}%"></i></div>
     <small>${rk.next?`Faltam ${rk.nextAt-p.points} pontos para ${rk.next}`:'Rank máximo!'}${nt?` · Próximo desbloqueio: ${esc(PF.itemName(nt[1]))} com ${nt[0]} pontos`:''}</small></div>
-   <div class="stats"><div><b>${p.wins}</b><small>Vitórias</small></div><div><b>${p.losses}</b><small>Derrotas</small></div><div><b>${p.streak}</b><small>Sequência</small></div><div><b>${done}/${PF.MISSIONS.length}</b><small>Missões</small></div></div>
+   <div class="stats"><div><b>${p.wins}</b><small>Vitórias</small></div><div><b>${p.losses}</b><small>Derrotas</small></div><div><b>${p.streak}</b><small>Sequência</small></div><div><b>${done}/${PF.MISSIONS.filter(m=>!m.early).length}</b><small>Missões</small></div></div>
    <div class="favbox" data-act="favOpen">${p.fav&&DATA[p.fav]?`<img src="${img(p.fav)}" alt="">`:'<span class="fstar">☆</span>'}<div><small>⭐ Personagem favorito</small><b>${p.fav&&DATA[p.fav]?esc(nm(p.fav)):'Toque para escolher'}</b></div></div>
    <div class="tabs"><button class="seg ${tab==='avatar'?'on':''}" data-act="ptab" data-v="avatar">Fotos</button><button class="seg ${tab==='frame'?'on':''}" data-act="ptab" data-v="frame">Molduras</button><button class="seg ${tab==='title'?'on':''}" data-act="ptab" data-v="title">Títulos</button></div>
    <div class="igrid">${list.map(cell).join('')}</div>
@@ -2078,7 +2078,7 @@ function missionsHTML(){
     return `<div class="mis ${(o.slotDone||(!o.slot&&done))?'done':''}"><div class="mh"><b>${esc(m.name)}</b><span class="dif ${m.dif}">${m.dif}</span>${o.slotDone?'<span class="ok">✔ Vencida hoje</span>':(done?'<span class="ok">✔ Concluída</span>':'')}</div>
      <small>${esc(m.desc)}</small>
      <div class="mteams"><div class="mt3">${th(m.me)}</div><em>vs</em><div class="mt3">${th(m.foe,1)}</div></div>
-     ${ul}${us}${rw}${o.coin?`<div class="mcoin">🪙 +${m.coins} moedas ${o.slotDone?'ganhas':'ao vencer'}</div>`:''}
+     ${ul}${us}${rw}${o.coin&&m.coins>0?`<div class="mcoin">🪙 +${m.coins} moedas ${o.slotDone?'ganhas':'ao vencer'}</div>`:''}
      <div class="mbtns"><button class="big" data-act="mission" data-id="${m.id}"><b>${o.label||'Jogar missão'}</b></button>${o.extra||''}</div></div>`;
   };
   const d=PF.daily(p);
@@ -2093,19 +2093,19 @@ function missionsHTML(){
   }else if(tab==='early'){
     const eL2=PF.earlyLeft(p),n=PF.earlyDone(p),h=Math.floor(eL2/3600000),mi=Math.floor(eL2%3600000/60000),tm=PF.hasCard(p,'tim'),tv=DATA.tim.v;
     const em=PF.MISSIONS.filter(m=>m.early);
-    body=`<div class="dinfo"><b>${tm?'✔ Tim e Pato desbloqueado!':n+'/3 missões concluídas'}</b>${eL2>0?` · ⏳ ${h}h${String(mi).padStart(2,'0')}min restantes`:''}<br><small>Vença as 3 primeiras missões para ganhar <b>Tim e Pato</b> antes de todo mundo. A 4ª (Difícil) é bônus. Depois do prazo a aba some.</small></div>
+    body=`<div class="dinfo"><b>${tm?'✔ Tim e Pato desbloqueado!':n+'/'+PF.EARLY.length+' missões concluídas'}</b>${eL2>0?` · ⏳ ${h}h${String(mi).padStart(2,'0')}min restantes`:''}<br><small>Vença as 4 missões para ganhar <b>Tim e Pato</b> antes de todo mundo. A última (Difícil) dá também o ícone do Tim e Pato. Depois do prazo a aba some.</small></div>
      <div class="mis"><div class="mh"><b>🦆 Tim e Pato</b></div><small>❤️${tv[0]} 🗡️${tv[1]} 🏹${tv[2]} ✨${tv[3]} 💀${tv[4]} 🛡️${tv[5]}<br><b>Dupla Dinâmica:</b> ${esc(DATA.tim.tx)}</small></div>`+em.map(m=>card(m,{coin:true})).join('');
   }else if(tab==='camp'){
     const ms=PF.MISSIONS.filter(m=>m.camp||m.skin);
     body=`<p class="hint">Missões fixas que liberam cartas e skins. Ficam sempre disponíveis.</p>`+ms.map(m=>card(m,{coin:true})).join('');
   }else{
-    const ms=PF.MISSIONS.filter(m=>isDone(m)&&(fd==='all'||m.dif===fd));
-    const cnt=x=>x==='all'?PF.MISSIONS.filter(isDone).length:PF.MISSIONS.filter(m=>isDone(m)&&m.dif===x).length;
+    const ms=PF.MISSIONS.filter(m=>!m.early&&isDone(m)&&(fd==='all'||m.dif===fd));
+    const cnt=x=>x==='all'?PF.MISSIONS.filter(m=>!m.early&&isDone(m)).length:PF.MISSIONS.filter(m=>!m.early&&isDone(m)&&m.dif===x).length;
     const fb=(v,l)=>`<button class="seg ${fd===v?'on':''}" data-act="mfil" data-k="mfd" data-v="${v}">${l}</button>`;
     body=`<div class="mfil"><div class="tabs">${['all','Fácil','Médio','Difícil','Lendária'].map(x=>fb(x,(x==='all'?'Todas':x)+' <i>'+cnt(x)+'</i>')).join('')}</div></div><p class="hint">Missões já vencidas, salvas para rejogar. Rejogar não dá moedas, pontos nem itens.</p>`+(ms.map(m=>card(m,{label:'Jogar de novo'})).join('')||'<p class="hint">Nenhuma missão vencida ainda.</p>');
   }
-  const total=PF.MISSIONS.filter(isDone).length;
-  return `<div class="draft ms"><div class="hdr"><button class="ghost sm" data-act="home">‹ Menu</button><b>Missões (${total}/${PF.MISSIONS.length})</b><span class="coins s">🪙 ${p.coins}</span></div>${tabs}${body}</div>`;
+  const total=PF.MISSIONS.filter(m=>!m.early&&isDone(m)).length;
+  return `<div class="draft ms"><div class="hdr"><button class="ghost sm" data-act="home">‹ Menu</button><b>Missões (${total}/${PF.MISSIONS.filter(m=>!m.early).length})</b><span class="coins s">🪙 ${p.coins}</span></div>${tabs}${body}</div>`;
 }
 function shopHTML(){
   const p=ST.me,tab=ST.stab||'cards',of=PF.offer(p);
