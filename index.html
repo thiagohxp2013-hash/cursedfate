@@ -998,6 +998,7 @@ const MISSIONS=[
  {id:'m73',name:'Dupla Dinâmica',desc:'Tim e o Pato entram em campo pela primeira vez. Ataque duas vezes por turno.',me:['tim','coelho','valentina'],foe:['cresciboca','arqueiroe','jane'],foeName:'Caçador de Patos',reward:[],pts:20,dif:'Médio',early:true},
  {id:'m74',name:'Contra a Dupla',desc:'Agora é você quem enfrenta Tim e o Pato. Segure a pressão dos ataques duplos.',me:['alves','ella','novato'],foe:['tim','slime','guerreiro'],foeName:'Tim, o Pato Sortudo',reward:[],pts:20,dif:'Médio',early:true},
  {id:'m75',name:'Duelo de Duplas',desc:'Os dois lados têm um Tim e Pato. Vence quem aproveitar melhor o ataque extra.',me:['tim','novato','minhoca'],foe:['tim','coelho','arqueiroe'],foeName:'Tim Rival',reward:[],pts:20,dif:'Médio',early:true},
+ {id:'m76',name:'Dupla Imparável',desc:'Bônus do acesso antecipado: Tim e Pato, junto com Atlas e o Tartarugo Velho, encaram o time mais duro da Mina. Só os mais afiados passam.',me:['tim','atlas','velho'],foe:['mineiro','guardi','arqueiroe'],foeName:'Capataz da Mina',reward:[],pts:45,dif:'Difícil',early:true},
 ];
 const TRACK=[[10,'a_c_arqueiro'],[25,'f_bronze'],[40,'a_c_mago'],[60,'t_estrategista'],[85,'a_c_salamandra'],[115,'f_silver'],[150,'a_c_anjo'],[190,'a_c_slime'],[240,'f_ice'],[300,'a_c_prime'],[370,'t_mestre'],[450,'f_gold'],[550,'a_c_princesa'],[670,'a_c_hipo'],[800,'f_fire'],[950,'t_invicto'],[1100,'a_e_crown'],[1300,'f_rainbow']];
 const RANKS=[[0,'Bronze','🥉'],[100,'Prata','🥈'],[250,'Ouro','🥇'],[450,'Platina','💠'],[750,'Diamante','💎'],[1100,'Mestre','🔮'],[1600,'Lenda','👑']];
@@ -1088,6 +1089,7 @@ function fix(p){
  if(!p.comp25){p.comp25=true;p.coins+=25;p.upd=Date.now();}
  if(!Array.isArray(p.drec))p.drec=[];
  if(!Array.isArray(p.skins))p.skins=[];
+ if(!Array.isArray(p.codes))p.codes=[];
  if(!p.skin||typeof p.skin!=='object')p.skin={};
  if(!p.mig){p.mig=10;
   for(const id in (p.missions||{})){const r=p.missions[id];if(!r||!r.done)continue;
@@ -1100,6 +1102,55 @@ function fix(p){
 function hasCard(p,id){return !p||p.guest||!Array.isArray(p.cards)||p.cards.includes(id);}
 function earlyLeft(p){if(!p||p.guest)return 0;const n=Date.now();if(n<EARLY_T0)return 0;return Math.max(0,EARLY_T0+EARLY_MS-n);}
 function earlyDone(p){return EARLY.filter(i=>p.missions&&p.missions[i]&&p.missions[i].done).length;}
+
+// ---------- códigos de resgate (uso único)
+const CODE_SECRET='522c0acdbb8c921e18167fd4',A32='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function b32enc(by){let bits='';by.forEach(b=>bits+=b.toString(2).padStart(8,'0'));let o='';for(let i=0;i<bits.length;i+=5)o+=A32[parseInt(bits.slice(i,i+5).padEnd(5,'0'),2)];return o;}
+function b32dec(s){let bits='';for(const c of s){const i=A32.indexOf(c);if(i<0)return null;bits+=i.toString(2).padStart(5,'0');}if(bits.length!==75||/1/.test(bits.slice(72)))return null;const by=[];for(let i=0;i<72;i+=8)by.push(parseInt(bits.slice(i,i+8),2));return by;}
+function codeMac(pl){return sha256('cfcode|'+CODE_SECRET+'|'+pl.join(',')).slice(0,6);}
+function codeMake(kind,val){const nonce=[0,0,0].map(()=>Math.floor(Math.random()*256));const pl=[kind,(val>>8)&255,val&255].concat(nonce);const m=codeMac(pl);const by=pl.concat([0,2,4].map(i=>parseInt(m.slice(i,i+2),16)));const s=b32enc(by);return s.slice(0,5)+'-'+s.slice(5,10)+'-'+s.slice(10,15);}
+function codeRead(raw){
+ const s=String(raw||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/O/g,'0');
+ const by=b32dec(s.length===15?s:'');if(!by)return null;
+ const pl=by.slice(0,6),m=codeMac(pl);
+ if(by.slice(6).map(x=>x.toString(16).padStart(2,'0')).join('')!==m)return null;
+ const kind=pl[0],val=(pl[1]<<8)|pl[2];
+ return{key:b32enc(by),kind,val};
+}
+function codeInfo(c){
+ if(c.kind===1)return c.val>0?{txt:c.val+' moedas',coins:c.val}:null;
+ if(c.kind===2){const id=IDS[c.val];return id&&CF_NAME(id)?{txt:'a carta '+CF_NAME(id),card:id}:null;}
+ if(c.kind===3){const s=SKINS[c.val];return s?{txt:'a skin '+s.name,skin:s.id}:null;}
+ return null;
+}
+function CF_NAME(id){try{return CF.DATA[id].name;}catch(e){return '';}}
+async function redeemCode(p,raw){
+ if(!p||p.guest)return{ok:false,msg:'Os códigos só funcionam em uma conta.'};
+ const c=codeRead(raw);if(!c)return{ok:false,msg:'Código inválido. Confira as letras e números.'};
+ const info=codeInfo(c);if(!info)return{ok:false,msg:'Código inválido.'};
+ if(!Array.isArray(p.codes))p.codes=[];
+ if(p.codes.includes(c.key))return{ok:false,msg:'Você já usou este código.'};
+ if(info.card&&p.cards.includes(info.card))return{ok:false,msg:'Você já tem '+info.txt.replace('a carta ','')+'. O código não foi gasto.'};
+ if(info.skin&&p.skins.includes(info.skin))return{ok:false,msg:'Você já tem '+info.txt.replace('a skin ','')+'. O código não foi gasto.'};
+ const db=DB();
+ if(db){
+  const u=db.replace(/\/+$/,'')+'/codes/'+c.key+'.json';
+  try{
+   const g=await fetch(u);
+   if(g.ok){const v=await g.json();if(v!==null)return{ok:false,msg:'Este código já foi usado.'};}
+   const w=await fetch(u,{method:'PUT',headers:{'if-match':'null_etag'},body:JSON.stringify({t:{'.sv':'timestamp'}})});
+   if(w.status===412)return{ok:false,msg:'Este código já foi usado.'};
+   if(!w.ok&&w.status!==401&&w.status!==403)return{ok:false,msg:'Não foi possível validar o código agora. Tente de novo.'};
+   if(!w.ok){const g2=await fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);if(g2!==null)return{ok:false,msg:'Este código já foi usado.'};}
+  }catch(e){return{ok:false,msg:'Sem conexão. Conecte-se à internet para resgatar o código.'};}
+ }
+ p.codes.push(c.key);
+ if(info.coins)p.coins+=info.coins;
+ if(info.card&&!p.cards.includes(info.card))p.cards.push(info.card);
+ if(info.skin&&!p.skins.includes(info.skin))p.skins.push(info.skin);
+ p.upd=Date.now();
+ return{ok:true,msg:'Você ganhou '+info.txt+'!'};
+}
 function cardHow(id){
  if(SHOP_CARDS[id])return 'Loja: '+SHOP_CARDS[id]+' moedas';
  if(id==='tim')return 'Acesso antecipado: vença as 3 missões em 24h';
@@ -1327,7 +1378,7 @@ function itemChip(id,img){
  if(id.startsWith('f_'))return `<div class="avatar ${id}" style="--s:34px"><span>🙂</span></div><span>Moldura ${esc(it.name)}</span>`;
  return `<span class="ttl">🏷️ ${esc(it.name)}</span>`;
 }
-return{EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,fetchBoard,pubQueue,MAXM,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
+return{codeMake,codeRead,codeInfo,redeemCode,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,fetchBoard,pubQueue,MAXM,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
 })();
 if(typeof module!=='undefined')module.exports=PF;
 </script>
@@ -1468,6 +1519,7 @@ function newsNew(){try{return localStorage.getItem('cf_news')!==NEWS_V;}catch(e)
 function newsHTML(){
   return `<div class="newsb"><h3>📰 Novidades · v${NEWS_V}</h3>
   <div class="nw"><b>🦆 Acesso antecipado: Tim e Pato</b><p>Nova aba em Missões, disponível só por 24h a partir da liberação desta atualização. Vença as 3 missões para ganhar o Tim e Pato, que ataca duas vezes por turno. Depois, ele passa a ser vendido na loja por 500 🪙.</p></div>
+  <div class="nw"><b>🎟️ Códigos</b><p>Em Configurações há um botão de código para resgatar recompensas de uso único (moedas, cartas ou skins).</p></div>
   <div class="nw"><b>🎨 Skins</b><p>Novas artes alternativas para vários personagens. Compre na loja (aba Skins, de 80 a 200 🪙) ou ganhe nas missões Difíceis da campanha. Troque a skin na aba Cartas, tocando no personagem.</p></div>
   <div class="nw"><b>🎨 Novas imagens</b><p>Todos os personagens ganharam novas artes com fundo transparente, nas cartas e nos ícones de perfil.</p></div>
   <div class="nw"><b>🛒 Loja</b><p>Gaste suas 🪙 moedas em cartas novas, molduras e fotos de perfil. As cartas mais caras custam no máximo 750.</p></div>
@@ -1502,6 +1554,7 @@ function cfgHTML(){
   const sg=(k,v,lab,on)=>`<button class="seg ${on?'on':''}" data-act="cfgset" data-k="${k}" data-v="${v}">${lab}</button>`;
   return `<h3>⚙️ Configurações</h3><div class="cfg"><label>🎵 Volume da música: <b id="volTxt">${Math.round(ST.vol*100)}%</b></label><input type="range" id="volRange" min="0" max="100" step="5" value="${Math.round(ST.vol*100)}" class="vol">
   <label>Animações de ataque e dados</label><div class="segs">${sg('anim','1','Ligadas',ST.anim)}${sg('anim','0','Desligadas (rápido)',!ST.anim)}</div></div>
+  <button class="big" data-act="codeOpen"><b>🎟️ Código</b><small>Resgate recompensas com um código de uso único</small></button>
   <p class="hint">Quem começa é sorteado (50/50) em todos os modos, menos no Personalizado, onde você escolhe.</p><button class="ghost" data-act="mclose">Fechar</button>`;
 }
 function rulesHTML(){
@@ -2040,7 +2093,7 @@ function missionsHTML(){
   }else if(tab==='early'){
     const eL2=PF.earlyLeft(p),n=PF.earlyDone(p),h=Math.floor(eL2/3600000),mi=Math.floor(eL2%3600000/60000),tm=PF.hasCard(p,'tim'),tv=DATA.tim.v;
     const em=PF.MISSIONS.filter(m=>m.early);
-    body=`<div class="dinfo"><b>${tm?'✔ Tim e Pato desbloqueado!':n+'/3 missões concluídas'}</b>${eL2>0?` · ⏳ ${h}h${String(mi).padStart(2,'0')}min restantes`:''}<br><small>Vença as 3 missões para ganhar <b>Tim e Pato</b> antes de todo mundo. Depois do prazo a aba some.</small></div>
+    body=`<div class="dinfo"><b>${tm?'✔ Tim e Pato desbloqueado!':n+'/3 missões concluídas'}</b>${eL2>0?` · ⏳ ${h}h${String(mi).padStart(2,'0')}min restantes`:''}<br><small>Vença as 3 primeiras missões para ganhar <b>Tim e Pato</b> antes de todo mundo. A 4ª (Difícil) é bônus. Depois do prazo a aba some.</small></div>
      <div class="mis"><div class="mh"><b>🦆 Tim e Pato</b></div><small>❤️${tv[0]} 🗡️${tv[1]} 🏹${tv[2]} ✨${tv[3]} 💀${tv[4]} 🛡️${tv[5]}<br><b>Dupla Dinâmica:</b> ${esc(DATA.tim.tx)}</small></div>`+em.map(m=>card(m,{coin:true})).join('');
   }else if(tab==='camp'){
     const ms=PF.MISSIONS.filter(m=>m.camp||m.skin);
@@ -2442,6 +2495,15 @@ document.addEventListener('click',async e=>{
   if(act==='news'){try{localStorage.setItem('cf_news',NEWS_V);}catch(e){}showModal(newsHTML());render();return;}
   if(act==='newsOk'){closeModal();return;}
   if(act==='cfg'){showModal(cfgHTML());return;}
+  if(act==='codeOpen'){showModal(`<h3>🎟️ Resgatar código</h3><p class="mt">Digite o código que você recebeu. Cada código só pode ser usado uma vez.</p><input id="codeIn" class="codein" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="XXXXX-XXXXX-XXXXX" style="width:100%;box-sizing:border-box;padding:12px;margin:8px 0;font-size:18px;text-align:center;letter-spacing:2px;border-radius:10px;border:1px solid #6a4fa0;background:#1a1030;color:#fff"><div id="codeMsg" class="hint c" style="min-height:22px"></div><button class="big" data-act="codeGo"><b>Resgatar</b></button><button class="ghost" data-act="cfg">‹ Voltar</button>`);return;}
+  if(act==='codeGo'){
+    const inp=document.getElementById('codeIn'),msg=document.getElementById('codeMsg');if(!inp||!msg)return;
+    if(ST.codeBusy)return;ST.codeBusy=true;msg.style.color='#ccc';msg.textContent='Verificando…';
+    let r;try{r=await PF.redeemCode(ST.me,inp.value);}catch(e){r={ok:false,msg:'Algo deu errado. Tente de novo.'};}
+    ST.codeBusy=false;
+    if(r.ok){PF.save();inp.value='';}
+    const m2=document.getElementById('codeMsg');if(m2){m2.style.color=r.ok?'#7dffa0':'#ff8a8a';m2.textContent=(r.ok?'🎁 ':'')+r.msg;}
+    return;}
   if(act==='cfgset'){const k=el.dataset.k,v=el.dataset.v;if(k==='diff')ST.diff=v;else if(k==='variety')ST.variety=v==='1';else if(k==='anim'){ST.anim=v==='1';applyAnim();}save();showModal(cfgHTML());return;}
   if(act==='setVar'){ST.variety=el.dataset.v==='1';save();render();return;}
   if(act==='startCustom'){startCustom('ai');return;}
