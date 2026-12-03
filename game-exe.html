@@ -1071,7 +1071,7 @@ function vsLevel(pts){
  const r=Math.random();return r<e?'easy':(r<e+m?'master':'adv');
 }
 function streakBonus(p){return Math.min(p.streak,5)*3;}
-function awardLoss(p){p.streak=0;p.losses++;p.games++;const d=daily(p);d.loss=(d.loss||0)+1;const coins=d.loss>10?0:10;p.coins+=coins;p.upd=Date.now();return{coins};}
+function awardLoss(p){const lost=Math.min(3,p.points);p.points-=lost;p.streak=0;p.losses++;p.games++;const d=daily(p);d.loss=(d.loss||0)+1;const coins=d.loss>10?0:10;p.coins+=coins;p.upd=Date.now();return{coins,lost};}
 function awardOnline(p,won,turns){if(turns<6)return 0;const d=daily(p);d.on=(d.on||0)+1;if(d.on>10)return 0;const c=won?40:10;p.coins+=c;p.upd=Date.now();return c;}
 function completeMission(p,m){
  const first=!(p.missions[m.id]&&p.missions[m.id].done);
@@ -1954,7 +1954,7 @@ function endScreen(g){
       else extra='<p class="mt">Missão não concluída. Tente de novo!</p>';
     }else if(ST.kind==='draft'){
       if(won){const r=PF.awardWin(ST.me,ST.diff);PF.save();extra=resultHTML(r,'draft');}
-      else{const r=PF.awardLoss(ST.me);PF.save();extra='<p class="mt">Sequência de vitórias zerada. Vença no draft para ganhar pontos.</p>'+(r.coins?`<div class="coinbox">+${r.coins} 🪙</div>`:'');}
+      else{const r=PF.awardLoss(ST.me);PF.save();extra='<p class="mt">Sequência de vitórias zerada.</p>'+(r.lost?`<div class="gain" style="color:#e5646e">−${r.lost} pontos</div>`:'')+(r.coins?`<div class="coinbox">+${r.coins} 🪙</div>`:'');}
     }
   }
   if(ST.mode==='online'&&!ST.orec&&g.winner!==null){ST.orec=true;const c=PF.awardOnline(ST.me,won,g.turn+1);PF.save();if(c)extra=`<div class="coinbox">+${c} 🪙</div>`;}
