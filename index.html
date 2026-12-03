@@ -1162,7 +1162,7 @@ function pickMission(p,dif,exclude){
  let pool=MISSIONS.filter(m=>!m.camp&&!m.skin&&!m.early&&(!dif||m.dif===dif)&&!exclude.includes(m.id));
  const c=pool.filter(m=>!(p.drec||[]).includes(m.id));if(c.length)pool=c;
  if(!pool.length)return null;
- const w=pool.map(m=>(p.missions[m.id]&&p.missions[m.id].done)?1:3);
+ const w=pool.map(m=>(p.missions[m.id]&&p.missions[m.id].done)?0.15:3);
  let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<pool.length;i++){r-=w[i];if(r<=0)return pool[i];}
  return pool[pool.length-1];
 }
