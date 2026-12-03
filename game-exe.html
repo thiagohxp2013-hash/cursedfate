@@ -306,7 +306,7 @@ const D=[
 ['cresciboca','Cresciboca',[15,1,4,8,9,1],'Aumento de Massa','Passiva','Sempre que algum dos seus personagens mata outra carta, escolhe 1 dos seus personagens para ganhar 2 ❤️.'],
 ['ella','Ella, a Dragõa',[15,8,0,9,2,7],'Guarda Flamejante','Ativa','Uma vez por jogo, quando outra carta for receber um ataque, pode diminuir o dano em 3 e o atacante é Queimado Levemente. Não vale contra Crítico ou Pequeno Crítico.'],
 ['valentina','Valentina',[14,9,3,0,0,6],'Lâmina Elétrica','Ativa','Uma vez por jogo, ao atacar, pode ativar: o personagem atacado neste turno recebe Paralisia por 2 turnos.'],
-['tim','Tim e Pato',[16,6,5,2,2,0],'Dupla Dinâmica','Passiva','Se você atacar com essa carta, ataque novamente usando um atributo diferente em um oponente diferente.']
+['tim','Tim e Pato',[16,6,5,2,2,2],'Dupla Dinâmica','Passiva','Se você atacar com essa carta, ataque novamente usando um atributo diferente em um oponente diferente.']
 ];
 const DATA={}, IDS=[];
 D.forEach((r,i)=>{DATA[r[0]]={id:r[0],name:r[1],v:r[2],ab:r[3],ty:r[4],tx:r[5],img:String(i+1).padStart(2,'0')+'.webp'};IDS.push(r[0]);});
@@ -997,8 +997,8 @@ const MISSIONS=[
  {id:'m72',name:'Desafio Kaizo',desc:'Sem margem para erro. O Vrar enfrenta quem não perdoa um único deslize.',me:['vrar','morte','magoe'],foe:['guerreiro','mineiro','leo'],foeName:'Mestre Kaizo',reward:[],pts:50,dif:'Difícil',skin:'sk_vrar'},
  {id:'m73',name:'Dupla Dinâmica',desc:'Tim e o Pato entram em campo pela primeira vez. Ataque duas vezes por turno.',me:['tim','coelho','valentina'],foe:['cresciboca','arqueiroe','jane'],foeName:'Caçador de Patos',reward:[],pts:20,dif:'Médio',early:true},
  {id:'m74',name:'Contra a Dupla',desc:'Agora é você quem enfrenta Tim e o Pato. Segure a pressão dos ataques duplos.',me:['alves','ella','novato'],foe:['tim','slime','guerreiro'],foeName:'Tim, o Pato Sortudo',reward:[],pts:20,dif:'Médio',early:true},
- {id:'m75',name:'Duelo de Duplas',desc:'Os dois lados têm um Tim e Pato. Vence quem aproveitar melhor o ataque extra.',me:['tim','novato','minhoca'],foe:['tim','coelho','arqueiroe'],foeName:'Tim Rival',reward:[],pts:20,dif:'Médio',early:true},
- {id:'m76',name:'Dupla Imparável',desc:'O desafio final do acesso antecipado: Tim e Pato, junto com Atlas e o Tartarugo Velho, encaram o time mais duro da Mina. Recompensa: o ícone do Tim e Pato.',me:['tim','atlas','velho'],foe:['mineiro','guardi','arqueiroe'],foeName:'Capataz da Mina',reward:['a_c_tim'],pts:45,dif:'Difícil',early:true,nocoin:true},
+ {id:'m75',name:'Duelo de Duplas',desc:'Os dois lados têm um Tim e Pato. Vence quem aproveitar melhor o ataque extra.',me:['tim','magoe','hipo'],foe:['tim','gobe','futuro'],foeName:'Tim Rival',reward:[],pts:20,dif:'Médio',early:true},
+ {id:'m76',name:'Dupla Imparável',desc:'O desafio final do acesso antecipado: Tim e Pato, junto com o Mago e a Minhoca Bipolar, enfrentam os guardiões da montanha. Recompensa: o ícone do Tim e Pato.',me:['tim','mago','minhoca'],foe:['ella','guardi','gigantoave'],foeName:'Guardiões da Montanha',reward:['a_c_tim'],pts:45,dif:'Difícil',early:true,nocoin:true},
 ];
 const TRACK=[[10,'a_c_arqueiro'],[25,'f_bronze'],[40,'a_c_mago'],[60,'t_estrategista'],[85,'a_c_salamandra'],[115,'f_silver'],[150,'a_c_anjo'],[190,'a_c_slime'],[240,'f_ice'],[300,'a_c_prime'],[370,'t_mestre'],[450,'f_gold'],[550,'a_c_princesa'],[670,'a_c_hipo'],[800,'f_fire'],[950,'t_invicto'],[1100,'a_e_crown'],[1300,'f_rainbow']];
 const RANKS=[[0,'Bronze','🥉'],[100,'Prata','🥈'],[250,'Ouro','🥇'],[450,'Platina','💠'],[750,'Diamante','💎'],[1100,'Mestre','🔮'],[1600,'Lenda','👑']];
