@@ -1527,12 +1527,14 @@ function render(){const _fx=document.getElementById('fx');if(_fx&&ST.screen!=='b
 const NEWS_V='11.1';
 function newsNew(){try{return localStorage.getItem('cf_news')!==NEWS_V;}catch(e){return false;}}
 function newsHTML(){
-  return `<div class="newsb"><h3>📰 Novidades · v${NEWS_V}</h3>
+  return `<div class="newsb"><h3>📰 Novidades</h3>
+  <h4 style="margin:10px 0 4px;color:#c9b3ff;font-size:14px">🆕 Atualização 11.1</h4>
   <div class="nw"><b>🦆 Acesso antecipado: Tim e Pato</b><p>Nova aba em Missões, disponível só por 24h a partir da liberação desta atualização. Vença as 4 missões para ganhar o Tim e Pato, que ataca duas vezes por turno. Depois, ele passa a ser vendido na loja por 500 🪙.</p></div>
   <div class="nw"><b>⭐ Carta reservada</b><p>Antes do draft (VS contra a IA, local e online), cada jogador reserva em segredo 1 carta que já entra direto na sua equipe. As reservas são reveladas ao mesmo tempo. Se forem iguais, cada um fica com uma cópia.</p></div>
   <div class="nw"><b>🔥 Sequência de vitórias</b><p>No VS contra a IA, sua sequência aparece no menu e antes da luta. Cada vitória seguida dá +3 pontos de bônus, até +15.</p></div>
   <div class="nw"><b>🎟️ Códigos</b><p>Em Configurações há um botão de código para resgatar recompensas de uso único (moedas, cartas ou skins).</p></div>
   <div class="nw"><b>🎨 Skins</b><p>Novas artes alternativas para vários personagens. Compre na loja (aba Skins, de 80 a 200 🪙) ou ganhe nas missões Difíceis da campanha. Troque a skin na aba Cartas, tocando no personagem.</p></div>
+  <h4 style="margin:10px 0 4px;color:#c9b3ff;font-size:14px">Atualização 10.5</h4>
   <div class="nw"><b>🎨 Novas imagens</b><p>Todos os personagens ganharam novas artes com fundo transparente, nas cartas e nos ícones de perfil.</p></div>
   <div class="nw"><b>🛒 Loja</b><p>Gaste suas 🪙 moedas em cartas novas, molduras e fotos de perfil. As cartas mais caras custam no máximo 750.</p></div>
   <div class="nw"><b>🔓 Desbloqueio de personagens</b><p>Você começa com uma boa parte das cartas. As outras são liberadas na loja ou ao vencer missões da campanha. Nos modos Personalizado e IA vs IA, todos os personagens ficam liberados. No online, o anfitrião escolhe se vale todas as cartas ou só as que cada um tem.</p></div>
