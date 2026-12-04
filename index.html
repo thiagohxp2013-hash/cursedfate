@@ -1581,11 +1581,16 @@ function render(){const _fx=document.getElementById('fx');if(_fx&&ST.screen!=='b
   if(pv===ST.screen&&ST.screen!=='battle')window.scrollTo(0,sy);
   syncMusic();
 }
-const NEWS_V='11.1';
-function newsNew(){try{return localStorage.getItem('cf_news')!==NEWS_V;}catch(e){return false;}}
+const NEWS_T=Date.UTC(2026,11,5,9,0,0);// 05/12/2026 06:00 (Brasília): entra a atualização 11.2
+const newsV=()=>Date.now()>=NEWS_T?'11.2':'11.1';
+function newsNew(){try{return localStorage.getItem('cf_news')!==newsV();}catch(e){return false;}}
 function newsHTML(){
   return `<div class="newsb"><h3>📰 Novidades</h3>
-  <h4 style="margin:10px 0 4px;color:#c9b3ff;font-size:14px">🆕 Atualização 11.1</h4>
+  ${Date.now()>=NEWS_T?`<h4 style="margin:10px 0 4px;color:#c9b3ff;font-size:14px">🆕 Atualização 11.2</h4>
+  <div class="nw"><b>🎨 Skins corrigidas</b><p>Cada jogador vê só as próprias skins: elas não aparecem mais para quem não as tem, como no ranking. Nas partidas online, a sua skin aparece para o oponente e a dele para você.</p></div>
+  <div class="nw"><b>🦆 Tim e Pato buffado</b><p>A Distância dele aumentou de 5 para 6.</p></div>
+  <div class="nw"><b>⚡ Lag corrigido</b><p>O VS não demora mais para carregar e o modo online ficou mais estável com conexão ruim.</p></div>
+  `:''}<h4 style="margin:10px 0 4px;color:#c9b3ff;font-size:14px">${Date.now()>=NEWS_T?'':'🆕 '}Atualização 11.1</h4>
   <div class="nw"><b>🦆 Acesso antecipado: Tim e Pato</b><p>Nova aba em Missões, disponível só por 24h a partir da liberação desta atualização. Vença as 4 missões para ganhar o Tim e Pato, que ataca duas vezes por turno. Depois, ele passa a ser vendido na loja por 500 🪙.</p></div>
   <div class="nw"><b>⭐ Carta reservada</b><p>Antes do draft (VS contra a IA, local e online), cada jogador reserva em segredo 1 carta que já entra direto na sua equipe. As reservas são reveladas ao mesmo tempo. Se forem iguais, cada um fica com uma cópia.</p></div>
   <div class="nw"><b>🔥 Sequência de vitórias</b><p>No VS contra a IA, sua sequência aparece no menu e antes da luta. Cada vitória seguida dá +3 pontos de bônus, até +15.</p></div>
@@ -2610,7 +2615,7 @@ document.addEventListener('click',async e=>{
   if(act==='viewProf'){viewProf(el.dataset.id);return;}
   if(act==='favOpen'){favPicker();return;}
   if(act==='setFav'){PF.setFav(ST.me,el.dataset.id);PF.save();closeModal();render();return;}
-  if(act==='news'){try{localStorage.setItem('cf_news',NEWS_V);}catch(e){}showModal(newsHTML());render();return;}
+  if(act==='news'){try{localStorage.setItem('cf_news',newsV());}catch(e){}showModal(newsHTML());render();return;}
   if(act==='newsOk'){closeModal();return;}
   if(act==='cfg'){showModal(cfgHTML());return;}
   if(act==='codeOpen'){showModal(`<h3>🎟️ Resgatar código</h3><p class="mt">Digite o código que você recebeu. Cada código só pode ser usado uma vez.</p><input id="codeIn" class="codein" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="XXXXX-XXXXX-XXXXX" style="width:100%;box-sizing:border-box;padding:12px;margin:8px 0;font-size:18px;text-align:center;letter-spacing:2px;border-radius:10px;border:1px solid #6a4fa0;background:#1a1030;color:#fff"><div id="codeMsg" class="hint c" style="min-height:22px"></div><button class="big" data-act="codeGo"><b>Resgatar</b></button><button class="ghost" data-act="cfg">‹ Voltar</button>`);return;}
