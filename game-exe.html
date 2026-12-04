@@ -1293,7 +1293,7 @@ function addMastery(p,ids){
  p.upd=Date.now();return out;
 }
 function setFav(p,id){p.fav=id||'';p.upd=Date.now();}
-function misDone(p){if(p&&p.missions&&typeof p.missions==='object')return Object.keys(p.missions).filter(k=>p.missions[k]&&p.missions[k].done&&MISSIONS.some(m=>m.id===k)).length;return p&&typeof p.mis==='number'?p.mis:null;}
+function misDone(p){if(p&&p.missions&&typeof p.missions==='object')return Object.keys(p.missions).filter(k=>p.missions[k]&&p.missions[k].done&&MISSIONS.some(m=>m.id===k&&!m.early)).length;return p&&typeof p.mis==='number'?p.mis:null;}
 function topMast(p,n){return Object.entries(p.mast||{}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,n||5);}
 let RIV=null;
 function rivals(){
@@ -2149,7 +2149,7 @@ function viewProf(id,all){
   owned.sort((x,y)=>((p.mast&&p.mast[y])||0)-((p.mast&&p.mast[x])||0)||nm(x).localeCompare(nm(y)));
   const chs=owned.length?`<div class="fgrid">${owned.map(c=>{const n=(p.mast&&p.mast[c])||0;return `<div class="fc"><img src="${ip(c)}" alt=""><small>${esc(nm(c))}</small><small>🏆 ${n}${n>=M?' ⭐':''}</small></div>`;}).join('')}</div>${(Array.isArray(p.cards)||!p.real)?'':'<p class="hint">Lista completa aparece quando o jogador abrir o jogo de novo.</p>'}`:'<p class="hint">Nenhum personagem para mostrar ainda.</p>';
   showModal(`<div class="vp">${PF.avatarHTML(p,84,img)}<h3>${esc(p.name)}</h3><small>${esc(PF.titleOf(p))}</small><div class="rkline">${rk.icon} ${rk.name} · ${p.points} pontos</div></div>
-   <div class="stats"><div><b>${p.wins}</b><small>Vitórias</small></div><div><b>${p.losses}</b><small>Derrotas</small></div><div><b>${p.best||0}</b><small>Melhor sequência</small></div>${mis!==null?`<div><b>${mis}/${PF.MISSIONS.length}</b><small>Missões</small></div>`:''}</div>
+   <div class="stats"><div><b>${p.wins}</b><small>Vitórias</small></div><div><b>${p.losses}</b><small>Derrotas</small></div><div><b>${p.best||0}</b><small>Melhor sequência</small></div>${mis!==null?`<div><b>${mis}/${PF.MISSIONS.filter(m=>!m.early).length}</b><small>Missões</small></div>`:''}</div>
    ${fav}<b class="sec">Maestrias (${allM.length})</b>${ms}${allM.length>5?`<button class="ghost" data-act="mastAll" data-id="${esc(p.id)}" data-all="${all?'0':'1'}">${all?'Ver menos':'Ver todas ('+allM.length+')'}</button>`:''}<b class="sec">Personagens (${owned.length}) · vitórias com cada um 🏆</b>${chs}<button class="ghost" data-act="mclose">Fechar</button>`);
 }
 function favPicker(){
