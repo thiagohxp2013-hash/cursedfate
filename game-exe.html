@@ -310,8 +310,8 @@ const D=[
 ];
 const DATA={}, IDS=[];
 D.forEach((r,i)=>{DATA[r[0]]={id:r[0],name:r[1],v:r[2],ab:r[3],ty:r[4],tx:r[5],img:String(i+1).padStart(2,'0')+'.webp'};IDS.push(r[0]);});
-// Tim e Pato: Distância 5 -> 6 a partir de 05/12/2026 06:00 (Brasília), quando chega à loja
-{const TV=[[16,6,5,2,2,2],[16,6,6,2,2,2]],TT=Date.UTC(2026,11,5,9,0,0);Object.defineProperty(DATA.tim,'v',{get(){return Date.now()>=TT?TV[1]:TV[0];},enumerable:true});}
+// Tim e Pato: Distância 5 -> 6 a partir de 04/12/2026 19:00 (Brasília)
+{const TV=[[16,6,5,2,2,2],[16,6,6,2,2,2]],TT=Date.UTC(2026,11,4,22,0,0);Object.defineProperty(DATA.tim,'v',{get(){return Date.now()>=TT?TV[1]:TV[0];},enumerable:true});}
 const STATUS_TXT={
  burn:'Queimadura: ao atacar, sofre 2 de dano. Termina após 3 vezes.',
  burnL:'Queimadura Leve: ao atacar, sofre 1 de dano. Termina após 3 vezes.',
@@ -1581,7 +1581,7 @@ function render(){const _fx=document.getElementById('fx');if(_fx&&ST.screen!=='b
   if(pv===ST.screen&&ST.screen!=='battle')window.scrollTo(0,sy);
   syncMusic();
 }
-const NEWS_T=Date.UTC(2026,11,5,9,0,0);// 05/12/2026 06:00 (Brasília): entra a atualização 11.2
+const NEWS_T=Date.UTC(2026,11,4,22,0,0);// 04/12/2026 19:00 (Brasília): entra a atualização 11.2
 const newsV=()=>Date.now()>=NEWS_T?'11.2':'11.1';
 function newsNew(){try{return localStorage.getItem('cf_news')!==newsV();}catch(e){return false;}}
 function newsHTML(){
