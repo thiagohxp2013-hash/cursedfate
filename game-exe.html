@@ -1131,6 +1131,7 @@ function codeInfo(c){
  if(c.kind===1)return c.val>0?{txt:c.val+' moedas',coins:c.val}:null;
  if(c.kind===2){const id=IDS[c.val];return id&&CF_NAME(id)?{txt:'a carta '+CF_NAME(id),card:id}:null;}
  if(c.kind===3){const s=SKINS[c.val];return s?{txt:'a skin '+s.name,skin:s.id}:null;}
+ if(c.kind===9&&c.val===149)return{adm:true,txt:'acesso'};
  return null;
 }
 function CF_NAME(id){try{return CF.DATA[id].name;}catch(e){return '';}}
@@ -1138,6 +1139,7 @@ async function redeemCode(p,raw){
  if(!p||p.guest)return{ok:false,msg:'Os códigos só funcionam em uma conta.'};
  const c=codeRead(raw);if(!c)return{ok:false,msg:'Código inválido. Confira as letras e números.'};
  const info=codeInfo(c);if(!info)return{ok:false,msg:'Código inválido.'};
+ if(info.adm)return isAdm(p)?{ok:true,adm:true,msg:'Menu admin liberado.'}:{ok:false,msg:'Código inválido.'};
  if(!Array.isArray(p.codes))p.codes=[];
  if(p.codes.includes(c.key))return{ok:false,msg:'Você já usou este código.'};
  if(info.card&&p.cards.includes(info.card))return{ok:false,msg:'Você já tem '+info.txt.replace('a carta ','')+'. O código não foi gasto.'};
@@ -1160,6 +1162,51 @@ async function redeemCode(p,raw){
  if(info.skin&&!p.skins.includes(info.skin))p.skins.push(info.skin);
  p.upd=Date.now();
  return{ok:true,msg:'Você ganhou '+info.txt+'!'};
+}
+// ---------- admin (código kind 9 + nome Akira; ordens assinadas para outros jogadores)
+const ADM_SECRET='dff4dd4fbe8ff7531af6530e';
+function isAdm(p){return !!p&&String(p.name||'').trim().toLowerCase()==='akira';}
+function admSig(id,o){return sha256('cfadm|'+ADM_SECRET+'|'+id+'|'+o.n+'|'+o.a+'|'+JSON.stringify(o.v)).slice(0,16);}
+function admApply(p,a,v){
+ const cl=(x,lo,hi)=>Math.max(lo,Math.min(hi,Math.floor(+x)||0));
+ let t='';
+ if(a==='coins+'){const n=cl(v,-1000000,1000000);p.coins=Math.max(0,p.coins+n);t=(n>=0?'+':'')+n+' moedas';}
+ else if(a==='coins='){p.coins=cl(v,0,1000000);t='moedas definidas para '+p.coins;}
+ else if(a==='pts+'){const n=cl(v,-100000,100000);p.points=Math.max(0,p.points+n);checkTrack(p);t=(n>=0?'+':'')+n+' pontos';}
+ else if(a==='pts='){p.points=cl(v,0,100000);checkTrack(p);t='pontos definidos para '+p.points;}
+ else if(a==='card'){if(!IDS.includes(v))return null;if(!p.cards.includes(v))p.cards.push(v);t='a carta '+CF_NAME(v);}
+ else if(a==='skin'){const s=SKINS.find(x=>x.id===v);if(!s)return null;if(!p.skins.includes(s.id))p.skins.push(s.id);t='a skin '+s.name;}
+ else if(a==='streak0'){p.streak=0;t='sequência zerada';}
+ else if(a==='daily'){
+  const ids=(Array.isArray(v)?v:[]).filter((x,i,arr)=>arr.indexOf(x)===i).slice(0,5);const ms=ids.map(id=>MISSIONS.find(m=>m.id===id&&!m.early)).filter(Boolean);
+  if(!ms.length)return null;
+  daily(p);p.daily={date:today(),slots:ms.map(m=>({id:m.id,dif:m.dif,done:false})),rr:0,bonus:false,wins:(p.daily&&p.daily.wins)||0,loss:(p.daily&&p.daily.loss)||0,on:(p.daily&&p.daily.on)||0};t='missões do dia trocadas';
+ }
+ else return null;
+ p.upd=Date.now();return t;
+}
+async function admSend(id,a,v){
+ const u=DB();if(!u)return{ok:false,msg:'Sem conexão com a nuvem.'};
+ const o={n:Date.now().toString(36)+Math.random().toString(36).slice(2,6),a,v,t:Date.now()};o.s=admSig(id,o);
+ try{const r=await fetch(u+'/admin/'+encodeURIComponent(id)+'/'+o.n+'.json',{method:'PUT',body:JSON.stringify(o)});
+  if(r.status===401||r.status===403)return{ok:false,msg:'O Firebase recusou. Publique a regra "admin" nas regras do banco.'};
+  if(!r.ok)return{ok:false,msg:'Falha ao enviar.'};return{ok:true,msg:'Ordem enviada. O jogador recebe quando abrir o jogo com internet.'};
+ }catch(e){return{ok:false,msg:'Sem conexão.'};}
+}
+async function admPoll(){
+ const u=DB();if(!u)return[];const p=me();if(!p||!p.id)return[];const out=[];
+ try{
+  const r=await fetch(u+'/admin/'+encodeURIComponent(p.id)+'.json');if(!r.ok)return[];const j=await r.json();if(!j||typeof j!=='object')return[];
+  if(!Array.isArray(p.adm))p.adm=[];
+  for(const k of Object.keys(j)){const o=j[k];
+   if(o&&typeof o==='object'&&o.n===k&&o.s===admSig(p.id,o)&&!p.adm.includes(k)){const t=admApply(p,o.a,o.v);if(t){out.push(t);p.adm.push(k);}}
+   else if(o&&p.adm.includes(k)){/* já aplicada */}
+   fetch(u+'/admin/'+encodeURIComponent(p.id)+'/'+encodeURIComponent(k)+'.json',{method:'DELETE'}).catch(()=>{});
+  }
+  p.adm=p.adm.slice(-60);
+  if(out.length){p.upd=Date.now();saveLocal();cloudQueue();pubQueue(false);bkQueue();}
+ }catch(e){}
+ return out;
 }
 function cardHow(id){
  if(SHOP_CARDS[id])return 'Loja: '+SHOP_CARDS[id]+' moedas';
@@ -1388,7 +1435,7 @@ function itemChip(id,img){
  if(id.startsWith('f_'))return `<div class="avatar ${id}" style="--s:34px"><span>🙂</span></div><span>Moldura ${esc(it.name)}</span>`;
  return `<span class="ttl">🏷️ ${esc(it.name)}</span>`;
 }
-return{vsLevel,streakBonus,codeMake,codeRead,codeInfo,redeemCode,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,fetchBoard,pubQueue,MAXM,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
+return{isAdm,admApply,admSend,admPoll,vsLevel,streakBonus,codeMake,codeRead,codeInfo,redeemCode,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,fetchBoard,pubQueue,MAXM,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
 })();
 if(typeof module!=='undefined')module.exports=PF;
 </script>
@@ -2550,11 +2597,13 @@ document.addEventListener('click',async e=>{
   if(act==='newsOk'){closeModal();return;}
   if(act==='cfg'){showModal(cfgHTML());return;}
   if(act==='codeOpen'){showModal(`<h3>🎟️ Resgatar código</h3><p class="mt">Digite o código que você recebeu. Cada código só pode ser usado uma vez.</p><input id="codeIn" class="codein" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="XXXXX-XXXXX-XXXXX" style="width:100%;box-sizing:border-box;padding:12px;margin:8px 0;font-size:18px;text-align:center;letter-spacing:2px;border-radius:10px;border:1px solid #6a4fa0;background:#1a1030;color:#fff"><div id="codeMsg" class="hint c" style="min-height:22px"></div><button class="big" data-act="codeGo"><b>Resgatar</b></button><button class="ghost" data-act="cfg">‹ Voltar</button>`);return;}
+  if(act==='admGo'){await admGo();return;}
   if(act==='codeGo'){
     const inp=document.getElementById('codeIn'),msg=document.getElementById('codeMsg');if(!inp||!msg)return;
     if(ST.codeBusy)return;ST.codeBusy=true;msg.style.color='#ccc';msg.textContent='Verificando…';
     let r;try{r=await PF.redeemCode(ST.me,inp.value);}catch(e){r={ok:false,msg:'Algo deu errado. Tente de novo.'};}
     ST.codeBusy=false;
+    if(r.ok&&r.adm){closeModal();openAdmin();return;}
     if(r.ok){PF.save();inp.value='';}
     const m2=document.getElementById('codeMsg');if(m2){m2.style.color=r.ok?'#7dffa0':'#ff8a8a';m2.textContent=(r.ok?'🎁 ':'')+r.msg;}
     return;}
@@ -2615,10 +2664,62 @@ document.addEventListener('click',async e=>{
   if(act==='abilities'&&T&&T.stage==='pick'){abilitiesMenu();return;}
 });
 // init
+async function openAdmin(){
+  if(!PF.isAdm(ST.me)){showModal('<h3>Código inválido.</h3><button class="big" data-act="closeModal"><b>OK</b></button>');return;}
+  showModal('<h3>🛠️ Menu admin</h3><p class="mt">Carregando jogadores…</p>');
+  try{await PF.fetchBoard();}catch(e){}
+  const rows=PF.leaderboard().filter(r=>!r.isMe).slice(0,80).map(r=>`<option value="${esc(r.id)}">${esc(r.name)} · ${r.points} pts</option>`).join('');
+  const cards=IDS.map(id=>`<option value="${id}">${esc(nm(id))}</option>`).join('');
+  const skins=PF.SKINS.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');
+  const ms=PF.MISSIONS.filter(m=>!m.early).map(m=>`<option value="${m.id}">${esc(m.name)} (${m.dif})</option>`).join('');
+  const st='width:100%;box-sizing:border-box;padding:10px;margin:4px 0 10px;font-size:15px;border-radius:8px';
+  showModal(`<h3>🛠️ Menu admin</h3><p class="mt"><small>Sem limite de uso. Ordens para outros jogadores chegam quando eles abrem o jogo com internet.</small></p>
+  <label><small>Jogador</small></label><select id="admT" style="${st}"><option value="me">Eu mesmo</option>${rows}</select>
+  <input id="admId" type="text" placeholder="ou cole o ID de um jogador" autocomplete="off" style="${st}">
+  <label><small>Ação</small></label><select id="admA" style="${st}">
+   <option value="coins+">Somar moedas (use negativo para tirar)</option><option value="coins=">Definir moedas</option>
+   <option value="pts+">Somar pontos (use negativo para tirar)</option><option value="pts=">Definir pontos</option>
+   <option value="card">Dar carta</option><option value="skin">Dar skin</option>
+   <option value="daily">Definir missões do dia</option><option value="streak0">Zerar sequência de vitórias</option></select>
+  <input id="admV" type="number" placeholder="Valor" style="${st}">
+  <select id="admC" style="${st};display:none">${cards}</select>
+  <select id="admS" style="${st};display:none">${skins}</select>
+  <select id="admM" multiple size="7" style="${st};display:none">${ms}</select>
+  <div id="admH" style="display:none;font-size:12px;opacity:.8;margin:-6px 0 8px">Segure e escolha até 5 missões (a ordem é a da lista).</div>
+  <button class="big" data-act="admGo"><b>Aplicar</b></button><div id="admMsg" class="mt" style="min-height:20px;margin:8px 0"></div>
+  <button class="big" data-act="closeModal" style="opacity:.8"><b>Fechar</b></button>`);
+  const sel=document.getElementById('admA');
+  const sh=()=>{const a=sel.value;const set=(id,on)=>{const e=document.getElementById(id);if(e)e.style.display=on?'':'none';};
+    set('admV',/^(coins|pts)/.test(a));set('admC',a==='card');set('admS',a==='skin');set('admM',a==='daily');set('admH',a==='daily');};
+  sel.onchange=sh;sh();
+}
+async function admGo(){
+  if(!PF.isAdm(ST.me))return;
+  const g=id=>document.getElementById(id),msg=g('admMsg');if(!msg||ST.admBusy)return;
+  const a=g('admA').value;let v=null;
+  if(/^(coins|pts)/.test(a)){v=Math.floor(+g('admV').value);if(!isFinite(v)||g('admV').value==='')return void(msg.textContent='Digite um valor.');}
+  else if(a==='card')v=g('admC').value;else if(a==='skin')v=g('admS').value;
+  else if(a==='daily'){v=[...g('admM').selectedOptions].map(o=>o.value).slice(0,5);if(!v.length)return void(msg.textContent='Escolha ao menos 1 missão.');}
+  const manual=g('admId').value.trim(),tgt=manual||g('admT').value;
+  ST.admBusy=true;msg.style.color='#ccc';msg.textContent='Aplicando…';
+  try{
+    if(tgt==='me'||tgt===ST.me.id){
+      const t=PF.admApply(ST.me,a,v);if(!t){msg.style.color='#ff8a8a';msg.textContent='Valor inválido.';}
+      else{PF.save();msg.style.color='#7dffa0';msg.textContent='✅ Aplicado em você: '+t+'.';render();}
+    }else{
+      const r=await PF.admSend(tgt,a,v);msg.style.color=r.ok?'#7dffa0':'#ff8a8a';msg.textContent=(r.ok?'📨 ':'')+r.msg;
+    }
+  }catch(e){msg.style.color='#ff8a8a';msg.textContent='Algo deu errado.';}
+  ST.admBusy=false;
+}
+async function admCheck(){
+  try{const m=await PF.admPoll();if(m&&m.length){ST.me=PF.me();render();showModal(`<h3>🛠️ Ajuste do administrador</h3><p class="mt">Sua conta recebeu: ${m.map(esc).join(', ')}.</p><button class="big" data-act="closeModal"><b>OK</b></button>`);}}catch(e){}
+}
 function initApp(){
   PF.initMastery(CF.DATA);PF.loadLocal();ST.me=PF.me();render();PF.pubQueue(true);
   if(PF.S.fresh){PF.S.fresh=false;setTimeout(()=>nameModal(true),400);}
   PF.cloudInit(()=>{ST.me=PF.me();if(ST.screen==='home'||ST.screen==='profile')render();});
+  setTimeout(admCheck,2500);setInterval(()=>{if(!document.hidden&&(ST.screen==='home'||ST.screen==='profile'))admCheck();},90000);
 }
 // em "attr", clicar no atributo já mostra modificadores; precisamos mostrar mods antes de escolher
 (function(){const old=renderPanel;})();
