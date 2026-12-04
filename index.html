@@ -1008,7 +1008,7 @@ const SHOP_CARDS={leo:750,princesa:750,atlas:500,ella:500,brobos:300,guardi:300,
 const CAMPAIGN={m6:'morte',m7:'magoe',m8:'salamandra',m24:'futuro',m36:'gobe'};
 const COIN={'Fácil':15,'Médio':30,'Difícil':50,'Lendária':150};
 const LEGACY={},SHOPITEMS=[];
-const EARLY_T0=Date.UTC(2026,11,5,9,0,0),EARLY_MS=24*3600*1000,EARLY=['m73','m74','m75','m76'];
+const EARLY_T0=Date.UTC(2026,11,4,9,0,0),EARLY_MS=24*3600*1000,EARLY=['m73','m74','m75','m76'];
 MISSIONS.forEach(m=>{m.camp=CAMPAIGN[m.id]||null;m.coins=m.nocoin?0:((m.camp||m.skin)?60:(COIN[m.dif]||0));if(m.dif==='Fácil'&&m.reward.length>1){LEGACY[m.id]=m.reward.slice(1);m.reward=m.reward.slice(0,1);LEGACY[m.id].forEach(x=>SHOPITEMS.push(x));}});
 const PRICE={avatar:150,title:250,frame:500};
 function priceOf(id){return PRICE[kindOf(id)]||200;}
