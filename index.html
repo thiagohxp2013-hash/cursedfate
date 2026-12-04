@@ -1695,7 +1695,7 @@ async function reservePhase(tok){
   if(ST.mode==='ai'){
     const aiS=1-ST.seat,tI=IDS.indexOf('tim'),relT=PF.SHOP_CARDS.tim>0;
     const cp=d.pool.filter(i=>relT||i!==tI);
-    let aiR;try{aiR=CF.draftChoose([],[],cp,aiS,2).card;}catch(e){aiR=cp[Math.floor(Math.random()*cp.length)];}
+    let aiR;try{aiR=CF.draftChoose([],[],cp,aiS,1).card;}catch(e){aiR=cp[Math.floor(Math.random()*cp.length)];}
     const mine=await choose(ST.seat);if(tok!==ST.tok)return false;
     res[ST.seat]=mine;res[aiS]=aiR;
   }else if(ST.mode==='local'){
