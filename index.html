@@ -1029,6 +1029,8 @@ const SKINS=[
 function skinData(id){return SKINS.find(s=>s.id===id)||null;}
 function skinsOf(card){return SKINS.filter(s=>s.card===card);}
 function skinOf(p,card){const s=p&&p.skin&&p.skin[card];return s&&p.skins&&p.skins.includes(s)?s:null;}
+function skinFor(p,card){const s=p&&p.skin&&p.skin[card];const d=s&&skinData(s);return d&&d.card===card&&(!Array.isArray(p.skins)||p.skins.includes(s))?s:null;}
+function skinMap(p){const m={};if(p&&p.skin)for(const k of Object.keys(p.skin)){const s=skinFor(p,k);if(s)m[k]=s;}return m;}
 function buySkin(p,id){const s=skinData(id);if(!s||!s.price||p.skins.includes(id)||p.coins<s.price)return false;p.coins-=s.price;p.skins.push(id);p.upd=Date.now();return true;}
 function equipSkin(p,card,sid){if(!p.skin)p.skin={};if(!sid)delete p.skin[card];else if(p.skins.includes(sid))p.skin[card]=sid;p.upd=Date.now();}
 function item(id){return AVATARS.find(x=>x.id===id)||FRAMES.find(x=>x.id===id)||TITLES.find(x=>x.id===id)||null;}
@@ -1316,7 +1318,7 @@ const DB=()=>(typeof window!=='undefined'&&window.CF_DB)||'';
 function cleanRow(id,d){
  const n=v=>Math.max(0,Math.min(100000,Math.floor(+v||0)));
  const mast={};if(d.mast&&typeof d.mast==='object')for(const k of Object.keys(d.mast).slice(0,60)){if(IDS.includes(k))mast[k]=n(d.mast[k]);}
- return{id,real:true,name:String(d.name||'Jogador').slice(0,24),avatar:item(d.avatar)?d.avatar:AVATARS[0].id,frame:FRAMES.some(f=>f.id===d.frame)?d.frame:'f_none',title:TITLES.some(t=>t.id===d.title)?d.title:'',points:n(d.points),wins:n(d.wins),losses:n(d.losses),best:n(d.best),fav:IDS.includes(d.fav)?d.fav:'',mast,cards:Array.isArray(d.cards)?d.cards.filter(c=>IDS.includes(c)).slice(0,80):null};
+ return{id,real:true,name:String(d.name||'Jogador').slice(0,24),avatar:item(d.avatar)?d.avatar:AVATARS[0].id,frame:FRAMES.some(f=>f.id===d.frame)?d.frame:'f_none',title:TITLES.some(t=>t.id===d.title)?d.title:'',points:n(d.points),wins:n(d.wins),losses:n(d.losses),best:n(d.best),fav:IDS.includes(d.fav)?d.fav:'',mast,skin:(()=>{const m={};if(d.skin&&typeof d.skin==='object')for(const k of Object.keys(d.skin).slice(0,60)){const sd=skinData(d.skin[k]);if(sd&&sd.card===k)m[k]=sd.id;}return m;})(),cards:Array.isArray(d.cards)?d.cards.filter(c=>IDS.includes(c)).slice(0,80):null};
 }
 function leaderboard(){
  const loc=Object.values(S.accs).map(a=>Object.assign({},a,{local:true}));
@@ -1337,7 +1339,7 @@ async function fetchBoard(){
   return true;
  }catch(e){S.boardOk=false;return false;}
 }
-function pubRow(a){return{name:String(a.name||'Jogador').slice(0,24),avatar:a.avatar||'',frame:a.frame||'f_none',title:a.title||'',points:a.points||0,wins:a.wins||0,losses:a.losses||0,best:a.best||0,fav:a.fav||'',mast:a.mast||{},cards:(Array.isArray(a.cards)?a.cards:[]).filter(c=>IDS.includes(c)).slice(0,80),upd:Date.now()};}
+function pubRow(a){return{name:String(a.name||'Jogador').slice(0,24),avatar:a.avatar||'',frame:a.frame||'f_none',title:a.title||'',points:a.points||0,wins:a.wins||0,losses:a.losses||0,best:a.best||0,fav:a.fav||'',mast:a.mast||{},skin:skinMap(a),cards:(Array.isArray(a.cards)?a.cards:[]).filter(c=>IDS.includes(c)).slice(0,80),upd:Date.now()};}
 async function pubAcc(a){
  const u=DB();if(!u||!a||!(a.points>0))return;
  try{await fetch(u+'/players/'+encodeURIComponent(a.id)+'.json',{method:'PUT',body:JSON.stringify(pubRow(a))});}catch(e){}
@@ -1420,7 +1422,8 @@ function removeAccount(id){delete S.accs[id];const ids=Object.keys(S.accs);if(!i
 // ---------- HTML
 function avatarHTML(p,size,img){
  const a=item(p.avatar)||AVATARS[0];const fr=p.frame||'f_none';
- const inner=a.kind==='card'?`<img src="${img(a.card)}" alt="">`:`<span>${a.ch}</span>`;
+ const sk=a.kind==='card'?skinFor(p,a.card):null;
+ const inner=a.kind==='card'?`<img src="${sk?img(sk):img(a.card,-9)}" alt="">`:`<span>${a.ch}</span>`;
  return `<div class="avatar ${fr}" style="--s:${size||56}px">${inner}</div>`;
 }
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
@@ -1435,7 +1438,7 @@ function itemChip(id,img){
  if(id.startsWith('f_'))return `<div class="avatar ${id}" style="--s:34px"><span>🙂</span></div><span>Moldura ${esc(it.name)}</span>`;
  return `<span class="ttl">🏷️ ${esc(it.name)}</span>`;
 }
-return{isAdm,admApply,admSend,admPoll,vsLevel,streakBonus,codeMake,codeRead,codeInfo,redeemCode,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,fetchBoard,pubQueue,MAXM,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
+return{skinFor,skinMap,isAdm,admApply,admSend,admPoll,vsLevel,streakBonus,codeMake,codeRead,codeInfo,redeemCode,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,fetchBoard,pubQueue,MAXM,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
 })();
 if(typeof module!=='undefined')module.exports=PF;
 </script>
@@ -1468,7 +1471,10 @@ const BASE_STAT={}; IDS.forEach(i=>{const v=DATA[i].v;BASE_STAT[i]={hp:v[0],atq:
 const ORDER_KEYS=['atq','dist','mag','mald','res'];
 const nm=id=>DATA[id].name;
 function mySkinSeat(){return ST.mode==='ai'||ST.mode==='online'?ST.seat:(ST.mode==='local'?0:-1);}
-function img(id,seat){if(SKIMG[id])return SKIMG[id];const p=ST&&ST.me;if(p&&PF.skinOf&&(seat===undefined||seat===mySkinSeat())){const s=PF.skinOf(p,id);if(s&&SKIMG[s])return SKIMG[s];}return IMG[id]||'';}
+function img(id,seat){if(SKIMG[id])return SKIMG[id];let p=null;
+  if(seat===undefined||seat===mySkinSeat())p=ST&&ST.me;
+  else if(ST&&ST.mode==='online'&&(seat===0||seat===1)&&seat===1-ST.seat&&ST.prof)p=ST.prof[seat];
+  if(p&&PF.skinFor){const s=PF.skinFor(p,id);if(s&&SKIMG[s])return SKIMG[s];}return IMG[id]||'';}
 applyAnim();
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 
@@ -2134,12 +2140,13 @@ function rankHTML(){
 }
 function viewProf(id){
   const p=PF.leaderboard().find(x=>x.id===id);if(!p)return;
+  const ip=id=>{const s=PF.skinFor(p,id);return s?img(s):img(id,-9);};
   const rk=PF.rankOf(p.points),top=PF.topMast(p,5),M=PF.MAXM;
-  const fav=p.fav&&DATA[p.fav]?`<div class="favbox st"><img src="${img(p.fav)}" alt=""><div><small>⭐ Personagem favorito</small><b>${esc(nm(p.fav))}</b><small>${esc(DATA[p.fav].ab)}</small></div></div>`:'<p class="hint">Sem personagem favorito.</p>';
-  const ms=top.length?top.map(([c,n])=>`<div class="mrow"><img src="${img(c)}" alt=""><span>${esc(nm(c))}</span><i><u style="width:${Math.min(100,n*100/M)}%"></u></i><em>${Math.min(n,M)}/${M}${n>=M?' ⭐':''}</em></div>`).join(''):'<p class="hint">Nenhuma maestria ainda.</p>';
+  const fav=p.fav&&DATA[p.fav]?`<div class="favbox st"><img src="${ip(p.fav)}" alt=""><div><small>⭐ Personagem favorito</small><b>${esc(nm(p.fav))}</b><small>${esc(DATA[p.fav].ab)}</small></div></div>`:'<p class="hint">Sem personagem favorito.</p>';
+  const ms=top.length?top.map(([c,n])=>`<div class="mrow"><img src="${ip(c)}" alt=""><span>${esc(nm(c))}</span><i><u style="width:${Math.min(100,n*100/M)}%"></u></i><em>${Math.min(n,M)}/${M}${n>=M?' ⭐':''}</em></div>`).join(''):'<p class="hint">Nenhuma maestria ainda.</p>';
   const owned=[...new Set([...(Array.isArray(p.cards)?p.cards:[]),...Object.keys(p.mast||{})])].filter(c=>DATA[c]);
   owned.sort((x,y)=>((p.mast&&p.mast[y])||0)-((p.mast&&p.mast[x])||0)||nm(x).localeCompare(nm(y)));
-  const chs=owned.length?`<div class="fgrid">${owned.map(c=>{const n=(p.mast&&p.mast[c])||0;return `<div class="fc"><img src="${img(c)}" alt=""><small>${esc(nm(c))}</small><small>🏆 ${n}${n>=M?' ⭐':''}</small></div>`;}).join('')}</div>${(Array.isArray(p.cards)||!p.real)?'':'<p class="hint">Lista completa aparece quando o jogador abrir o jogo de novo.</p>'}`:'<p class="hint">Nenhum personagem para mostrar ainda.</p>';
+  const chs=owned.length?`<div class="fgrid">${owned.map(c=>{const n=(p.mast&&p.mast[c])||0;return `<div class="fc"><img src="${ip(c)}" alt=""><small>${esc(nm(c))}</small><small>🏆 ${n}${n>=M?' ⭐':''}</small></div>`;}).join('')}</div>${(Array.isArray(p.cards)||!p.real)?'':'<p class="hint">Lista completa aparece quando o jogador abrir o jogo de novo.</p>'}`:'<p class="hint">Nenhum personagem para mostrar ainda.</p>';
   showModal(`<div class="vp">${PF.avatarHTML(p,84,img)}<h3>${esc(p.name)}</h3><small>${esc(PF.titleOf(p))}</small><div class="rkline">${rk.icon} ${rk.name} · ${p.points} pontos</div></div>
    <div class="stats"><div><b>${p.wins}</b><small>Vitórias</small></div><div><b>${p.losses}</b><small>Derrotas</small></div><div><b>${p.best||0}</b><small>Melhor sequência</small></div></div>
    ${fav}<b class="sec">Maestrias</b>${ms}<b class="sec">Personagens (${owned.length}) · vitórias com cada um 🏆</b>${chs}<button class="ghost" data-act="mclose">Fechar</button>`);
@@ -2261,7 +2268,7 @@ function onSafe(s,max){return typeof s==='string'?s.replace(/[^\wÀ-ſ .\-]/g,''
 function oppProfile(){
   const o=ON.opp,pr=(o&&o.presence)||{};
   const id=s=>/^[a-z0-9_]{1,24}$/.test(s||'')?s:'';
-  return{id:'online',name:onSafe(pr.n,16)||'Jogador',avatar:id(pr.av)||'a_shield',frame:id(pr.fr)||'f_none',title:id(pr.ti),points:Math.max(0,Math.min(99999,+pr.pt||0)),wins:0,losses:0};
+  return{id:'online',name:onSafe(pr.n,16)||'Jogador',avatar:id(pr.av)||'a_shield',frame:id(pr.fr)||'f_none',title:id(pr.ti),points:Math.max(0,Math.min(99999,+pr.pt||0)),wins:0,losses:0,skin:(()=>{const m={};String(pr.sk||'').split(',').slice(0,60).forEach(x=>{const [c,s]=x.split(':');const sd=PF.skinData(s);if(sd&&sd.card===c&&DATA[c])m[c]=s;});return m;})()};
 }
 function onlineClear(){ON.timers.forEach(clearInterval);ON.timers=[];ON.waiters={};clearInterval(ON.startT);ON.startT=null;}
 
@@ -2363,7 +2370,7 @@ async function onlineOpen(code,host){
   if(!r)try{r=await ns.join('cf-'+code,host);}catch(e){const c=e&&e.code;ON.err=c==='not_found'?'Sala não encontrada. Confira o código.':(c==='full'?'Esta sala já está cheia.':(c==='taken'?'Código já em uso. Tente criar de novo.':'Não foi possível entrar na sala ('+(c||'erro')+').'));ON.joining=false;render();return;}
   ON.room=r;ON.code=code;ON.host=host;ON.peers=[];ON.opp=null;ON.guestPeer=null;ON.lastGp=undefined;ON.full=false;ON.mid=null;ON.joining=false;
   const me=ST.me;
-  r.presence({g:'cf',role:host?'h':'g',n:onSafe(me.name,16),av:me.avatar||'',fr:me.frame||'',ti:me.title||'',pt:me.points||0,cd:me.cards.join(','),cm:host?ON.cm:'own'});
+  r.presence({g:'cf',role:host?'h':'g',n:onSafe(me.name,16),av:me.avatar||'',fr:me.frame||'',ti:me.title||'',pt:me.points||0,cd:me.cards.join(','),sk:Object.entries(PF.skinMap(me)).map(([c,s])=>c+':'+s).join(','),cm:host?ON.cm:'own'});
   ON.un=[
     r.onPeers(onPeersChange),
     r.on('start',m=>{
