@@ -2312,14 +2312,16 @@ function peerNs(){
 }
 function fbNs(){
  const base=()=>String(window.CF_DB||'').replace(/\/+$/,'');
- const j=async(m,p,b)=>{const r=await fetch(base()+p,{method:m,body:b===undefined?undefined:JSON.stringify(b)});if(!r.ok)throw {http:r.status};return r.json();};
+ const j1=async(m,p,b)=>{const ac=typeof AbortController==='function'?new AbortController():null;const tt=ac?setTimeout(()=>ac.abort(),10000):0;
+   try{const r=await fetch(base()+p,{method:m,body:b===undefined?undefined:JSON.stringify(b),signal:ac?ac.signal:undefined});if(!r.ok)throw {http:r.status};return await r.json();}finally{clearTimeout(tt);}};
+ const j=async(m,p,b)=>{let err;for(let i=0;i<3;i++){try{return await j1(m,p,b);}catch(e){err=e;if(e&&(e.http===401||e.http===403||e.http===404))break;await new Promise(r=>setTimeout(r,500*(i+1)));}}throw err;};
  return{join(name,host){return new Promise(async(resolve,reject)=>{
   const code=name.replace(/^cf-/,'');if(!/^[a-z0-9]{3,8}$/.test(code)){reject({code:'not_found'});return;}
   const R='/cfrooms/'+code,me=host?'h':'g',other=host?'g':'h';
   const lst={},cbs=[];let pres={},rpres=null,alive=true,last='',busy=false,seen=null,seenAt=Date.now(),q=Promise.resolve(),tm=[];
   const snap=()=>{const a=[{peer:'me',isMe:true,sameTab:true,kind:'viewer',guest:false,by:null,presence:pres,updatedAt:0}];if(rpres)a.push({peer:'remote',isMe:false,sameTab:false,kind:'viewer',guest:false,by:null,presence:rpres,updatedAt:0});return a;};
   const fire=()=>cbs.slice().forEach(f=>{try{f({peers:snap(),joined:[],left:[],updated:[]});}catch(e){}});
-  const post=d=>{q=q.then(async()=>{for(let i=0;i<3&&alive;i++){try{await j('POST',R+'/m.json',{f:me,d});return;}catch(e){await new Promise(r=>setTimeout(r,400));}}}).catch(()=>{});return q;};
+  const post=d=>{q=q.then(async()=>{for(let i=0;i<8&&alive;i++){try{await j('POST',R+'/m.json',{f:me,d});return;}catch(e){await new Promise(r=>setTimeout(r,800));}}}).catch(()=>{});return q;};
   const handle=m=>{if(!m||typeof m!=='object')return;
    if(m.t==='pres'){rpres=(m.p&&typeof m.p==='object')?m.p:{};fire();}
    else if(m.t==='bye'){if(rpres){rpres=null;fire();}}
@@ -2333,7 +2335,7 @@ function fbNs(){
    try{await j('PUT',R+'/'+me+'.json',{ts:{'.sv':'timestamp'}});}catch(e){}
    try{const t=await j('GET',R+'/'+other+'/ts.json');
     if(t!==seen){seen=t;seenAt=Date.now();}
-    else if(rpres&&Date.now()-seenAt>22000){rpres=null;fire();}}catch(e){}};
+    else if(rpres&&Date.now()-seenAt>50000){rpres=null;fire();}}catch(e){}};
   const room={name,
    presence(p){pres=Object.assign({},pres);for(const k in p){if(p[k]===null)delete pres[k];else pres[k]=p[k];}post({t:'pres',p:pres});fire();return Promise.resolve();},
    onPeers(f){cbs.push(f);setTimeout(()=>{try{f({peers:snap(),joined:snap(),left:[],updated:[]});}catch(e){}},0);return()=>{const i=cbs.indexOf(f);if(i>=0)cbs.splice(i,1);};},
@@ -2423,7 +2425,7 @@ function onPeersChange(ch){
     ON.opp=ON.full?null:h;
   }
   if(hadOpp&&!ON.opp&&ST.mode==='online'&&!ST.over&&(ST.screen==='battle'||ST.screen==='draft'||ST.screen==='versus')){
-    clearTimeout(ON.leaveT);ON.leaveT=setTimeout(()=>{if(!ON.opp&&ST.mode==='online'&&!ST.over&&(ST.screen==='battle'||ST.screen==='draft'||ST.screen==='versus'))onlineAbort('Seu oponente saiu da sala. Você venceu!');},5000);
+    clearTimeout(ON.leaveT);ON.leaveT=setTimeout(()=>{if(!ON.opp&&ST.mode==='online'&&!ST.over&&(ST.screen==='battle'||ST.screen==='draft'||ST.screen==='versus'))onlineAbort('Seu oponente saiu da sala. Você venceu!');},30000);
   }
   if(ST.screen==='online')render();
 }
