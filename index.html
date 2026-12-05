@@ -327,7 +327,7 @@ img[src^="data:image/webp"]{background:linear-gradient(160deg,#ecdcf7,#d6b3ea)}
 @media (min-width:1000px){.battle.ffa{display:flex;flex-direction:column;max-width:760px;height:100vh}.battle.ffa .arena{grid-template-columns:150px 1fr 150px}.battle.ffa .fgrp.t{width:420px}.battle.ffa>.row.mine{align-self:center;width:100%}.battle.ffa>.panel{align-self:center;width:100%}.battle.ffa>.top{padding:10px}}
 
 /* pacotes */
-.big.pkb{background:linear-gradient(135deg,#7a1fd0,#d33cf2)}
+.big.pkb{background:linear-gradient(135deg,#1c5fd0,#3aa0f2)}
 .packscr{display:flex;flex-direction:column;align-items:center;gap:10px;min-height:100dvh;position:relative}
 .pkinfo{font-size:16px}.pkstage{position:relative;width:min(74vw,290px);height:min(98vw,380px);display:flex;align-items:center;justify-content:center;margin-top:6px}
 .pkwrap{position:relative;z-index:2;width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
@@ -389,6 +389,18 @@ img[src^="data:image/webp"]{background:linear-gradient(160deg,#ecdcf7,#d6b3ea)}
 .cprow{display:flex;gap:10px;align-items:center;padding:7px 10px;border-radius:8px;background:#22143a;border:1px solid #3b2563;font-size:14px}
 .cprow b{width:42px}.cprow span{flex:1}.cprow.got{opacity:.6}
 .mrow em{white-space:nowrap;font-size:12px}.mrow span{flex:1 1 auto;min-width:0}.mrow i{flex:0 0 14%}.mrow em{flex:0 0 auto;width:auto!important;min-width:86px;text-align:right}
+
+.battle.ffa .arena.n3 .fgrp.t{display:none}.battle.ffa .arena.n3{grid-template-areas:"l m r";grid-template-rows:1fr}
+
+#tut{position:fixed;inset:0;z-index:7000;background:#0b0618;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
+.tutbox{width:100%;max-width:440px;display:flex;flex-direction:column;gap:10px;position:relative;margin:auto}
+.tutskip{align-self:flex-end}
+.tutchar{display:flex;flex-direction:column;align-items:center;gap:4px}.tutchar img{width:120px;aspect-ratio:1;object-fit:cover;border-radius:50%;border:3px solid #7bd88f;background:#2a1a45}.tutnm{font-weight:800;color:#a8f0b8;font-size:14px}
+.tutbub{background:#22143a;border:2px solid #7bd88f;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.tutbub h3{margin:0;font-size:18px}.tutbub p{margin:0;color:#e6dcff;font-size:15px;line-height:1.45}
+.tutv{width:96px;aspect-ratio:1;object-fit:cover;border-radius:12px;align-self:center;border:2px solid #b58cff}
+.tutdots{display:flex;gap:6px;justify-content:center}.tutdots i{width:8px;height:8px;border-radius:50%;background:#4a3470}.tutdots i.on{background:#7bd88f}
+.tutbtn{display:flex;gap:8px;align-items:center;justify-content:space-between}.tutbtn .big{flex:1}
 </style></head>
 <body><div id="app"></div><div id="modal"></div>
 <script>// Cursed Fate — motor do jogo (geradores: o mesmo código roda para IA, simulação e jogador humano)
@@ -460,7 +472,7 @@ let LOOK={K:5,M:12,D:8};
 class Game{
  constructor(t0,t1,o){
   o=o||{};
-  const ts=[t0,t1].concat(o.extra||[]);const N=ts.length;this.N=N;this.seats=ts.map((_,i)=>i);
+  const ts=[t0,t1].concat(o.extra||[]);const N=ts.length;this.N=N;this.seats=ts.map((_,i)=>i);this.grp=o.grp||this.seats.slice();
   this.team=ts.map((t,i)=>t.map(id=>mk(id,i)));
   const fill=v=>ts.map(()=>v);
   this.dead=[];this.turn=0;this.futuro=fill(0);this.alves=fill(0);this.sorte=fill(false);this.flags=ts.map(()=>({}));this.winner=null;
@@ -471,7 +483,7 @@ class Game{
  }
  // ---------- util
  alive(p){return this.team[p].filter(c=>c.alive);}
- foesOf(p){const o=[];for(const q of this.seats)if(q!==p)for(const c of this.team[q])if(c.alive)o.push(c);return o;}
+ foesOf(p){const o=[];for(const q of this.seats)if(this.grp[q]!==this.grp[p])for(const c of this.team[q])if(c.alive)o.push(c);return o;}
  has(p,id){for(const c of this.team[p]) if(c.alive&&c.id===id) return c;return null;}
  round(){return this.N===2?this.turn>>1:Math.floor(this.turn/this.N);}
  cardByUid(u){for(const p of this.seats) for(const c of this.team[p]) if(c.uid===u) return c;return null;}
@@ -609,7 +621,8 @@ class Game{
   if(!a0)this.winner=1;else if(!a1)this.winner=0;return;}
   const live=this.seats.filter(q=>this.team[q].some(c=>c.alive));
   if(!this.elim)this.elim=[];for(const q of this.seats)if(!live.includes(q)&&!this.elim.includes(q))this.elim.push(q);
-  if(live.length===1)this.winner=live[0];else if(live.length===0)this.winner=(this.prevLive&&this.prevLive[this.prevLive.length-1])||0;else this.prevLive=live;
+  const lg=[...new Set(live.map(q=>this.grp[q]))];
+  if(lg.length===1)this.winner=live[0];else if(live.length===0)this.winner=(this.prevLive&&this.prevLive[this.prevLive.length-1])||0;else this.prevLive=live;
  }
  // ---------- ações livres (usadas por humano e IA)
  freeOptions(p){
@@ -812,7 +825,7 @@ class Game{
  // ---------- olhar à frente
  clone(){
   const h=Object.create(Game.prototype);
-  h.rng=mkRng((this.rng()*4294967296)>>>0);h.rec=false;h.events=[];h.N=this.N;h.seats=this.seats;h.human=this.seats.map(()=>false);h.pol=this.seats.map(()=>'greedy');h.look=false;h.nobomb=this.nobomb;
+  h.rng=mkRng((this.rng()*4294967296)>>>0);h.rec=false;h.events=[];h.N=this.N;h.seats=this.seats;h.grp=this.grp;h.human=this.seats.map(()=>false);h.pol=this.seats.map(()=>'greedy');h.look=false;h.nobomb=this.nobomb;
   h.turn=this.turn;h.futuro=this.futuro.slice();h.alves=this.alves.slice();h.sorte=this.sorte.slice();h.flags=this.flags.map(f=>Object.assign({},f));h.winner=this.winner;h.log=[];h.lastAtk=null;
   const mp=new Map();h.team=this.seats.map(()=>[]);
   for(const p of this.seats)for(const c of this.team[p]){const d=cc(c);mp.set(c,d);h.team[p].push(d);}
@@ -834,9 +847,9 @@ class Game{
   return tot/m;
  }
  evaluate(p){
-  if(this.winner!==null)return this.winner===p?1:0;
+  if(this.winner!==null)return this.grp[this.winner]===this.grp[p]?1:0;
   const pw=q=>{let t=0;for(const c of this.alive(q))t+=Math.max(c.hp,0)*(1+0.1*Math.max(c.s.atq,c.s.dist,c.s.mag,c.s.mald));return t;};
-  const A=pw(p);let B=0;for(const q of this.seats)if(q!==p)B+=pw(q);if(A+B===0)return 0.5;return A*A/(A*A+B*B);
+  let A=0,B=0;for(const q of this.seats){if(this.grp[q]===this.grp[p])A+=pw(q);else B+=pw(q);}if(A+B===0)return 0.5;return A*A/(A*A+B*B);
  }
  // ---------- ataque
  *doAttack(p,c,attr,f,mods){
@@ -1762,7 +1775,7 @@ const S={accs:{},cur:null,cloud:null,cloudOn:false,dirty:false,busy:false,board:
 function loadLocal(){
  try{const j=JSON.parse(localStorage.getItem('cf_accs')||'null');if(j&&j.accs){S.accs=j.accs;S.cur=j.cur;}}catch(e){}
  try{const b=JSON.parse(localStorage.getItem('cf_board')||'null');if(Array.isArray(b))S.board=b;}catch(e){}
- if(!S.cur||!S.accs[S.cur]){const ids=Object.keys(S.accs);if(ids.length)S.cur=ids[0];else{const p=newProfile();S.accs[p.id]=p;S.cur=p.id;S.fresh=true;saveLocal();}}
+ if(!S.cur||!S.accs[S.cur]){const ids=Object.keys(S.accs);if(ids.length)S.cur=ids[0];else{const p=newProfile();p.tut=1;S.accs[p.id]=p;S.cur=p.id;S.fresh=true;saveLocal();}}
 }
 function saveLocal(){const s=JSON.stringify({cur:S.cur,accs:S.accs});try{localStorage.setItem('cf_accs',s);}catch(e){}try{if(window.__NEU)Neutralino.storage.setData('cf_accs',s).catch(()=>{});}catch(e){}}
 function me(){return fix(S.accs[S.cur]);}
@@ -1996,7 +2009,7 @@ function homeHTML(){
   <div class="pstrip" data-act="profile">${PF.profCard(mp,img,{size:54})}<div class="pbar"><i style="width:${rk.pct}%"></i></div><small class="hint c">Toque para editar seu perfil e ver desbloqueáveis</small></div>
   <div class="menu">
    <button class="big" data-act="startVS"><b>⚔️ VS${mp.streak>0?` <span class="cnt">🔥 ${mp.streak} ${mp.streak===1?'vitória':'vitórias'} seguidas</span>`:''}</b><small>Jogo de verdade: draft alternado e batalha. Cada vitória rende pontos aos seus personagens</small></button>
-   <button class="big alt" data-act="startFFA"><b>🎲 4 jogadores</b><small>Você e 3 bots, todos contra todos</small></button>
+   <button class="big alt" data-act="startFFA"><b>🎲 VS Múltiplo</b><small>3 ou 4 jogadores contra bots, em times ou todos contra todos</small></button>
    <button class="big pkb" data-act="packs"><b>📦 Pacotes <span class="cnt">${mp.packs||0}</span></b><small>1 pacote grátis por dia</small></button>
    <button class="big miss" data-act="missions"><b>🎯 Missões <span class="cnt">Hoje ${dn}/${dd.slots.length}</span></b><small>5 missões novas por dia, campanha e arquivo</small></button>
    <div class="two"><button class="big ghost" data-act="track"><b>📈 Trilha de pontos</b><small>Prêmios a cada 100 pontos</small></button>
@@ -2028,7 +2041,8 @@ function rulesHTML(){
   <p><b>Pequeno Crítico:</b> ignora a defesa do alvo (dano = atributo, sem o +3) e, como o Crítico, ignora reduções de dano e reações de habilidades (Anjo, Leo, Ella, Casco Real etc.). Buffs de dano ainda valem.</p>
   <p><b>Habilidades ativas:</b> use antes de atacar, no seu turno (salvo exceção da carta).</p>
   <p><b>Status:</b> 🔥 Queimadura: 2 de dano ao atacar (3x) · 🔥 Queimadura Leve: 1 de dano ao atacar (3x) · 🩸 Sangramento 1/2/3 no fim do turno · ☠️ Veneno 1 ao atacar até tirar crítico · ⚡ Paralisia impede de atacar.</p>
-  <p><b>VS:</b> o 1º jogador escolhe uma carta, o 2º escolhe outra, e assim até 3 cada. O 1º jogador ataca primeiro.</p></div><button class="ghost" data-act="mclose">Fechar</button>`;
+  <p><b>VS:</b> o 1º jogador escolhe uma carta, o 2º escolhe outra, e assim até 3 cada. O 1º jogador ataca primeiro.</p>
+  <p><b>VS Múltiplo:</b> 3 ou 4 jogadores contra bots. Em todos contra todos, cada turno você escolhe qualquer carta inimiga viva; em 2 times, você joga ao lado de um aliado e a dupla que sobrar vence.</p></div><button class="big" data-act="tutor"><b>🐢 Tutorial com o Tartarugo Velho</b></button><button class="ghost" data-act="mclose">Fechar</button>`;
 }
 function nameOf(s){return ST.names[s];}
 function draftHTML(){
@@ -2146,18 +2160,24 @@ async function startVS(mode){
   ST.draft.k=6;render();await sleep(1000);if(tok!==ST.tok)return;
   startBattle(ST.draft.t[0].map(i=>IDS[i]),ST.draft.t[1].map(i=>IDS[i]),ST.seat);
 }
-function startFFA(){
-  setMode('ai');ST.mode='ffa';ST.kind='ffa';ST.diff='adv';ST.seat=Math.floor(Math.random()*4);
-  ST.prof=[0,1,2,3].map(i=>i===ST.seat?ST.me:PF.aiProfile('adv'));ST.names=ST.prof.map((p,i)=>i===ST.seat?'Você':p.name);
+async function chooseMulti(){
+  const k=await askChoice({title:'🎲 VS Múltiplo',text:'Escolha o modo. Você joga contra bots.',options:[{label:'4 jogadores · todos contra todos',sub:'Você e 3 bots. Último com carta viva vence',value:'ffa4'},{label:'4 jogadores · 2 times',sub:'Você e um bot aliado contra 2 bots',value:'team4'},{label:'3 jogadores · todos contra todos',sub:'Você e 2 bots',value:'ffa3'}],cancel:'Voltar'});
+  if(!k)return;startFFA(k==='ffa3'?{n:3,team:false}:{n:4,team:k==='team4'});
+}
+const mpName=()=>{const m=ST.mp||{n:4,team:false};return m.team?'4 jogadores · 2 times':m.n+' jogadores · todos contra todos';};
+function startFFA(cfg){
+  const mp=cfg||ST.mp||{n:4,team:false};ST.mp={n:mp.n,team:!!mp.team};const N=ST.mp.n;
+  setMode('ai');ST.mode='ffa';ST.kind='ffa';ST.diff='adv';ST.seat=Math.floor(Math.random()*N);
+  ST.prof=Array.from({length:N},(_,i)=>i).map(i=>i===ST.seat?ST.me:PF.aiProfile('adv'));ST.names=ST.prof.map((p,i)=>i===ST.seat?'Você':p.name);
   ST.ffa={me:[]};ST.screen='ffa';render();
 }
 function ffaHTML(){
   const c=ST.ffa;const slots=[0,1,2].map(i=>{const id=c.me[i];return id?`<div class="slot f"><img src="${img(id)}"><small>${esc(nm(id))}</small></div>`:`<div class="slot act"></div>`;}).join('');
   const grid=IDS.filter(isOwn).map(id=>libTile(id,{act:'ffaToggle',cls:c.me.includes(id)?'taken':'',tag:c.me.includes(id)?'Você':'',tagc:'me'})).join('');
   const ok=c.me.length===3;
-  return `<div class="draft dg"><div class="hdr"><button class="ghost sm" data-act="home">‹ Menu</button><b>4 jogadores</b></div>
+  return `<div class="draft dg"><div class="hdr"><button class="ghost sm" data-act="home">‹ Menu</button><b>VS Múltiplo</b></div>
    <div class="teams"><div><small>Seu time</small><div class="slots">${slots}</div></div></div>
-   <div class="hint">Escolha 3 cartas suas. Os 3 bots montam times com as cartas restantes. Último com carta viva vence.<br><small>Recompensa reduzida: 1º lugar +6 pts e 20 🪙, 2º +2 pts e 8 🪙. Sem perda de pontos.</small></div>
+   <div class="hint"><b>${mpName()}</b><br>Escolha 3 cartas suas. Os ${ST.mp.n-1} bots montam times com as cartas restantes.${ST.mp.team?' Seu aliado joga sozinho e não pode ser atacado por você. A dupla que sobrar vence.':' Último com carta viva vence.'}<br><small>${ST.mp.team?'Recompensa reduzida: vitória da dupla +2 pts por personagem e 20 🪙. Sem perda de pontos.':'Recompensa reduzida: 1º lugar +6 pts e 20 🪙, 2º +2 pts e 8 🪙. Sem perda de pontos.'}</small></div>
    <div class="grid">${grid}</div>
    <div class="cta"><button class="big ${ok?'':'off'}" data-act="ffaGo">${ok?'Começar batalha':'Escolha 3 cartas'}</button></div></div>`;
 }
@@ -2165,8 +2185,8 @@ function ffaGo(){
   const c=ST.ffa;if(c.me.length!==3)return;
   const hid=hiddenIdx().map(i=>IDS[i]);
   const pool=IDS.filter(id=>!c.me.includes(id)&&!hid.includes(id)).sort(()=>Math.random()-.5);
-  const t=[[],[],[],[]];t[ST.seat]=c.me.slice();let k=0;
-  for(let q=0;q<4;q++)if(q!==ST.seat){t[q]=pool.slice(k,k+3);k+=3;}
+  const N=ST.mp.n;const t=Array.from({length:N},()=>[]);t[ST.seat]=c.me.slice();let k=0;
+  for(let q=0;q<N;q++)if(q!==ST.seat){t[q]=pool.slice(k,k+3);k+=3;}
   ST.teams4=t;ST.recorded=false;ST.first='player';
   startBattle(t[0],t[1],ST.seat);
 }
@@ -2194,7 +2214,7 @@ async function startBattle(t0,t1,seat){
   if(tok0!==ST.tok)return;ST.versusRes=null;
   const human=ST.mode==='ai'?[seat===0,seat===1]:((ST.mode==='local'||ST.mode==='online')?[true,true]:[false,false]);
   const ff=ST.mode==='ffa';
-  const g=ff?new CF.Game(t0,t1,{extra:ST.teams4.slice(2),human:ST.teams4.map((_,i)=>i===seat),rec:true,pol:ST.teams4.map(()=>'greedy')}):new CF.Game(t0,t1,{human,rec:true,pol:[df.pol,df.pol],rng:ST.mode==='online'?CF.mkRng(ON.seed):undefined});
+  const g=ff?new CF.Game(t0,t1,{extra:ST.teams4.slice(2),grp:ST.teams4.map((_,i)=>ST.mp.team?i%2:i),human:ST.teams4.map((_,i)=>i===seat),rec:true,pol:ST.teams4.map(()=>'greedy')}):new CF.Game(t0,t1,{human,rec:true,pol:[df.pol,df.pol],rng:ST.mode==='online'?CF.mkRng(ON.seed):undefined});
   ST.game=g;ST.log=[];ST.T=null;ST.screen='battle';ST.over=false;
   render();
   g.msg(`Batalha iniciada! ${solo()?(seat===0?'Você ataca primeiro.':nameOf(0)+' ataca primeiro.'):nameOf(0)+' ataca primeiro.'}`);
@@ -2290,7 +2310,7 @@ async function showDice(ev){
 function renderBattle(){
   const g=ST.game;
   $('#app').innerHTML=`<div class="battle${ST.mode==='ffa'?' ffa':''}"><div class="top"><button class="ghost sm" data-act="menuBattle">☰</button><div id="banner"></div><button class="ghost sm" data-act="toggleFx" title="Mostrar/ocultar efeitos ativos">${ST.fxOff?'📋✕':'📋'}</button><button class="ghost sm" data-act="toggleAnim" title="Animações">${ST.anim?'✨':'⏩'}</button></div>
-   ${ST.mode==='ffa'?`<div class="arena"><div class="fgrp t" id="gT"></div><div class="fgrp l" id="gL"></div><div class="mid"><div id="log"></div><div class="dice" id="dice"></div></div><div class="fgrp r" id="gR"></div></div>`:`<div class="row foe" id="rowFoe"></div>
+   ${ST.mode==='ffa'?`<div class="arena${ST.mp.n===3?' n3':''}"><div class="fgrp t" id="gT"></div><div class="fgrp l" id="gL"></div><div class="mid"><div id="log"></div><div class="dice" id="dice"></div></div><div class="fgrp r" id="gR"></div></div>`:`<div class="row foe" id="rowFoe"></div>
    <div class="mid"><div id="log"></div><div class="dice" id="dice"></div></div>`}
    <div class="row mine" id="rowMine"></div>
    <div class="panel" id="panel"></div></div>`;
@@ -2303,10 +2323,10 @@ function renderSnap(snap){
   const g=ST.game;
   if(ST.mode==='ffa'){
     const mine=snap.teams[seat];let mh='';const N=snap.teams.length;
-    const slots={l:(seat+1)%N,t:(seat+2)%N,r:(seat+3)%N};
-    for(const k of ['l','t','r']){const q=slots[k],el=document.getElementById('g'+k.toUpperCase());if(!el)continue;
-      const tm=snap.teams[q],al=tm.filter(c=>c.alive).length;let h=`<div class="fnm ${al?'':'out'}">${esc(nameOf(q))} <small>${al?al+'/'+tm.length:'💀'}</small></div><div class="frow ${al?'':'out'}">`;
-      for(const c of tm){const o={};if(T&&T.stage==='target'&&c.alive&&!(T.ban&&T.ban.uid===c.uid)){o.tgt=true;o.prev=T.prev(c);}h+=miniHTML(snap,c,o);}
+    const slots=N===3?{l:(seat+1)%N,r:(seat+2)%N}:{l:(seat+1)%N,t:(seat+2)%N,r:(seat+3)%N};
+    for(const k of Object.keys(slots)){const q=slots[k],el=document.getElementById('g'+k.toUpperCase());if(!el)continue;
+      const tm=snap.teams[q],al=tm.filter(c=>c.alive).length;let h=`<div class="fnm ${al?'':'out'}">${ST.mp.team&&q%2===seat%2?'🤝 ':''}${esc(nameOf(q))} <small>${al?al+'/'+tm.length:'💀'}</small></div><div class="frow ${al?'':'out'}">`;
+      for(const c of tm){const o={};const ally=ST.mp.team&&q%2===seat%2;if(!ally&&T&&T.stage==='target'&&c.alive&&!(T.ban&&T.ban.uid===c.uid)){o.tgt=true;o.prev=T.prev(c);}h+=miniHTML(snap,c,o);}
       el.innerHTML=h+'</div>';}
     for(const c of mine){const o={mine:true};
       if(T&&T.stage==='pick'&&c.alive){const ok=c.para===0;o.hl=ok;o.dim=!ok;}
@@ -2473,7 +2493,8 @@ async function abilitiesMenu(){
 // ---------- fim de jogo
 function endScreenFFA(g){
   const seat=ST.seat;let place=null;
-  if(g.winner!==null){place=g.winner===seat?1:g.N-(g.elim||[]).indexOf(seat);if(place>g.N||place<1)place=g.N;}
+  const tm=ST.mp.team;
+  if(g.winner!==null){if(tm)place=g.grp[g.winner]===g.grp[seat]?1:3;else{place=g.winner===seat?1:g.N-(g.elim||[]).indexOf(seat);if(place>g.N||place<1)place=g.N;}}
   let extra='';
   if(place&&!ST.recorded){ST.recorded=true;const r=PF.awardFFA(ST.me,ST.teams4[seat],place);PF.save();
     extra='<div class="reward">'+(r.gain?`<div class="gain">+${r.gain} pontos</div>`:'')+(r.coins?`<div class="coinbox">+${r.coins} 🪙</div>`:'')+(r.cpAdd?`<small>+${r.cpAdd} ponto${r.cpAdd>1?'s':''} para cada personagem do seu time</small>`:'<small>Sem pontos de personagem neste lugar.</small>')+(r.rankUp?`<div class="rankup">${r.rankUp.icon} Novo rank: ${esc(r.rankUp.name)}!</div>`:'')+(r.items&&r.items.length?`<div class="unl"><b>🎁 Desbloqueado</b>${r.items.map(id=>`<div class="chip2">${PF.itemChip(id,img)}</div>`).join('')}</div>`:'')+'</div>';
@@ -2482,11 +2503,11 @@ function endScreenFFA(g){
   }
   extra+=trkHTML();
   const medal=['🥇','🥈','🥉','4º'][(place||4)-1];
-  const title=place===null?'Empate':(place===1?'🏆 Vitória!':`${medal} ${place}º lugar`);
-  const rk=g.winner===null?'':`<p class="mt">${esc(nameOf(g.winner))} foi o último de pé.</p>`;
+  const title=place===null?'Empate':(tm?(place===1?'🏆 Vitória da dupla!':'💀 Derrota'):(place===1?'🏆 Vitória!':`${medal} ${place}º lugar`));
+  const rk=g.winner===null?'':(tm?`<p class="mt">${place===1?'Sua dupla':'A dupla rival'} sobreviveu.</p>`:`<p class="mt">${esc(nameOf(g.winner))} foi o último de pé.</p>`);
   ST.over=true;ST.T=null;updateBanner();
   const m=$('#modal');m.className='on';
-  m.innerHTML=`<div class="sheet end ${place===1?'win':'lose'}"><h2>${title}</h2>${rk}<p class="mt">${g.turn+1} turnos · todos contra todos</p>${extra}
+  m.innerHTML=`<div class="sheet end ${place===1?'win':'lose'}"><h2>${title}</h2>${rk}<p class="mt">${g.turn+1} turnos · ${mpName()}</p>${extra}
    <button class="big" data-act="rematch">Revanche (mesmos times)</button><button class="big alt" data-act="again">Novo jogo</button><button class="ghost" data-act="home">Menu</button></div>`;
 }
 function endScreen(g){
@@ -2716,7 +2737,7 @@ function versusHTML(){
   const t=ST.versus.t;
   if(ST.mode==='ffa'){
     const side=q=>{const p=ST.prof[q]||PF.guest(q+1);return `<div class="vside">${PF.profCard(p,img,{size:54,cls:'lg'})}<div class="vteam">${t[q].map(id=>`<div><img src="${img(id,q)}" alt=""><small>${esc(nm(id))}</small></div>`).join('')}</div></div>`;};
-    return `<div class="versus"><div class="vtitle">⚔️ 4 jogadores · todos contra todos</div>${[0,1,2,3].map(side).join('')}<div class="cta static"><button class="big" data-act="goVs"><b>⚔️ Lutar!</b></button></div></div>`;
+    return `<div class="versus"><div class="vtitle">⚔️ ${mpName()}</div>${t.map((_,i)=>i).map(q=>(ST.mp.team&&q===(ST.seat+2)%4?'<div class="vfirst" style="text-align:center">🤝 Seu aliado</div>':'')+side(q)).join('')}<div class="cta static"><button class="big" data-act="goVs"><b>⚔️ Lutar!</b></button></div></div>`;
   }
   const topSeat=solo()?1-ST.seat:1,botSeat=1-topSeat;
   const side=seat=>{
@@ -2735,6 +2756,29 @@ function startMission(id){
   const t=[[],[]];t[seat]=m.me.slice();t[1-seat]=m.foe.slice();
   startBattle(t[0],t[1],seat);
 }
+
+// ---------- tutorial (Tartarugo Velho)
+const TUT=[
+ {t:'Bem-vindo ao Coliseu!',x:'Olá, jovem! Eu sou o <b>Tartarugo Velho</b> e vou te ensinar o básico. Cada jogador monta um time de <b>3 cartas</b> e os times se enfrentam. Vence quem deixar o adversário <b>sem cartas vivas</b>.'},
+ {t:'Suas cartas',v:'guerreiro',x:'Cada carta tem <b>❤️ vida</b> e cinco atributos: <b>⚔️ Ataque</b>, <b>🏹 Distância</b>, <b>✨ Magia</b>, <b>☠️ Maldição</b> e <b>🛡️ Defesa</b>. Toque no <b>ⓘ</b> de uma carta para ver a <b>habilidade</b> dela.'},
+ {t:'Seu turno',x:'Em cada turno você faz <b>1 ataque</b>: <b>1.</b> escolha uma das suas cartas, <b>2.</b> escolha o atributo que vai usar, <b>3.</b> escolha o alvo inimigo. Depois é a vez do adversário.'},
+ {t:'Dano e dados',x:'O jogo rola <b>2 dados</b>. O dano normal é o <b>seu atributo menos o mesmo atributo do alvo</b> (nunca abaixo de 0). A Maldição é diferente: ela enfrenta a <b>Resistência</b> do alvo.<br><br>🎲 <b>11 ou 12</b>: crítico! Dano = atributo + 3, ignorando defesas.<br>🎲 <b>2</b>: falha crítica, você perde 3 ❤️.<br>🎲 <b>3 a 10</b>: ataque normal.'},
+ {t:'Habilidades e status',x:'Muitas cartas têm <b>habilidades</b>. As <b>ativas</b> você usa antes de atacar; as <b>passivas</b> funcionam sozinhas. Fique de olho nos status: <b>🔥 queimadura</b>, <b>🩸 sangramento</b>, <b>☠️ veneno</b> e <b>⚡ paralisia</b> (impede de atacar).'},
+ {t:'O VS e o draft',x:'No <b>VS</b> contra a IA vocês fazem um <b>draft</b>: o 1º jogador escolhe uma carta, o 2º escolhe outra, e assim até cada um ter 3. Quem começa é sorteado e <b>ataca primeiro</b>.'},
+ {t:'Pontos e recompensas',x:'Cada vitória dá pontos a <b>cada personagem do seu time</b>. Com os pontos você ganha marcos (como a <b>skin dourada</b> do personagem) e sobe na <b>Trilha de pontos</b>. Ganhe também <b>🪙 moedas</b> para a loja, <b>🎯 missões</b> diárias e <b>1 📦 pacote grátis por dia</b>.'},
+ {t:'Outros modos',x:'Além do VS, você pode jogar o <b>🎲 VS Múltiplo</b> (3 ou 4 jogadores contra bots, em times ou todos contra todos), <b>🌐 Online</b> com um amigo, <b>👥 Local</b> e <b>🧪 Personalizado</b>. Se quiser rever isto, abra <b>📖 Regras</b> no menu. Boa sorte, jovem!'}
+];
+function tutOpen(i){
+  let el=document.getElementById('tut');if(!el){el=document.createElement('div');el.id='tut';document.body.appendChild(el);}
+  ST.tutI=i;const st=TUT[i],last=i===TUT.length-1;
+  el.innerHTML=`<div class="tutbox"><button class="ghost sm tutskip" data-act="tutSkip">${last?'Fechar':'Pular tutorial'}</button>
+   <div class="tutchar"><img src="${img('velho')}" alt=""><div class="tutnm">🐢 Tartarugo Velho</div></div>
+   <div class="tutbub"><h3>${st.t}</h3>${st.v?`<img class="tutv" src="${img(st.v)}" alt="">`:''}<p>${st.x}</p></div>
+   <div class="tutdots">${TUT.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
+   <div class="tutbtn">${i>0?'<button class="ghost" data-act="tutPrev">‹ Voltar</button>':'<span></span>'}<button class="big" data-act="${last?'tutDone':'tutNext'}"><b>${last?'Começar a jogar':'Próximo ›'}</b></button></div></div>`;
+}
+function startTutorial(){closeModal();ST.tutOn=true;tutOpen(0);}
+function endTutorial(){const el=document.getElementById('tut');if(el)el.remove();ST.tutOn=false;if(ST.me&&ST.me.tut!=='done'&&!ST.me.guest){ST.me.tut='done';PF.save();}setTimeout(trkPop,400);}
 function nameModal(first){
   const m=$('#modal');m.className='on';
   m.innerHTML=`<div class="sheet"><h3>${first?'👋 Bem-vindo ao Coliseu!':'Seu nome'}</h3><p class="mt">${first?'Uma conta foi criada para você neste aparelho. Escolha seu nome de jogador:':'Escolha o nome que aparece nos perfis.'}</p><input id="nameIn2" maxlength="16" value="${esc(ST.me.name)}" autocomplete="off"><button class="big" data-act="saveName2"><b>Confirmar</b></button></div>`;
@@ -3074,7 +3118,11 @@ document.addEventListener('click',async e=>{
   if(act==='bkNow'){const ok=await PF.bkNow();await askChoice({title:ok?'☁️ Salvo':'Falhou',text:ok?'Progresso salvo na nuvem.':'Sem conexão com o servidor.',options:[{label:'Ok',value:1}]});return;}
   if(act==='bkOff'){const v=await askChoice({title:'Desconectar backup?',text:'O backup continua na nuvem, mas este aparelho deixa de enviar o progresso. Você pode recuperar depois com nome e senha.',options:[{label:'Desconectar',value:1}],cancel:'Cancelar'});if(v){PF.bkSetLink(null);render();}return;}
   if(act==='saveName'){const v=$('#nameIn').value;if(setName(v))render();return;}
-  if(act==='saveName2'){const v=$('#nameIn2').value;if(setName(v)){closeModal();render();}return;}
+  if(act==='saveName2'){const v=$('#nameIn2').value;if(setName(v)){closeModal();render();if(ST.me.tut===1)setTimeout(startTutorial,300);}return;}
+  if(act==='tutNext'){tutOpen(Math.min(TUT.length-1,ST.tutI+1));return;}
+  if(act==='tutPrev'){tutOpen(Math.max(0,ST.tutI-1));return;}
+  if(act==='tutSkip'||act==='tutDone'){endTutorial();return;}
+  if(act==='tutor'){startTutorial();return;}
   if(act==='newAcc'){const v=await askChoice({title:'Nova conta',text:'Criar uma nova conta neste aparelho? A conta atual continua salva e você pode voltar a ela.',options:[{label:'Criar nova conta',value:1}],cancel:'Cancelar'});if(v){PF.newAccount();ST.me=PF.me();render();nameModal(true);}return;}
   if(act==='switchAcc'){PF.switchTo(el.dataset.id);ST.me=PF.me();render();return;}
   if(act==='delAcc'){const v=await askChoice({title:'Excluir conta?',text:`A conta "${ST.me.name}" e todo o progresso dela serão apagados.`,options:[{label:'Excluir definitivamente',value:1}],cancel:'Cancelar'});if(v){PF.removeAccount(ST.me.id);ST.me=PF.me();render();}return;}
@@ -3125,7 +3173,7 @@ document.addEventListener('click',async e=>{
   if(act==='cfgset'){const k=el.dataset.k,v=el.dataset.v;if(k==='diff')ST.diff=v;else if(k==='variety')ST.variety=v==='1';else if(k==='anim'){ST.anim=v==='1';applyAnim();}save();showModal(cfgHTML());return;}
   if(act==='setVar'){ST.variety=el.dataset.v==='1';save();render();return;}
   if(act==='startCustom'){startCustom('ai');return;}
-  if(act==='startFFA'){startFFA();return;}
+  if(act==='startFFA'){chooseMulti();return;}
   if(act==='ffaToggle'){const c=ST.ffa,id=el.dataset.id;if(c.me.includes(id))c.me=c.me.filter(x=>x!==id);else if(c.me.length<3)c.me.push(id);render();return;}
   if(act==='ffaGo'){ffaGo();return;}
   if(act==='lib'){ST.screen='lib';render();return;}
@@ -3312,9 +3360,9 @@ function trkHTML(){
   return `<div class="reward"><b>📈 Trilha de pontos</b><small>Marcos: ${pts.length>8?pts.slice(0,3).join(', ')+' … '+pts[pts.length-1]:pts.join(', ')} pts</small>${coins?`<div class="coinbox">+${coins} 🪙</div>`:''}${packs?`<div class="coinbox">+${packs} 📦 Pacote${packs>1?'s':''}</div>`:''}</div>`;
 }
 function trkPop(){
-  const p=ST.me;if(ST.screen!=='home'||!p)return;
+  const p=ST.me;if(ST.screen!=='home'||!p||ST.tutOn||p.tut===1)return;
   const m0=$('#modal');if(m0&&m0.className)return;
-  if(PF.dailyPack(p)){PF.save();showModal(`<h3>🎁 Pacote diário</h3><p class="mt">Você ganhou <b>1 📦 pacote</b> hoje! Ele espera por você no menu.</p><div class="btns"><button class="big" data-act="packs"><b>📦 Abrir agora</b></button><button class="ghost" data-act="closeModal">Depois</button></div>`);return;}
+  if(PF.dailyPack(p)){PF.save();showModal(`<h3>🎁 Pacote diário</h3><p class="mt">Você ganhou <b>1 📦 pacote</b> hoje! Ele espera por você no menu.</p><div class="btns"><button class="big pkb" data-act="packs"><b>📦 Abrir agora</b></button><button class="ghost" data-act="closeModal">Depois</button></div>`);return;}
   if(!Array.isArray(p.trkNew)||!p.trkNew.length)return;
   const m=$('#modal');if(m&&m.className)return;
   const h=trkHTML();if(!h)return;
@@ -3398,7 +3446,7 @@ function trackHTML(){
    <div class="trl">${rows}</div><p class="hint">Depois de 5000, os marcos de 500 dão 200 🪙 + 1 📦 e os de 100 seguem normais.</p></div>`;
 }
 function cpMigNote(){
-  const p=ST.me;if(!p||p.guest||!Array.isArray(p.cpnote))return;const n=p.cpnote;p.cpnote=null;PF.save();
+  const p=ST.me;if(!p||p.guest||!Array.isArray(p.cpnote))return;const n=p.cpnote;p.cpnote=null;PF.save();if(!n.length&&!(p.wins>0))return;
   const by={};for(const m of n)(by[m.id]=by[m.id]||[]).push(m.txt);
   const rows=Object.keys(by).slice(0,40).map(id=>`<small>• <b>${esc(nm(id))}</b>: ${esc(by[id].join(', '))}</small>`).join('<br>');
   showModal(`<h3>⭐ Pontos por personagem</h3><p class="mt">Agora cada vitória rende <b>${PF.CP_WIN} pontos</b> para cada personagem do seu time, com marcos de recompensa em cada um (veja no cartão do personagem). Suas vitórias antigas foram convertidas em pontos.</p>${n.length?`<div class="reward"><b>🎁 Recompensas já liberadas:</b><br>${rows}</div>`:'<p class="mt">Nenhum marco ainda: bora jogar!</p>'}<button class="big" data-act="mclose"><b>OK</b></button>`);
@@ -3412,7 +3460,7 @@ function initSocial(){
 }
 function initApp(){
   PF.initMastery(CF.DATA);PF.loadLocal();ST.me=PF.me();render();PF.pubQueue(true);
-  if(PF.S.fresh){PF.S.fresh=false;setTimeout(()=>nameModal(true),400);}
+  if(PF.S.fresh){PF.S.fresh=false;setTimeout(()=>nameModal(true),400);}else if(ST.me&&ST.me.tut===1&&!ST.me.guest)setTimeout(startTutorial,700);
   PF.cloudInit(()=>{ST.me=PF.me();if(ST.screen==='home'||ST.screen==='profile')render();});
   initSocial();setTimeout(admCheck,2500);setInterval(()=>{if(!document.hidden&&(ST.screen==='home'||ST.screen==='profile'))admCheck();},90000);
 }
