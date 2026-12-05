@@ -1785,7 +1785,8 @@ function draftHTML(){
   const grid=IDS.map((id,i)=>{
     const taken=d.t[0].includes(i)?0:(d.t[1].includes(i)?1:-1);
     const lock=taken<0&&d.all&&!d.all.includes(i);
-    return libTile(id,{cls:lock?'taken locked':(taken>=0?'taken':''),tag:lock?'🔒 Bloqueada':(taken>=0?nameOf(taken):''),tagc:taken===order[0]?'me':'ai'});
+    if(lock)return '';
+    return libTile(id,{cls:taken>=0?'taken':'',tag:taken>=0?nameOf(taken):'',tagc:taken===order[0]?'me':'ai'});
   }).join('');
   const mini=p=>p?`<span class="mini">${PF.avatarHTML(p,26,img)}<b>${esc(p.name)}</b></span>`:'';
   return `<div class="draft dg"><div class="hdr"><b>Draft — ${status}</b></div>
