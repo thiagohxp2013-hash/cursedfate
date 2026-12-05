@@ -1104,6 +1104,8 @@ function fix(p){
  if(!Array.isArray(p.skins))p.skins=[];
  if(!Array.isArray(p.codes))p.codes=[];
  if(!p.skin||typeof p.skin!=='object')p.skin={};
+ if(!p.fr||typeof p.fr!=='object')p.fr={};
+ if(typeof p.tp!=='number')p.tp=0;
  {const M={sk_gigantoave:'sk_anjo',sk_slime:'sk_valentina'};p.skins=p.skins.map(x=>M[x]||x).filter((x,i,a)=>a.indexOf(x)===i);for(const k of Object.keys(p.skin))if(M[p.skin[k]]||p.skin[k]==='sk_slime'||p.skin[k]==='sk_gigantoave')delete p.skin[k];}
  if(!p.mig){p.mig=10;
   for(const id in (p.missions||{})){const r=p.missions[id];if(!r||!r.done)continue;
@@ -1212,6 +1214,63 @@ async function admPoll(){
  }catch(e){}
  return out;
 }
+// ---------- amigos (Firebase REST: /online e /inbox)
+const FR_MAX=50;
+function frOf(p){if(!p.fr||typeof p.fr!=='object')p.fr={};return p.fr;}
+function frList(p,st){const f=frOf(p);return Object.keys(f).filter(k=>f[k]&&f[k].st===st).map(k=>Object.assign({id:k},f[k]));}
+function frSave(p){p.upd=Date.now();saveLocal();cloudQueue();bkQueue();}
+function normName(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+function searchPlayers(q){const t=normName(q).trim();if(t.length<2)return[];const m=me()||{};const seen={},out=[];
+ for(const r of (S.board||[])){if(!r||!r.id||r.id===m.id||seen[r.id])continue;seen[r.id]=1;if(normName(r.name).includes(t))out.push(r);}
+ return out.sort((a,b)=>b.points-a.points).slice(0,15);}
+async function inboxSend(to,msg){const u=DB(),p=me();if(!u||!p||!p.id)return false;
+ try{const r=await fetch(u+'/inbox/'+encodeURIComponent(to)+'.json',{method:'POST',body:JSON.stringify(Object.assign({f:p.id,n:String(p.name||'').slice(0,24),t:{'.sv':'timestamp'}},msg))});return r.ok;}catch(e){return false;}}
+async function friendRequest(id,name){const p=me(),f=frOf(p);
+ if(!p||!id||id===p.id)return{ok:false,msg:'Jogador inválido.'};
+ if(f[id]&&f[id].st==='ok')return{ok:false,msg:'Vocês já são amigos.'};
+ if(f[id]&&f[id].st==='out')return{ok:false,msg:'Pedido já enviado. Aguarde a resposta.'};
+ if(f[id]&&f[id].st==='in')return friendAccept(id);
+ if(Object.keys(f).length>=FR_MAX)return{ok:false,msg:'Limite de '+FR_MAX+' amigos.'};
+ if(!(await inboxSend(id,{k:'fr'})))return{ok:false,msg:'Sem conexão. Tente de novo.'};
+ f[id]={n:String(name||'Jogador').slice(0,24),st:'out'};frSave(p);return{ok:true,msg:'Pedido enviado! Ele aparece como amigo quando o outro aceitar.'};}
+async function friendAccept(id){const p=me(),f=frOf(p);if(!f[id]||f[id].st!=='in')return{ok:false,msg:'Pedido não encontrado.'};
+ if(!(await inboxSend(id,{k:'fa'})))return{ok:false,msg:'Sem conexão. Tente de novo.'};
+ f[id].st='ok';frSave(p);return{ok:true,msg:'Agora vocês são amigos!'};}
+async function friendRemove(id){const p=me(),f=frOf(p);if(!f[id])return;delete f[id];frSave(p);await inboxSend(id,{k:'rm'});}
+function setHide(on){const p=me();p.hide=!!on;frSave(p);const u=DB();if(on&&u&&p.id)fetch(u+'/online/'+encodeURIComponent(p.id)+'.json',{method:'DELETE'}).catch(()=>{});}
+async function pingOnline(state){const u=DB(),p=me();if(!u||!p||!p.id||p.guest||p.hide)return;
+ try{await fetch(u+'/online/'+encodeURIComponent(p.id)+'.json',{method:'PUT',body:JSON.stringify({t:{'.sv':'timestamp'},s:String(state||'idle').slice(0,8)})});}catch(e){}}
+async function fetchOnline(){const u=DB();if(!u)return null;
+ try{const r=await fetch(u+'/online.json');if(!r.ok)return null;const j=(await r.json())||{};const p=me();
+  const mine=p&&j[p.id]&&j[p.id].t;if(typeof mine==='number')S.off=mine-Date.now();
+  const now=Date.now()+(S.off||0),out={};
+  for(const k of Object.keys(j)){const v=j[k];if(v&&typeof v.t==='number'&&now-v.t<100000)out[k]=typeof v.s==='string'?v.s:'idle';}
+  return out;}catch(e){return null;}}
+async function inboxPoll(){const u=DB(),p=me();if(!u||!p||!p.id||p.guest)return[];const out=[];
+ try{
+  const r=await fetch(u+'/inbox/'+encodeURIComponent(p.id)+'.json');if(!r.ok)return[];const j=await r.json();if(!j||typeof j!=='object')return[];
+  const f=frOf(p);let ch=false;
+  for(const k of Object.keys(j).sort()){const m=j[k];
+   fetch(u+'/inbox/'+encodeURIComponent(p.id)+'/'+encodeURIComponent(k)+'.json',{method:'DELETE'}).catch(()=>{});
+   if(!m||typeof m!=='object'||typeof m.f!=='string'||!/^[\w-]{1,40}$/.test(m.f)||m.f===p.id)continue;
+   const nm=String(m.n||'Jogador').slice(0,24);
+   if(m.k==='fr'){
+    if(f[m.f]&&f[m.f].st==='ok')continue;
+    if(f[m.f]&&f[m.f].st==='out'){f[m.f].st='ok';f[m.f].n=nm;ch=true;inboxSend(m.f,{k:'fa'});out.push({k:'fa',id:m.f,name:nm});continue;}
+    if(f[m.f]&&f[m.f].st==='in')continue;
+    if(Object.keys(f).length>=FR_MAX)continue;
+    f[m.f]={n:nm,st:'in'};ch=true;out.push({k:'fr',id:m.f,name:nm});}
+   else if(m.k==='fa'){if(f[m.f]&&f[m.f].st==='out'){f[m.f].st='ok';ch=true;out.push({k:'fa',id:m.f,name:f[m.f].n||nm});}}
+   else if(m.k==='rm'){if(f[m.f]){delete f[m.f];ch=true;}}
+   else if(m.k==='inv'){
+    const age=Date.now()+(S.off||0)-(+m.t||0);
+    if(f[m.f]&&f[m.f].st==='ok'&&/^[a-z0-9]{3,8}$/.test(String(m.c||''))&&age<300000)out.push({k:'inv',id:m.f,name:f[m.f].n||nm,code:m.c});}
+  }
+  if(ch)frSave(p);
+ }catch(e){}
+ return out;}
+function addPlayMin(){const p=me();if(!p||p.guest)return;p.tp=(p.tp||0)+1;saveLocal();}
+function fmtTime(m){m=Math.floor(+m||0);return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min';}
 function cardHow(id){
  if(SHOP_CARDS[id])return 'Loja: '+SHOP_CARDS[id]+' moedas';
  if(id==='tim')return 'Acesso antecipado: vença as 4 missões em 24h';
@@ -1321,7 +1380,7 @@ const DB=()=>(typeof window!=='undefined'&&window.CF_DB)||'';
 function cleanRow(id,d){
  const n=v=>Math.max(0,Math.min(100000,Math.floor(+v||0)));
  const mast={};if(d.mast&&typeof d.mast==='object')for(const k of Object.keys(d.mast).slice(0,60)){if(IDS.includes(k))mast[k]=n(d.mast[k]);}
- return{id,real:true,name:String(d.name||'Jogador').slice(0,24),avatar:item(d.avatar)?d.avatar:AVATARS[0].id,frame:FRAMES.some(f=>f.id===d.frame)?d.frame:'f_none',title:TITLES.some(t=>t.id===d.title)?d.title:'',points:n(d.points),wins:n(d.wins),losses:n(d.losses),best:n(d.best),fav:IDS.includes(d.fav)?d.fav:'',mast,mis:Math.min(500,n(d.mis)),skin:(()=>{const m={};if(d.skin&&typeof d.skin==='object')for(const k of Object.keys(d.skin).slice(0,60)){const sd=skinData(d.skin[k]);if(sd&&sd.card===k)m[k]=sd.id;}return m;})(),cards:Array.isArray(d.cards)?d.cards.filter(c=>IDS.includes(c)).slice(0,80):null};
+ return{id,real:true,name:String(d.name||'Jogador').slice(0,24),avatar:item(d.avatar)?d.avatar:AVATARS[0].id,frame:FRAMES.some(f=>f.id===d.frame)?d.frame:'f_none',title:TITLES.some(t=>t.id===d.title)?d.title:'',points:n(d.points),wins:n(d.wins),losses:n(d.losses),best:n(d.best),fav:IDS.includes(d.fav)?d.fav:'',mast,mis:Math.min(500,n(d.mis)),tp:n(d.tp),skin:(()=>{const m={};if(d.skin&&typeof d.skin==='object')for(const k of Object.keys(d.skin).slice(0,60)){const sd=skinData(d.skin[k]);if(sd&&sd.card===k)m[k]=sd.id;}return m;})(),cards:Array.isArray(d.cards)?d.cards.filter(c=>IDS.includes(c)).slice(0,80):null};
 }
 function leaderboard(){
  const loc=Object.values(S.accs).map(a=>Object.assign({},a,{local:true}));
@@ -1342,7 +1401,7 @@ async function fetchBoard(){
   return true;
  }catch(e){S.boardOk=false;return false;}
 }
-function pubRow(a){return{name:String(a.name||'Jogador').slice(0,24),avatar:a.avatar||'',frame:a.frame||'f_none',title:a.title||'',points:a.points||0,wins:a.wins||0,losses:a.losses||0,best:a.best||0,fav:a.fav||'',mast:a.mast||{},skin:skinMap(a),mis:misDone(a)||0,cards:(Array.isArray(a.cards)?a.cards:[]).filter(c=>IDS.includes(c)).slice(0,80),upd:Date.now()};}
+function pubRow(a){return{name:String(a.name||'Jogador').slice(0,24),avatar:a.avatar||'',frame:a.frame||'f_none',title:a.title||'',points:a.points||0,wins:a.wins||0,losses:a.losses||0,best:a.best||0,fav:a.fav||'',mast:a.mast||{},skin:skinMap(a),mis:misDone(a)||0,tp:a.tp||0,cards:(Array.isArray(a.cards)?a.cards:[]).filter(c=>IDS.includes(c)).slice(0,80),upd:Date.now()};}
 async function pubAcc(a){
  const u=DB();if(!u||!a||!(a.points>0))return;
  try{await fetch(u+'/players/'+encodeURIComponent(a.id)+'.json',{method:'PUT',body:JSON.stringify(pubRow(a))});}catch(e){}
@@ -1441,7 +1500,7 @@ function itemChip(id,img){
  if(id.startsWith('f_'))return `<div class="avatar ${id}" style="--s:34px"><span>🙂</span></div><span>Moldura ${esc(it.name)}</span>`;
  return `<span class="ttl">🏷️ ${esc(it.name)}</span>`;
 }
-return{misDone,skinFor,skinMap,isAdm,admApply,admSend,admPoll,vsLevel,streakBonus,codeMake,codeRead,codeInfo,redeemCode,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,fetchBoard,pubQueue,MAXM,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
+return{frOf,frList,searchPlayers,inboxSend,friendRequest,friendAccept,friendRemove,setHide,pingOnline,fetchOnline,inboxPoll,addPlayMin,fmtTime,misDone,skinFor,skinMap,isAdm,admApply,admSend,admPoll,vsLevel,streakBonus,codeMake,codeRead,codeInfo,redeemCode,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,fetchBoard,pubQueue,MAXM,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
 })();
 if(typeof module!=='undefined')module.exports=PF;
 </script>
@@ -1571,6 +1630,7 @@ function render(){const _fx=document.getElementById('fx');if(_fx&&ST.screen!=='b
   else if(ST.screen==='custom')a.innerHTML=customHTML();
   else if(ST.screen==='online')a.innerHTML=onlineHTML();
   else if(ST.screen==='rank')a.innerHTML=rankHTML();
+  else if(ST.screen==='friends')a.innerHTML=friendsHTML();
   else if(ST.screen==='perso')a.innerHTML=persoHTML();
   else if(ST.screen==='lib')a.innerHTML=libHTML();
   else if(ST.screen==='profile')a.innerHTML=profileHTML();
@@ -1621,7 +1681,8 @@ function homeHTML(){
    <button class="big ghost" data-act="shop"><b>🛒 Loja</b><small>Cartas e cosméticos</small></button></div>
    <div class="two"><button class="big ghost" data-act="perso"><b>🎨 Personalizações</b><small>Todas e como ganhar</small></button>
    <button class="big ghost" data-act="lib"><b>📚 Cartas</b><small>${mp.cards.length}/37 liberadas</small></button></div>
-   <button class="big ghost" data-act="online"><b>🌐 Online</b><small>Jogue com um amigo em uma sala</small></button>
+   <div class="two"><button class="big ghost" data-act="online"><b>🌐 Online</b><small>Jogue com um amigo em uma sala</small></button>
+   <button class="big ghost" data-act="friends"><b>👥 Amigos${PF.frList(mp,'in').length?' <span class="cnt">'+PF.frList(mp,'in').length+' novo'+(PF.frList(mp,'in').length>1?'s':'')+'</span>':''}</b><small>Veja quem está online e convide</small></button></div>
    <button class="big ghost" data-act="rules"><b>📖 Regras</b><small>Resumo do regulamento</small></button>
   </div>
   <p class="foot">Toque nas cartas e use o ⓘ para ver habilidades.</p></div>`;
@@ -2156,7 +2217,7 @@ function viewProf(id,all){
   const owned=[...new Set([...(Array.isArray(p.cards)?p.cards:[]),...Object.keys(p.mast||{})])].filter(c=>DATA[c]);
   owned.sort((x,y)=>((p.mast&&p.mast[y])||0)-((p.mast&&p.mast[x])||0)||nm(x).localeCompare(nm(y)));
   const chs=owned.length?`<div class="fgrid">${owned.map(c=>{const n=(p.mast&&p.mast[c])||0;return `<div class="fc"><img src="${ip(c)}" alt=""><small>${esc(nm(c))}</small><small>🏆 ${n}${n>=M?' ⭐':''}</small></div>`;}).join('')}</div>${(Array.isArray(p.cards)||!p.real)?'':'<p class="hint">Lista completa aparece quando o jogador abrir o jogo de novo.</p>'}`:'<p class="hint">Nenhum personagem para mostrar ainda.</p>';
-  showModal(`<div class="vp">${PF.avatarHTML(p,84,img)}<h3>${esc(p.name)}</h3><small>${esc(PF.titleOf(p))}</small><div class="rkline">${rk.icon} ${rk.name} · ${p.points} pontos</div></div>
+  showModal(`<div class="vp">${PF.avatarHTML(p,84,img)}<h3>${esc(p.name)}</h3><small>${esc(PF.titleOf(p))}</small><div class="rkline">${rk.icon} ${rk.name} · ${p.points} pontos</div></div>${p.tp>0?`<p class="hint c">⏱️ Tempo jogado: ${PF.fmtTime(p.tp)}</p>`:''}
    <div class="stats"><div><b>${p.wins}</b><small>Vitórias</small></div><div><b>${p.losses}</b><small>Derrotas</small></div><div><b>${p.best||0}</b><small>Melhor sequência</small></div>${mis!==null?`<div><b>${mis}/${PF.MISSIONS.filter(m=>!m.early).length}</b><small>Missões</small></div>`:''}</div>
    ${fav}<b class="sec">Maestrias (${allM.length})</b>${ms}${allM.length>5?`<button class="ghost" data-act="mastAll" data-id="${esc(p.id)}" data-all="${all?'0':'1'}">${all?'Ver menos':'Ver todas ('+allM.length+')'}</button>`:''}<b class="sec">Personagens (${owned.length}) · vitórias com cada um 🏆</b>${chs}<button class="ghost" data-act="mclose">Fechar</button>`);
 }
@@ -2367,7 +2428,7 @@ function fbNs(){
  });}};
 }
 async function onlineOpen(code,host){
-  if(ON.joining)return;ON.err='';ON.joining=true;render();
+  if(ON.joining)return;ON.err='';ON.retry=null;ON.last={code,host};ON.joining=true;render();
   let ns=null;ON.transport='room';
   try{if(window.claude&&claude.use)ns=await Promise.race([claude.use('room'),new Promise(r=>setTimeout(()=>r(null),6000))]);}catch(e){ns=null;}
   let tryFb=!ns&&!!window.CF_DB;
@@ -2378,7 +2439,7 @@ async function onlineOpen(code,host){
     try{r=await fbNs().join('cf-'+code,host);ON.transport='fb';}
     catch(e){const c=e&&e.code;if(c==='taken'||c==='full'){ON.err=c==='full'?'Esta sala já está cheia.':'Código já em uso. Tente criar de novo.';ON.joining=false;render();return;}r=null;}
   }
-  if(!r)try{r=await ns.join('cf-'+code,host);}catch(e){const c=e&&e.code;ON.err=c==='not_found'?'Sala não encontrada. Confira o código.':(c==='full'?'Esta sala já está cheia.':(c==='taken'?'Código já em uso. Tente criar de novo.':'Não foi possível entrar na sala ('+(c||'erro')+').'));ON.joining=false;render();return;}
+  if(!r)try{r=await ns.join('cf-'+code,host);}catch(e){const c=e&&e.code;ON.err=c==='not_found'?'Sala não encontrada. Confira o código ou peça ao amigo para criar de novo.':(c==='full'?'Esta sala já está cheia.':(c==='taken'?'Código já em uso. Tente criar de novo.':'Sem conexão com o servidor. Verifique sua internet e tente de novo.'));ON.retry=(c!=='not_found'&&c!=='full'&&c!=='taken');ON.joining=false;render();return;}
   ON.room=r;ON.code=code;ON.host=host;ON.peers=[];ON.opp=null;ON.guestPeer=null;ON.lastGp=undefined;ON.full=false;ON.mid=null;ON.joining=false;
   const me=ST.me;
   r.presence({g:'cf',role:host?'h':'g',n:onSafe(me.name,16),av:me.avatar||'',fr:me.frame||'',ti:me.title||'',pt:me.points||0,cd:me.cards.join(','),sk:Object.entries(PF.skinMap(me)).map(([c,s])=>c+':'+s).join(','),cm:host?ON.cm:'own'});
@@ -2521,7 +2582,7 @@ function onlineHTML(){
   const hdr=`<div class="hdr"><button class="ghost sm" data-act="home">‹ Menu</button><b>🌐 Online</b></div>`;
   if(!ON.room){
     return `<div class="draft">${hdr}<div class="onl"><p class="mt">Jogue contra um amigo em tempo real. Um cria a sala e passa o código; o outro entra com o código.</p>
-     ${ON.err?`<p class="err">${esc(ON.err)}</p>`:''}
+     ${ON.err?`<p class="err">${esc(ON.err)}</p>`:''}${ON.err&&ON.retry&&ON.last?`<button class="big alt" data-act="onRetry"><b>🔄 Tentar de novo</b></button>`:''}
      <button class="big ${ON.joining?'off':''}" data-act="onCreate"><b>➕ Criar sala</b><small>Você recebe um código para o amigo</small></button>
      <div class="joinrow"><input id="codeIn" maxlength="5" placeholder="CÓDIGO" autocapitalize="characters" autocomplete="off"><button class="big alt ${ON.joining?'off':''}" data-act="onJoin"><b>${ON.joining?'Entrando…':'Entrar'}</b></button></div>
      <p class="hint">Os dois jogadores precisam abrir este link logados no claude.ai.</p></div></div>`;
@@ -2532,6 +2593,7 @@ function onlineHTML(){
    <div class="pl">${PF.profCard(ST.me,img,{size:56})}<em>vs</em>${opp?PF.profCard(opp,img,{size:56}):'<div class="wait">…</div>'}</div>
    <p class="mt c">${esc(status)}</p>
    ${ON.host?`<div class="cfg"><label>Cartas da partida</label><div class="segs"><button class="seg ${ON.cm==='all'?'on':''}" data-act="onCm" data-v="all">Todas liberadas</button><button class="seg ${ON.cm==='own'?'on':''}" data-act="onCm" data-v="own">Só as que vocês têm</button></div></div>`:`<p class="hint c">Cartas: ${ON.opp&&ON.opp.presence&&ON.opp.presence.cm==='all'?'todas liberadas':'só as que os dois têm'}</p>`}
+   ${ON.host&&!opp&&window.CF_DB?`<button class="big alt" data-act="frInvPick"><b>👥 Convidar amigo</b><small>Só amigos que estão online</small></button>`:''}
    ${ON.host?`<button class="big ${opp?'':'off'}" data-act="onStart"><b>⚔️ Começar partida</b><small>Draft alternado e batalha; quem começa é sorteado</small></button>`:''}
    <button class="ghost" data-act="onLeave">Sair da sala</button></div></div>`;
 }
@@ -2602,8 +2664,22 @@ document.addEventListener('click',async e=>{
   if(act==='startVS'){startVS('ai');return;}
   if(act==='startAIvAI'){pickKind('aivai');return;}
   if(act==='startLocal'){pickKind('local');return;}
+  if(act==='friends'){ST.fr={on:ST.frAll||{},q:'',res:null,msg:''};ST.screen='friends';render();PF.fetchBoard().then(()=>{if(ST.screen==='friends')render();});friendsRefresh();return;}
+  if(act==='frSearch'){const q=($('#frQ')||{}).value||'';ST.fr.q=q.trim();ST.fr.msg='';if(!PF.S.board||!PF.S.board.length)await PF.fetchBoard();ST.fr.res=ST.fr.q.length<2?[]:PF.searchPlayers(ST.fr.q);if(ST.fr.q.length<2)ST.fr.msg='Digite ao menos 2 letras.';render();return;}
+  if(act==='frAdd'){const r=await PF.friendRequest(el.dataset.id,el.dataset.n);ST.fr.msg=r.msg;ST.me=PF.me();render();return;}
+  if(act==='frAcc'){const r=await PF.friendAccept(el.dataset.id);ST.me=PF.me();if(el.dataset.m){closeModal();}else if(ST.fr)ST.fr.msg=r.msg;render();return;}
+  if(act==='frDel'){const f=ST.me.fr[el.dataset.id];if(!f)return;
+    if(el.dataset.m||f.st!=='ok'){await PF.friendRemove(el.dataset.id);if(el.dataset.m)closeModal();ST.me=PF.me();render();return;}
+    const v=await askChoice({title:'Remover amigo',text:'Remover '+f.n+' da sua lista? Ele também deixa de ver você como amigo.',options:[{label:'Remover',value:true}],cancel:'Cancelar'});
+    if(v){await PF.friendRemove(el.dataset.id);ST.me=PF.me();render();}return;}
+  if(act==='frHide'){PF.setHide(!ST.me.hide);ST.me=PF.me();render();return;}
+  if(act==='frInv'){await frInvite(el.dataset.id);return;}
+  if(act==='frInvPick'){frInvitePicker();return;}
+  if(act==='invYes'){const c=el.dataset.code;closeModal();if(ON.room||socBusy()){showModal('<h3>Você está ocupado</h3><p class="mt">Saia da sala ou da partida atual e peça um novo convite.</p><button class="big" data-act="mclose"><b>OK</b></button>');return;}
+    ON.err='';ST.screen='online';render();onlineOpen(c,false);return;}
   if(act==='online'){ON.err='';ST.screen='online';render();return;}
   if(act==='onCreate'){onlineOpen(onGenCode(),true);return;}
+  if(act==='onRetry'){if(ON.last)onlineOpen(ON.last.code,ON.last.host);return;}
   if(act==='onJoin'){const i=$('#codeIn');const c=(i?i.value:'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5);if(c.length<4){ON.err='Digite o código da sala.';render();return;}onlineOpen(c,false);return;}
   if(act==='onStart'){onlineHostStart();return;}
   if(act==='onLeave'){await onlineLeave();ST.screen='online';render();return;}
@@ -2737,11 +2813,86 @@ async function admGo(){
 async function admCheck(){
   try{const m=await PF.admPoll();if(m&&m.length){ST.me=PF.me();render();showModal(`<h3>🛠️ Ajuste do administrador</h3><p class="mt">Sua conta recebeu: ${m.map(esc).join(', ')}.</p><button class="big" data-act="closeModal"><b>OK</b></button>`);}}catch(e){}
 }
+// ---------- amigos
+function frStatus(s){return s==='play'?'<span style="color:#ffd166">● Em partida</span>':(s==='room'?'<span style="color:#5dff8a">● Em uma sala</span>':'<span style="color:#5dff8a">● Online</span>');}
+function frRow(id,name,right,sub){
+  const bp=PF.leaderboard().find(x=>x.id===id)||{avatar:'a_smile',frame:'f_none',points:0};
+  return `<div class="lrow" data-act="viewProf" data-id="${esc(id)}">${PF.avatarHTML(bp,42,img)}<div class="li"><b>${esc(name)}</b><small>${sub||''}</small></div><div class="lp">${right||''}</div></div>`;}
+function friendsHTML(){
+  const p=ST.me,hdr=`<div class="hdr"><button class="ghost sm" data-act="home">‹ Menu</button><b>👥 Amigos</b></div>`;
+  if(!window.CF_DB)return `<div class="draft">${hdr}<p class="hint">A lista de amigos precisa de internet e funciona no app e no site do jogo.</p></div>`;
+  const F=ST.fr||(ST.fr={on:{},q:'',res:null,msg:''});
+  const fr=PF.frList(p,'ok').sort((a,b)=>((F.on[b.id]?1:0)-(F.on[a.id]?1:0))||String(a.n).localeCompare(String(b.n)));
+  const inc=PF.frList(p,'in'),out=PF.frList(p,'out');
+  const sm=(t)=>`<small style="padding:0 10px">${t}</small>`;
+  const btn=(act,id,txt,extra)=>`<button class="ghost sm" data-act="${act}" data-id="${esc(id)}" ${extra||''}>${txt}</button>`;
+  let h=`<div class="draft">${hdr}
+   <div class="joinrow" style="margin:8px 0"><input id="frQ" maxlength="24" placeholder="Buscar jogador pelo nome" autocomplete="off" value="${esc(F.q||'')}"><button class="big alt" data-act="frSearch"><b>Buscar</b></button></div>
+   ${F.msg?`<p class="mt" style="color:#7dffa0">${esc(F.msg)}</p>`:''}`;
+  if(F.res){
+    h+=`<b class="sec">Resultados</b>`+(F.res.length?F.res.map(r=>{const st=(p.fr[r.id]||{}).st;
+      const right=st==='ok'?'<small>Amigo</small>':(st==='out'?'<small>Pendente</small>':(st==='in'?btn('frAcc',r.id,'Aceitar'):`<button class="big sm" data-act="frAdd" data-id="${esc(r.id)}" data-n="${esc(r.name)}"><b>Adicionar</b></button>`));
+      return frRow(r.id,r.name,right,`${PF.rankOf(r.points).icon} ${r.points} pontos`);}).join(''):`<p class="hint">Nenhum jogador encontrado. Só aparecem jogadores que já ganharam pontos.</p>`);
+  }
+  if(inc.length)h+=`<b class="sec">Pedidos recebidos</b>`+inc.map(r=>frRow(r.id,r.n,btn('frAcc',r.id,'Aceitar')+btn('frDel',r.id,'Recusar'),'quer ser seu amigo')).join('');
+  h+=`<b class="sec">Seus amigos (${fr.length})</b>`;
+  h+=fr.length?fr.map(r=>{const s=F.on[r.id];
+    return frRow(r.id,r.n,(s?btn('frInv',r.id,'Convidar'):'')+btn('frDel',r.id,'✕'),s?frStatus(s):'<span style="color:#888">○ Offline</span>');}).join(''):`<p class="hint">Você ainda não tem amigos adicionados. Busque pelo nome acima.</p>`;
+  if(out.length)h+=`<b class="sec">Aguardando resposta</b>`+out.map(r=>frRow(r.id,r.n,btn('frDel',r.id,'Cancelar'),'pedido enviado')).join('');
+  h+=`<div class="nw" style="margin-top:12px"><b>Privacidade</b><p>${p.hide?'Você aparece como offline para seus amigos.':'Seus amigos veem quando você está online.'}</p><button class="ghost sm" data-act="frHide">${p.hide?'Voltar a aparecer online':'Aparecer offline'}</button></div></div>`;
+  return h;
+}
+function socState(){return (ST.screen==='battle'||ST.screen==='draft'||ST.screen==='versus')?'play':(ON.room?'room':'idle');}
+async function friendsRefresh(){
+  if(!window.CF_DB||!ST.me)return;
+  await PF.pingOnline(socState());const on=await PF.fetchOnline();
+  if(on){ST.fr=ST.fr||{on:{},q:'',res:null,msg:''};ST.fr.on=on;ST.frAll=on;const qi=$('#frQ');if(ST.screen==='friends'&&!(qi&&qi===document.activeElement))render();}
+}
+function socBusy(){return ST.screen==='battle'||ST.screen==='draft'||ST.screen==='versus'||!!ON.room||(ST.mode==='online'&&!ST.over&&ST.screen!=='home');}
+async function socialCheck(){
+  if(!window.CF_DB||!ST.me||document.hidden)return;
+  let ev=[];try{ev=await PF.inboxPoll();}catch(e){}
+  ST.evq=(ST.evq||[]).concat(ev);
+  if(ev.length&&(ST.screen==='friends'||ST.screen==='home'))ST.me=PF.me();
+  socFlush();
+}
+function socFlush(){
+  const q=ST.evq||[];if(!q.length)return;
+  if(socBusy()){ST.evq=q.filter(e=>e.k!=='inv');return;}
+  if($('#modal').className.includes('on'))return;
+  ST.evq=[];
+  const rows=q.map(e=>{
+    if(e.k==='fr')return `<div class="nw"><b>👋 ${esc(e.name)}</b><p>quer ser seu amigo.</p><button class="big sm" data-act="frAcc" data-id="${esc(e.id)}" data-m="1"><b>Aceitar</b></button> <button class="ghost sm" data-act="frDel" data-id="${esc(e.id)}" data-m="1">Recusar</button></div>`;
+    if(e.k==='fa')return `<div class="nw"><b>🎉 ${esc(e.name)}</b><p>aceitou seu pedido. Vocês agora são amigos!</p></div>`;
+    if(e.k==='inv')return `<div class="nw"><b>🎮 ${esc(e.name)} convidou você para jogar online</b><button class="big sm" data-act="invYes" data-code="${esc(e.code)}"><b>Entrar na sala</b></button> <button class="ghost sm" data-act="mclose">Agora não</button></div>`;
+    return '';}).join('');
+  if(!rows)return;
+  ST.me=PF.me();showModal(`<h3>👥 Amigos</h3>${rows}<button class="ghost" data-act="mclose">Fechar</button>`);
+  if(ST.screen==='home'||ST.screen==='friends')render();
+}
+async function frInvitePicker(){
+  showModal('<h3>Convidar amigo</h3><p class="mt">Carregando…</p>');
+  await friendsRefresh();const on=ST.frAll||{};const fr=PF.frList(ST.me,'ok').filter(r=>on[r.id]);
+  showModal(`<h3>Convidar amigo</h3>${fr.length?fr.map(r=>`<div class="nw"><b>${esc(r.n)}</b> ${frStatus(on[r.id])}<br><button class="big sm" data-act="frInv" data-id="${esc(r.id)}"><b>Convidar</b></button></div>`).join(''):'<p class="mt">Nenhum amigo online agora.</p>'}<button class="ghost" data-act="mclose">Fechar</button>`);
+}
+async function frInvite(id){
+  const f=ST.me.fr[id];if(!f||f.st!=='ok')return;
+  if(ON.room&&!ON.host){showModal('<h3>Você está em uma sala</h3><p class="mt">Saia dela para criar a sua e convidar.</p><button class="big" data-act="mclose"><b>OK</b></button>');return;}
+  if(!ON.room){closeModal();ST.screen='online';await onlineOpen(onGenCode(),true);if(!ON.room||!ON.host)return;}
+  const ok=await PF.inboxSend(id,{k:'inv',c:ON.code});
+  showModal(`<h3>${ok?'📨 Convite enviado':'Não foi possível enviar'}</h3><p class="mt">${ok?esc(f.n)+' recebe o convite em alguns segundos. Aguarde na sala.':'Verifique a internet e tente de novo.'}</p><button class="big" data-act="mclose"><b>OK</b></button>`);
+}
+function initSocial(){
+  setTimeout(()=>{friendsRefresh();socialCheck();},3500);
+  setInterval(()=>{if(!document.hidden){PF.pingOnline(socState());socialCheck();if(ST.screen==='friends')friendsRefresh();}},12000);
+  setInterval(()=>{if(!document.hidden&&ST.me&&!ST.me.guest)PF.addPlayMin();},60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){friendsRefresh();socialCheck();}});
+}
 function initApp(){
   PF.initMastery(CF.DATA);PF.loadLocal();ST.me=PF.me();render();PF.pubQueue(true);
   if(PF.S.fresh){PF.S.fresh=false;setTimeout(()=>nameModal(true),400);}
   PF.cloudInit(()=>{ST.me=PF.me();if(ST.screen==='home'||ST.screen==='profile')render();});
-  setTimeout(admCheck,2500);setInterval(()=>{if(!document.hidden&&(ST.screen==='home'||ST.screen==='profile'))admCheck();},90000);
+  initSocial();setTimeout(admCheck,2500);setInterval(()=>{if(!document.hidden&&(ST.screen==='home'||ST.screen==='profile'))admCheck();},90000);
 }
 // em "attr", clicar no atributo já mostra modificadores; precisamos mostrar mods antes de escolher
 (function(){const old=renderPanel;})();
