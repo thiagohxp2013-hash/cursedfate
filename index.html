@@ -291,14 +291,14 @@ img[src^="data:image/webp"]{background:linear-gradient(160deg,#ecdcf7,#d6b3ea)}
 .tile.mini img{aspect-ratio:.8}
 .tile.mini .prev{inset:0 0 auto 0;font-size:12px;background:#c01d3dbb;padding:0}.tile.mini .prev small{display:none}
 
-.mt{flex:1 1 0;min-width:0;position:relative;border:1px solid #a8416a;border-radius:6px;overflow:hidden;background:#2a1a45}
-.mt.dead{filter:grayscale(1) brightness(.6)}.mt.tgt{border:2px solid #ff5d5d;box-shadow:0 0 8px #ff5d5d88;animation:pulse 1s infinite}
-.mt .ma{position:relative}.mt img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
-.mt .mb{position:absolute;left:1px;bottom:1px;display:flex;font-size:9px}.mt .mb i{font-style:normal;background:#000a;border-radius:4px;padding:0 1px}
-.mt .mp{position:absolute;inset:0 0 auto 0;background:#c01d3dbb;text-align:center;font-weight:900;font-size:13px;line-height:1.2}
-.mt .skull{font-size:20px}
-.mt .mh{height:4px;background:#12091f}.mt .mh i{display:block;height:100%;background:linear-gradient(90deg,#e14d5b,#f0905a)}
-.mt .mhp{display:block;text-align:center;font-size:10px;line-height:13px}
+.mtl{flex:1 1 0;min-width:0;position:relative;border:1px solid #a8416a;border-radius:6px;overflow:hidden;background:#2a1a45}
+.mtl.dead{filter:grayscale(1) brightness(.6)}.mtl.tgt{border:2px solid #ff5d5d;box-shadow:0 0 8px #ff5d5d88;animation:pulse 1s infinite}
+.mtl .ma{position:relative}.mtl img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.mtl .mb{position:absolute;left:1px;bottom:1px;display:flex;font-size:9px}.mtl .mb i{font-style:normal;background:#000a;border-radius:4px;padding:0 1px}
+.mtl .mp{position:absolute;inset:0 0 auto 0;background:#c01d3dbb;text-align:center;font-weight:900;font-size:13px;line-height:1.2}
+.mtl .skull{font-size:20px}
+.mtl .mh{height:4px;background:#12091f}.mtl .mh i{display:block;height:100%;background:linear-gradient(90deg,#e14d5b,#f0905a)}
+.mtl .mhp{display:block;text-align:center;font-size:10px;line-height:13px}
 
 /* molduras da loja */
 @keyframes bgmove{from{background-position:0 0,0% 50%}to{background-position:0 0,100% 50%}}
@@ -321,9 +321,9 @@ img[src^="data:image/webp"]{background:linear-gradient(160deg,#ecdcf7,#d6b3ea)}
 .fnm{font-size:11px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}.fnm.out{opacity:.4}
 .arena .frow{display:flex;gap:4px}.arena .frow.out{opacity:.35}
 .arena .fgrp.l .frow,.arena .fgrp.r .frow{flex-direction:column}
-.arena .mt{flex:0 0 auto;border-radius:8px}.arena .fgrp.t .mt{flex:1 1 0}
-.mt .mi{position:absolute;right:1px;top:1px;width:16px;height:16px;line-height:16px;font-size:10px;padding:0}
-.mt .mhp{font-size:11px}.mt .mp{font-size:15px}
+.arena .mtl{flex:0 0 auto;border-radius:8px}.arena .fgrp.t .mtl{flex:1 1 0}
+.mtl .mi{position:absolute;right:1px;top:1px;width:16px;height:16px;line-height:16px;font-size:10px;padding:0}
+.mtl .mhp{font-size:11px}.mtl .mp{font-size:15px}
 @media (min-width:1000px){.battle.ffa{display:flex;flex-direction:column;max-width:760px;height:100vh}.battle.ffa .arena{grid-template-columns:150px 1fr 150px}.battle.ffa .fgrp.t{width:420px}.battle.ffa>.row.mine{align-self:center;width:100%}.battle.ffa>.panel{align-self:center;width:100%}.battle.ffa>.top{padding:10px}}
 
 /* pacotes */
@@ -1876,7 +1876,7 @@ function miniHTML(snap,c,o){
   const pct=Math.max(0,Math.min(100,c.hp/c.maxhp*100));
   const lg=(ST.lunge&&ST.lunge.uid===c.uid)?` style="transform:${ST.lunge.tr}"`:'';
   const pv=o.prev?String(o.prev).replace(/<small>.*?<\/small>/g,''):'';
-  return `<div class="mt ${c.alive?'':'dead'} ${o.tgt?'tgt':''}${lg?' lunge':''}"${lg} data-uid="${c.uid}" data-act="tile"><div class="ma"><img src="${img(c.id,c.owner)}" alt=""><button class="info mi" data-act="info" data-id="${c.id}" data-uid="${c.uid}">ⓘ</button><div class="mb">${statusBadges(c,snap)}</div>${pv?`<div class="mp">${pv}</div>`:''}${c.alive?'':'<div class="skull">💀</div>'}</div><div class="mh"><i style="width:${pct}%"></i></div><b class="mhp">${Math.max(c.hp,0)}</b></div>`;
+  return `<div class="mtl ${c.alive?'':'dead'} ${o.tgt?'tgt':''}${lg?' lunge':''}"${lg} data-uid="${c.uid}" data-act="tile"><div class="ma"><img src="${img(c.id,c.owner)}" alt=""><button class="info mi" data-act="info" data-id="${c.id}" data-uid="${c.uid}">ⓘ</button><div class="mb">${statusBadges(c,snap)}</div>${pv?`<div class="mp">${pv}</div>`:''}${c.alive?'':'<div class="skull">💀</div>'}</div><div class="mh"><i style="width:${pct}%"></i></div><b class="mhp">${Math.max(c.hp,0)}</b></div>`;
 }
 function tileHTML(snap,c,o){
   o=o||{};
