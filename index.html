@@ -276,7 +276,7 @@ const D=[
 ['goblin','Goblin',[14,2,2,2,2,2],'Adaptabilidade','Passiva','Quando invocado, escolhe uma estatística desta carta (exceto ❤️) para subir em 6.'],
 ['salamandra','Salamandra Amaldiçoada',[17,0,4,4,10,8],'Aura Amaldiçoada','Passiva','Todos os seus personagens, exceto este, ganham +2 ☠️ Maldição enquanto esta carta estiver viva.'],
 ['guerreiroe','Guerreiro Esqueleto',[12,7,0,0,7,8],'Fúria de Cortes','Ativa','No seu turno pode trocar 2 de ❤️ para atacar 2 vezes em um turno com esta carta.'],
-['princesa','Princesa Tartaruga',[15,6,2,6,0,3],'Casco Real','Passiva','Recebe 3 de dano a menos de todos os ataques.'],
+['princesa','Princesa Tartaruga',[14,6,2,6,0,3],'Casco Real','Passiva','Recebe 3 de dano a menos de todos os ataques. Se receber Crítico ou Pequeno Crítico, perde esta habilidade pelo resto da partida.'],
 ['prime','Tartarugo Prime',[15,10,0,9,0,2],'Destino','Passiva','Se o personagem atacado tiver 8 ou mais de ☠️ Maldição, causa 2 de dano a mais nele.'],
 ['novato','Jovem Novato',[14,1,5,8,0,2],'Cura Mágica','Ativa','Uma vez por turno cura 1 de ❤️ de um dos seus personagens, exceto este.'],
 ['curildo','Curildo',[15,2,2,7,0,0],'Anjo da Sorte','Ativa','Duas vezes por jogo pode ativar: se o próximo ataque do seu time (de qualquer personagem) não for ☠️ Maldição, causa Pequeno Crítico.'],
@@ -322,7 +322,7 @@ const STATUS_TXT={
 const WAYS=[0,0,1,2,3,4,5,6,5,4,3,2,1];
 let UID=1;
 function mkRng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
-function mk(id,owner){const v=DATA[id].v;return{uid:UID++,id,owner,hp:v[0],maxhp:v[0],s:{atq:v[1],dist:v[2],mag:v[3],mald:v[4],res:v[5]},alive:true,used:0,burn:0,burnDmg:0,bleed:-1,poison:false,para:0,armed:false,luck:false,arqUntil:-1,guardi:false,nodist:false,noArm:false};}
+function mk(id,owner){const v=DATA[id].v;return{uid:UID++,id,owner,hp:v[0],maxhp:v[0],s:{atq:v[1],dist:v[2],mag:v[3],mald:v[4],res:v[5]},alive:true,used:0,burn:0,burnDmg:0,bleed:-1,poison:false,cracked:false,para:0,armed:false,luck:false,arqUntil:-1,guardi:false,nodist:false,noArm:false};}
 function cc(c){const d=Object.assign({},c);d.s=Object.assign({},c.s);return d;}
 let LOOK={K:5,M:12,D:8};
 
@@ -341,7 +341,7 @@ class Game{
  has(p,id){for(const c of this.team[p]) if(c.alive&&c.id===id) return c;return null;}
  round(){return this.turn>>1;}
  cardByUid(u){for(const p of [0,1]) for(const c of this.team[p]) if(c.uid===u) return c;return null;}
- snap(){return{turn:this.turn,futuro:this.futuro.slice(),alves:this.alves.slice(),sorte:this.sorte.slice(),teams:this.team.map(t=>t.map(c=>({uid:c.uid,id:c.id,owner:c.owner,hp:c.hp,maxhp:c.maxhp,s:Object.assign({},c.s),alive:c.alive,used:c.used,burn:c.burn,burnDmg:c.burnDmg,bleed:c.bleed,poison:c.poison,para:c.para,armed:c.armed,luck:c.luck,nodist:c.nodist,arq:c.arqUntil>=this.round()})))};}
+ snap(){return{turn:this.turn,futuro:this.futuro.slice(),alves:this.alves.slice(),sorte:this.sorte.slice(),teams:this.team.map(t=>t.map(c=>({uid:c.uid,id:c.id,owner:c.owner,hp:c.hp,maxhp:c.maxhp,s:Object.assign({},c.s),alive:c.alive,used:c.used,burn:c.burn,burnDmg:c.burnDmg,cracked:!!c.cracked,bleed:c.bleed,poison:c.poison,para:c.para,armed:c.armed,luck:c.luck,nodist:c.nodist,arq:c.arqUntil>=this.round()})))};}
  emit(ev){if(!this.rec)return;ev.snap=this.snap();this.events.push(ev);}
  msg(txt,anim,extra){if(!this.rec)return;const e=Object.assign({t:'msg',txt,anim:anim||null},extra||{});this.emit(e);}
  nm(c){return DATA[c.id].name;}
@@ -354,7 +354,7 @@ class Game{
  reduction(d,attr){
   let r=0;const n=d.id;
   if(n==='guerreiro'&&(attr==='mald'||attr==='dist')) r+=3;
-  else if(n==='princesa') r+=3;
+  else if(n==='princesa'&&!d.cracked) r+=3;
   else if(n==='velho'&&(attr==='atq'||attr==='mag')) r+=2;
   if(this.futuro[d.owner]>0) r+=2;
   return r;
@@ -748,6 +748,7 @@ class Game{
    const lbl=cls==='crit'?'CRÍTICO! ':(cls==='pc'?'Pequeno Crítico! ':'');
    target.hp-=d;
    this.msg(`${lbl}${this.nm(c)} usa ${ICON[attr]} em ${this.nm(target)}: ${d} de dano`,{uid:target.uid,kind:'dmg',val:d,crit:cls==='crit'||cls==='pc',from:c.uid});
+   if(target.id==='princesa'&&!target.cracked&&(cls==='crit'||cls==='pc')){target.cracked=true;this.msg(`💔 O Casco Real de ${this.nm(target)} se quebrou!`,{uid:target.uid,kind:'status',txt:'💔'});}
    if(n==='arqueiroe'&&attr==='dist'){target.poison=true;this.msg(`☠️ ${this.nm(target)} está Envenenado!`,{uid:target.uid,kind:'status',txt:'☠️'});}
   }
   if(this.alves[p]>0)this.alves[p]=0;
@@ -1554,6 +1555,7 @@ function statusBadges(c,snap){
   if(c.burn>0)b+=`<i title="Queimadura: ${c.burn} ataque(s) restantes">🔥${c.burn}</i>`;
   if(c.bleed>=0)b+=`<i title="Sangramento: ${3-c.bleed} turno(s) restantes">🩸${3-c.bleed}</i>`;
   if(c.poison)b+=`<i title="Veneno">☠️</i>`;
+  if(c.cracked)b+=`<i title="Casco Real quebrado">💔</i>`;
   if(c.para>0)b+=`<i title="Paralisia: ${c.para} turno(s)">⚡${c.para}</i>`;
   if(c.armed)b+=`<i title="Lealdade pronta">🐾</i>`;
   if(c.id==='arqueiro'&&c.arq)b+=`<i>💣</i>`;
