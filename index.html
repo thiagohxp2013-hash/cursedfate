@@ -262,6 +262,18 @@ img[src^="data:image/webp"]{background:linear-gradient(160deg,#ecdcf7,#d6b3ea)}
 .sk.on{border-color:#ffd36a;box-shadow:0 0 8px #ffd36a88}.sk.lock{opacity:.55}.sk i{display:block;font-size:10px;font-style:normal;color:#ffd36a}
 
 .detail h3 .animal{display:inline-block;font-size:.6em;vertical-align:middle;margin-left:4px;padding:1px 5px;border-radius:10px;background:rgba(90,170,70,.25);border:1px solid rgba(120,200,90,.6)}
+
+.cpbox{margin:8px 0;padding:8px 10px 6px;background:rgba(255,255,255,.05);border-radius:10px}
+.cphd{font-size:.95em;margin-bottom:20px}.cphd b{font-size:1.1em}
+.cpbar{position:relative;height:10px;background:#2a2340;border-radius:6px;margin:0 14px 26px}
+.cpfill{height:100%;background:linear-gradient(90deg,#ffd24a,#ff8a3a);border-radius:6px}
+.cpm{position:absolute;top:-4px;transform:translateX(-50%);text-align:center;width:30px}
+.cpm i{display:block;font-style:normal;width:22px;height:22px;line-height:22px;margin:0 auto;border-radius:50%;background:#3a3158;border:2px solid #5a4f80;font-size:12px;filter:grayscale(1);opacity:.7}
+.cpm small{display:block;font-size:.65em;opacity:.8;margin-top:2px}
+.cpm.got i{background:#ffd24a;border-color:#fff3b0;filter:none;opacity:1}
+.cpm.nxt i{border-color:#ffd24a;opacity:1;filter:none}
+.cplg{font-size:.68em;opacity:.75;line-height:1.5;margin-top:-10px}
+.cpnt{display:block;opacity:.8;margin-top:4px}
 </style></head>
 <body><div id="app"></div><div id="modal"></div>
 <script>// Cursed Fate — motor do jogo (geradores: o mesmo código roda para IA, simulação e jogador humano)
@@ -929,6 +941,12 @@ const TITLES=[
 ];
 const BASE_TITLES=['t_novato','t_casco','t_mineirador','t_estrategista','t_mestre','t_invicto'];
 const MAXM=10;let IDS=[];
+// ---- pontos por personagem: +4 por vitória, -1 por derrota (-2 a partir de CP_T2 pontos)
+const CP_WIN=4,CP_LOSS=1,CP_LOSS2=2,CP_T2=100;
+const MARKS=[[12,'coins','Moedas'],[24,'icon','Ícone'],[40,'title','Título'],[64,'frame','Moldura'],[100,'skin','Skin'],[160,'max','Título máximo']];
+const MARK_COINS=30,MARK_SKIN_COINS=150;
+const PAL={"guerreiro":["#f25a3c","#3cd3f2"],"arqueiro":["#3cf25a","#f2973c"],"mago":["#973cf2","#5af23c"],"goblin":["#3cf25a","#f25a3c"],"salamandra":["#f2d33c","#8e99b3"],"guerreiroe":["#f25a3c","#8e99b3"],"princesa":["#3cf25a","#f2d33c"],"prime":["#5af23c","#d3f23c"],"novato":["#3cd3f2","#f2d33c"],"curildo":["#f2d33c","#f25a3c"],"velho":["#5af23c","#d3f23c"],"hipo":["#f2d33c","#3cd3f2"],"vrar":["#d9e2ee","#8e99b3"],"leo":["#d9e2ee","#8e99b3"],"coelho":["#d9e2ee","#8e99b3"],"futuro":["#3c97f2","#f2d33c"],"arqueiroe":["#3cf25a","#8e99b3"],"brobos":["#3cf25a","#f2973c"],"atlas":["#3cd3f2","#8e99b3"],"gigantoave":["#f2d33c","#f23c5a"],"fazendeiro":["#f23c5a","#f2d33c"],"impacto":["#f25a3c","#f2d33c"],"edu":["#f2973c","#8e99b3"],"slime":["#d33cf2","#8e99b3"],"morte":["#d33cf2","#f2973c"],"anjo":["#f2d33c","#8e99b3"],"minhoca":["#f25a3c","#f2d33c"],"jane":["#f2973c","#8e99b3"],"mineiro":["#f2973c","#8e99b3"],"guardi":["#f23cd3","#8e99b3"],"magoe":["#d33cf2","#3cf25a"],"gobe":["#5af23c","#8e99b3"],"alves":["#3cd3f2","#f23cd3"],"cresciboca":["#d33cf2","#f2d33c"],"ella":["#f25a3c","#f2d33c"],"valentina":["#f2d33c","#3cd3f2"],"tim":["#3cf297","#f2d33c"],"druida":["#5af23c","#f25a3c"]};
+const MAXT={"guerreiro":"Lenda da Espada","arqueiro":"Mira Perfeita","mago":"Arquimago das Chamas","goblin":"Camaleão Esverdeado","salamandra":"Lorde da Aura Maldita","guerreiroe":"Mil Cortes","princesa":"Rainha dos Cascos","prime":"Mestre do Destino","novato":"Curandeiro Lendário","curildo":"Amuleto da Sorte","velho":"Sábio da Velha Guarda","hipo":"Explosão Anunciada","vrar":"Mente Analítica Suprema","leo":"Vento Veloz","coelho":"Golpe Sem Volta","futuro":"Guardião do Amanhã","arqueiroe":"Veneno Eterno","brobos":"Olhos de Dois Mundos","atlas":"Colecionador de Estrelas","gigantoave":"Cavaleiro da Montaria","fazendeiro":"Dono do Campo","impacto":"Supercarga Total","edu":"Melhor Amigo do Coliseu","slime":"Alfa Crescente","morte":"Dona da Segunda Chance","anjo":"Escudo Celestial","minhoca":"Duas Caras, Um Campeão","jane":"Rainha Felina","mineiro":"Picareta de Ouro","guardi":"Aura das Pedras","magoe":"Sacrifício Glorioso","gobe":"Herdeiro do Legado","alves":"Vendedor do Século","cresciboca":"Massa Imparável","ella":"Dragoa Flamejante","valentina":"Lâmina Relâmpago","tim":"Dupla Dinâmica","druida":"Senhor dos Bichos"};
 const FREE=['a_smile','a_dice','a_cards','a_shield','f_none','t_novato'];
 const MISSIONS=[
  {id:'m1',name:'Dungeon Clássica',desc:'Enfrente os monstros da dungeon com o trio clássico.',me:['mago','guerreiro','arqueiro'],foe:['salamandra','guardi','goblin'],foeName:'Guardião da Dungeon',reward:['a_c_guerreiro'],pts:15,dif:'Fácil'},
@@ -1006,8 +1024,11 @@ const MISSIONS=[
  {id:'m77',name:'Raízes do Druida',desc:'O Druida entra em campo pela primeira vez. Com o Hipopótamo e a Minhoca ao lado, o bônus dos animais entra em ação.',me:['druida','hipo','minhoca'],foe:['ella','novato','goblin'],foeName:'Guarda da Clareira',reward:[],pts:20,dif:'Médio',early:true},
  {id:'m78',name:'Contra o Druida',desc:'Agora é você quem enfrenta o Druida e seus animais. Derrube o Leo e a Jane antes que o bônus pese.',me:['guerreiro','mago','slime'],foe:['druida','leo','jane'],foeName:'Druida da Floresta',reward:[],pts:20,dif:'Médio',early:true},
  {id:'m79',name:'Duelo de Druidas',desc:'Os dois lados têm um Druida. Vence quem tirar mais proveito dos animais.',me:['druida','jane','coelho'],foe:['druida','edu','hipo'],foeName:'Druida Rival',reward:[],pts:20,dif:'Médio',early:true},
- {id:'m80',name:'Rei da Floresta',desc:'O desafio final do evento: o Druida, a Princesa Tartaruga e o Edu enfrentam os guardiões da montanha. Recompensa: o ícone do Druida.',me:['druida','princesa','edu'],foe:['morte','guardi','velho'],foeName:'Guardiões da Montanha',reward:['a_c_druida'],pts:45,dif:'Difícil',early:true,nocoin:true},
+ {id:'m80',name:'Rei da Floresta',desc:'O desafio final do evento: o Druida, a Princesa Tartaruga e o Edu enfrentam os guardiões da montanha. Recompensa: o ícone Folhagem.',me:['druida','princesa','edu'],foe:['morte','guardi','velho'],foeName:'Guardiões da Montanha',reward:['a_c_druida'],pts:45,dif:'Difícil',early:true,nocoin:true},
 ];
+const MREP={"m1":["a_e_swords","⚔️","Espadas Cruzadas"],"m2":["a_e_galaxy","🌌","Galáxia"],"m4":["a_e_candle","🕯️","Vela"],"m6":["a_e_coffin","⚰️","Caixão"],"m10":["a_e_bone","🦴","Osso"],"m11":["a_e_tower","🗼","Torre"],"m12":["a_e_lupa","🔍","Lupa"],"m13":["a_e_bandage","🩹","Curativo"],"m16":["a_e_crystal","🔮","Bola de Cristal"],"m17":["a_e_carrot","🥕","Cenoura"],"m18":["a_e_rock","🪨","Pedra"],"m21":["a_e_wheat","🌾","Espiga"],"m19":["a_e_wall","🧱","Muralha"],"m20":["a_e_jelly","🍮","Gelatina"],"m25":["a_e_dagger","🗡️","Adaga"],"m27":["a_e_bomb","💣","Bomba"],"m28":["a_e_shooting","🌠","Estrela Cadente"],"m29":["a_e_turtle","🐢","Tartaruga"],"m30":["a_e_worm","🪱","Minhoca"],"m31":["a_e_castle","🏰","Castelo"],"m33":["a_e_fencing","🤺","Esgrima"],"m34":["a_e_palm","🌴","Palmeira"],"m35":["a_e_box","📦","Caixa"],"m37":["a_e_hat","🎩","Cartola"],"m43":["a_e_wizard","🧙","Mago"],"m46":["a_e_cat","🐱","Gato"],"m54":["a_e_snow","❄️","Floco de Neve"],"m55":["a_e_boom","💥","Impacto"],"m56":["a_e_pirate","🏴‍☠️","Bandeira Pirata"],"m58":["a_e_tractor","🚜","Trator"],"m80":["a_e_leaf","🌿","Folhagem"]};
+// ícones de personagem agora vêm só dos marcos de pontos; as missões dão outros ícones
+for(const m of MISSIONS){const r=MREP[m.id];if(!r)continue;if(!AVATARS.some(a=>a.id===r[0]))AVATARS.push(A(r[0],r[1],r[2]));m.reward=m.reward.filter(x=>!x.startsWith('a_c_')).concat([r[0]]);}
 const TRACK=[[10,'a_c_arqueiro'],[25,'f_bronze'],[40,'a_c_mago'],[60,'t_estrategista'],[85,'a_c_salamandra'],[115,'f_silver'],[150,'a_c_anjo'],[190,'a_c_slime'],[240,'f_ice'],[300,'a_c_prime'],[370,'t_mestre'],[450,'f_gold'],[550,'a_c_princesa'],[670,'a_c_hipo'],[800,'f_fire'],[950,'t_invicto'],[1100,'a_e_crown'],[1300,'f_rainbow']];
 const RANKS=[[0,'Bronze','🥉'],[100,'Prata','🥈'],[250,'Ouro','🥇'],[450,'Platina','💠'],[750,'Diamante','💎'],[1100,'Mestre','🔮'],[1600,'Lenda','👑']];
 const GAIN={easy:12,adv:12,master:12};
@@ -1056,6 +1077,7 @@ function itemHow(id){
  if(SHOPITEMS.includes(id))return 'Loja: '+priceOf(id)+' moedas';
  const m=MISSIONS.find(x=>x.reward.includes(id));if(m)return 'Missão: '+m.name;
  const t=TRACK.find(x=>x[1]===id);if(t)return 'Alcance '+t[0]+' pontos vencendo partidas de draft contra a IA';
+ const mk=id.startsWith('a_c_')?1:id.startsWith('f_c_')?3:id.startsWith('tx_')?5:-1;if(mk>=0){const cid=id.replace(/^(a_c_|f_c_|tx_)/,'');const it0=item(id);return 'Chegue a '+MARKS[mk][0]+' pontos com '+((it0&&(it0.cname||it0.name))||cid);}
  const it=item(id);if(it&&it.mast)return 'Maestria máxima: vença '+MAXM+' partidas (draft ou missão) contra a IA usando '+it.cname;
  return '';
 }
@@ -1070,10 +1092,10 @@ function newProfile(name){
 function owned(p,id){return p.unlocked.includes(id);}
 function grant(p,id,out){if(!p.unlocked.includes(id)){p.unlocked.push(id);if(out)out.push(id);}}
 function checkTrack(p){const out=[];for(const[pts,id]of TRACK)if(p.points>=pts)grant(p,id,out);return out;}
-function awardWin(p,level){
+function awardWin(p,level,team){
  const before=rankOf(p.points).idx;
  p.streak++;p.best=Math.max(p.best,p.streak);p.wins++;p.games++;
- const bonus=Math.min(p.streak-1,5)*3;const gain=(GAIN[level]||10)+bonus;
+ const bonus=0;const gain=CP_WIN*((team&&team.length)?new Set(team).size:3);
  p.points+=gain;
  const d=daily(p);d.wins=(d.wins||0)+1;const coins=d.wins>15?10:40;p.coins+=coins;
  const items=checkTrack(p);p.upd=Date.now();
@@ -1087,8 +1109,10 @@ function vsLevel(pts){
  else{e=0;m=lerp(.2,.7,900,1600,pts);}
  const r=Math.random();return r<e?'easy':(r<e+m?'master':'adv');
 }
-function streakBonus(p){return Math.min(p.streak,5)*3;}
-function awardLoss(p){const lost=Math.min(3,p.points);p.points-=lost;p.streak=0;p.losses++;p.games++;const d=daily(p);d.loss=(d.loss||0)+1;const coins=d.loss>10?0:10;p.coins+=coins;p.upd=Date.now();return{coins,lost};}
+function streakBonus(p){return 0;}
+function awardLoss(p,team){let lost=0;
+ if(team&&team.length){if(!p.cp)p.cp={};for(const id of new Set(team)){const d=Math.min(lossPer(p,id),cpOf(p,id));p.cp[id]=cpOf(p,id)-d;lost+=d;}lost=Math.min(lost,p.points);}else lost=Math.min(3,p.points);
+ p.points-=lost;p.streak=0;p.losses++;p.games++;const d=daily(p);d.loss=(d.loss||0)+1;const coins=d.loss>10?0:10;p.coins+=coins;p.upd=Date.now();return{coins,lost};}
 function awardOnline(p,won,turns){if(turns<6)return 0;const d=daily(p);d.on=(d.on||0)+1;if(d.on>10)return 0;const c=won?40:10;p.coins+=c;p.upd=Date.now();return c;}
 function completeMission(p,m){
  const first=!(p.missions[m.id]&&p.missions[m.id].done);
@@ -1126,6 +1150,10 @@ function fix(p){
    const m=MISSIONS.find(x=>x.id===id);if(m&&m.camp&&!p.cards.includes(m.camp))p.cards.push(m.camp);}
   p.coins+=200+Math.min(1000,(p.wins||0)*5);
  }
+ if(!p.cpm&&IDS.length){p.cpm={};p.cp={};for(const id of IDS){const w=(p.mast&&p.mast[id])||0;if(w>0)p.cp[id]=w*CP_WIN;}
+  const notes=[];for(const id of IDS)for(const m of claimMarks(p,id))notes.push(m);
+  p.cpnote=notes;p.upd=Date.now();}
+ if(!p.mig2){p.mig2=1;for(const id in (p.missions||{})){const r=p.missions[id];if(!r||!r.done)continue;const m=MISSIONS.find(x=>x.id===id);if(m&&!m.early)for(const x of m.reward)if(x.startsWith('a_e_'))grant(p,x);}}
  return p;
 }
 function hasCard(p,id){return !p||p.guest||!Array.isArray(p.cards)||p.cards.includes(id);}
@@ -1355,17 +1383,39 @@ function guest(n){return{id:'guest'+n,guest:true,name:'Jogador '+n,avatar:n===2?
 // ---------- maestria, favorito, rivais
 function initMastery(DATA){
  IDS=Object.keys(DATA);
- for(const id of IDS){if(!TITLES.find(t=>t.id==='m_'+id))TITLES.push({id:'m_'+id,name:DATA[id].ab,mast:true,card:id,cname:DATA[id].name});}
+ for(const id of IDS){if(!TITLES.find(t=>t.id==='m_'+id))TITLES.push({id:'m_'+id,name:DATA[id].ab,mast:true,card:id,cname:DATA[id].name});
+  if(!AVATARS.some(a=>a.id==='a_c_'+id))AVATARS.push(C(id,DATA[id].name));
+  if(!FRAMES.some(f=>f.id==='f_c_'+id))FRAMES.push({id:'f_c_'+id,name:DATA[id].name,card:id});
+  if(!TITLES.find(t=>t.id==='tx_'+id)&&MAXT[id])TITLES.push({id:'tx_'+id,name:MAXT[id],maxt:true,card:id,cname:DATA[id].name});}
+ if(typeof document!=='undefined'&&!document.getElementById('cpframes')){const st=document.createElement('style');st.id='cpframes';st.textContent=IDS.map(id=>{const c=PAL[id]||['#d9e2ee','#8e99b3'];return `.f_c_${id}{border-color:${c[0]};box-shadow:0 0 12px ${c[0]}cc,inset 0 0 8px ${c[1]}99}`;}).join('');document.head.appendChild(st);}
+}
+function cpOf(p,id){return (p&&p.cp&&p.cp[id])||0;}
+function markReward(p,id,k,note){
+ const kind=MARKS[k][1];
+ if(kind==='coins'){p.coins+=MARK_COINS;return '+'+MARK_COINS+' moedas';}
+ if(kind==='icon'){grant(p,'a_c_'+id);return 'ícone do personagem';}
+ if(kind==='title'){grant(p,'m_'+id);return 'título '+(DATA_AB(id));}
+ if(kind==='frame'){grant(p,'f_c_'+id);return 'moldura do personagem';}
+ if(kind==='skin'){const s=SKINS.find(x=>x.card===id&&x.price>0&&!x.hide&&!p.skins.includes(x.id));if(s){p.skins.push(s.id);return 'skin '+s.name;}p.coins+=MARK_SKIN_COINS;return '+'+MARK_SKIN_COINS+' moedas (sem skin nova)';}
+ if(kind==='max'){grant(p,'tx_'+id);return 'título máximo '+(MAXT[id]||'');}
+ return '';
+}
+function DATA_AB(id){const t=TITLES.find(x=>x.id==='m_'+id);return t?t.name:'';}
+function claimMarks(p,id){
+ if(!p.cpm)p.cpm={};const out=[];let n=p.cpm[id]||0;const c=cpOf(p,id);
+ while(n<MARKS.length&&c>=MARKS[n][0]){out.push({id,k:n,pts:MARKS[n][0],kind:MARKS[n][1],txt:markReward(p,id,n)});n++;}
+ p.cpm[id]=n;return out;
 }
 function mastOf(p,id){return (p.mast&&p.mast[id])||0;}
 function addMastery(p,ids){
- if(!p.mast)p.mast={};const out=[];
+ if(!p.mast)p.mast={};if(!p.cp)p.cp={};const marks=[];
  for(const id of [...new Set(ids)]){
-  const before=p.mast[id]||0;p.mast[id]=before+1;
-  if(before<MAXM&&p.mast[id]>=MAXM){grant(p,'m_'+id,[]);out.push(id);}
+  p.mast[id]=(p.mast[id]||0)+1;p.cp[id]=(p.cp[id]||0)+CP_WIN;
+  for(const m of claimMarks(p,id))marks.push(m);
  }
- p.upd=Date.now();return out;
+ p.upd=Date.now();return marks;
 }
+function lossPer(p,id){return cpOf(p,id)>=CP_T2?CP_LOSS2:CP_LOSS;}
 function setFav(p,id){p.fav=id||'';p.upd=Date.now();}
 function misDone(p){if(p&&p.missions&&typeof p.missions==='object')return Object.keys(p.missions).filter(k=>p.missions[k]&&p.missions[k].done&&MISSIONS.some(m=>m.id===k&&!m.early)).length;return p&&typeof p.mis==='number'?p.mis:null;}
 function topMast(p,n){return Object.entries(p.mast||{}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,n||5);}
@@ -1513,7 +1563,7 @@ function itemChip(id,img){
  if(id.startsWith('f_'))return `<div class="avatar ${id}" style="--s:34px"><span>🙂</span></div><span>Moldura ${esc(it.name)}</span>`;
  return `<span class="ttl">🏷️ ${esc(it.name)}</span>`;
 }
-return{frOf,frList,searchPlayers,inboxSend,friendRequest,friendAccept,friendRemove,setHide,pingOnline,fetchOnline,inboxPoll,addPlayMin,fmtTime,misDone,skinFor,skinMap,isAdm,admApply,admSend,admPoll,vsLevel,streakBonus,codeMake,codeRead,codeInfo,redeemCode,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,skinShop,skinShopLeft,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,fetchBoard,pubQueue,MAXM,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
+return{frOf,frList,searchPlayers,inboxSend,friendRequest,friendAccept,friendRemove,setHide,pingOnline,fetchOnline,inboxPoll,addPlayMin,fmtTime,misDone,skinFor,skinMap,isAdm,admApply,admSend,admPoll,vsLevel,streakBonus,codeMake,codeRead,codeInfo,redeemCode,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,skinShop,skinShopLeft,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,fetchBoard,pubQueue,MAXM,MARKS,CP_WIN,CP_LOSS,CP_LOSS2,CP_T2,cpOf,lossPer,MAXT,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
 })();
 if(typeof module!=='undefined')module.exports=PF;
 </script>
@@ -1621,7 +1671,7 @@ function openDetail(id,uid){
   let sc=null;const g=ST.game;
   if(g&&ST.screen==='battle'&&uid){const sn=g.snap();for(const t of sn.teams)for(const c of t)if(String(c.uid)===String(uid))sc=c;}
   const n=PF.mastOf(ST.me,id),M=PF.MAXM;
-  const mline=(ST.screen==='lib'||ST.screen==='home')?`<p class="mastline">🏅 Maestria: <b>${Math.min(n,M)}/${M}</b> vitórias${n>=M?' · título desbloqueado ⭐':` · ao completar, ganha o título <b>${esc(DATA[id].ab)}</b>`}</p>`:'';
+  const mline=(ST.screen==='lib'||ST.screen==='home')?(cpHTML(id)+`<p class="mastline">🏅 ${n} ${n===1?'vitória':'vitórias'} com este personagem</p>`):'';
   showModal(cardDetail(id,sc)+mline+`<button class="ghost" data-act="mclose">Fechar</button>`,'big');
 }
 // ---------- modais
@@ -1688,7 +1738,7 @@ function homeHTML(){
   return `<div class="home"><span class="coins" data-act="shop">🪙 ${mp.coins}</span><button class="gear" data-act="cfg" aria-label="Configurações">⚙️</button><button class="gear news" data-act="news" aria-label="Novidades">📰${newsNew()?'<i class="dot"></i>':''}</button><div class="logo"><span>Cursed Fate</span><small>Coliseu</small></div>
   <div class="pstrip" data-act="profile">${PF.profCard(mp,img,{size:54})}<div class="pbar"><i style="width:${rk.pct}%"></i></div><small class="hint c">Toque para editar seu perfil e ver desbloqueáveis</small></div>
   <div class="menu">
-   <button class="big" data-act="startVS"><b>⚔️ VS${mp.streak>0?` <span class="cnt">🔥 ${mp.streak} ${mp.streak===1?'vitória':'vitórias'} seguidas</span>`:''}</b><small>${mp.streak>0?`Próxima vitória vale +${PF.streakBonus(mp)} pontos de bônus`:'Jogo de verdade: draft alternado e batalha'}</small></button>
+   <button class="big" data-act="startVS"><b>⚔️ VS${mp.streak>0?` <span class="cnt">🔥 ${mp.streak} ${mp.streak===1?'vitória':'vitórias'} seguidas</span>`:''}</b><small>Jogo de verdade: draft alternado e batalha. Cada vitória rende pontos aos seus personagens</small></button>
    <button class="big alt" data-act="startCustom"><b>🧪 Personalizado</b><small>Escolha as cartas suas e da IA</small></button>
    <button class="big miss" data-act="missions"><b>🎯 Missões <span class="cnt">Hoje ${dn}/${dd.slots.length}</span></b><small>5 missões novas por dia, campanha e arquivo</small></button>
    <div class="two"><button class="big ghost" data-act="startAIvAI"><b>🤖 IA vs IA</b><small>Assista e teste matchups</small></button>
@@ -2135,8 +2185,8 @@ function endScreen(g){
       if(won){const r=PF.completeMission(ST.me,ST.mission);PF.save();extra=resultHTML(r,'mission');}
       else extra='<p class="mt">Missão não concluída. Tente de novo!</p>';
     }else if(ST.kind==='draft'){
-      if(won){const r=PF.awardWin(ST.me,ST.diff);PF.save();extra=resultHTML(r,'draft');}
-      else{const r=PF.awardLoss(ST.me);PF.save();extra='<p class="mt">Sequência de vitórias zerada.</p>'+(r.lost?`<div class="gain" style="color:#e5646e">−${r.lost} pontos</div>`:'')+(r.coins?`<div class="coinbox">+${r.coins} 🪙</div>`:'');}
+      if(won){const r=PF.awardWin(ST.me,ST.diff,ST.lastTeams[ST.seat]);PF.save();extra=resultHTML(r,'draft');}
+      else{const r=PF.awardLoss(ST.me,ST.lastTeams[ST.seat]);PF.save();extra='<p class="mt">Sequência de vitórias zerada.</p>'+(r.lost?`<div class="gain" style="color:#e5646e">−${r.lost} pontos</div>`:'')+(r.coins?`<div class="coinbox">+${r.coins} 🪙</div>`:'');}
     }
   }
   if(ST.mode==='online'&&!ST.orec&&g.winner!==null){ST.orec=true;const c=PF.awardOnline(ST.me,won,g.turn+1);PF.save();if(c)extra=`<div class="coinbox">+${c} 🪙</div>`;}
@@ -2156,7 +2206,7 @@ function resultHTML(r,kind){
   else{
     h+=`<div class="gain">+${r.gain} pontos</div>`;
     if(kind==='draft'&&r.coins)h+=`<div class="coinbox">+${r.coins} 🪙</div>`;
-    if(kind==='draft')h+=`<div class="coinbox">🔥 Sequência: ${r.streak} ${r.streak===1?'vitória':'vitórias'}</div>`+(r.bonus?`<small>Bônus de sequência: +${r.bonus} pontos</small>`:'<small>Vença de novo para ganhar bônus de sequência</small>');
+    if(kind==='draft')h+=`<div class="coinbox">🔥 Sequência: ${r.streak} ${r.streak===1?'vitória':'vitórias'}</div><small>+${PF.CP_WIN} pontos para cada personagem do seu time</small>`;
     if(r.rankUp)h+=`<div class="rankup">${r.rankUp.icon} Novo rank: ${esc(r.rankUp.name)}!</div>`;
     const rw=kind==='mission'?ST.mission.reward.filter(x=>r.items.includes(x)).concat(r.items.filter(x=>!ST.mission.reward.includes(x))):r.items;
     if(rw.length)h+=`<div class="unl"><b>🎁 Desbloqueado</b>${rw.map(id=>`<div class="chip2">${PF.itemChip(id,img)}</div>`).join('')}</div>`;
@@ -2243,24 +2293,34 @@ function favPicker(){
 }
 function persoHTML(){
   const p=ST.me,tab=ST.ctab||'avatar',M=PF.MAXM;
-  const list=tab==='avatar'?PF.AVATARS:(tab==='frame'?PF.FRAMES:(tab==='title'?PF.TITLES.filter(t=>!t.mast):PF.TITLES.filter(t=>t.mast)));
+  const list=tab==='avatar'?PF.AVATARS:(tab==='frame'?PF.FRAMES:(tab==='title'?PF.TITLES.filter(t=>!t.mast&&!t.maxt):PF.TITLES.filter(t=>t.mast||t.maxt)));
   const rows=list.map(it=>{
     const own=p.unlocked.includes(it.id);
     const vis=tab==='avatar'?PF.avatarHTML({avatar:it.id,frame:'f_none'},40,img):(tab==='frame'?`<div class="avatar ${it.id}" style="--s:40px"><span>🙂</span></div>`:`<div class="ttlbox sm">🏷️</div>`);
-    const mt=it.mast?` · ${Math.min(PF.mastOf(p,it.card),M)}/${M}`:'';
+    const mt=(it.mast||it.maxt)?` · ${PF.cpOf(p,it.card)}/${it.maxt?PF.MARKS[5][0]:PF.MARKS[2][0]} pts`:'';
     return `<div class="prow ${own?'own':''}">${vis}<div><b>${esc(it.name)}</b><small>${own?'✔ Desbloqueada':'🔒 '+esc(PF.itemHow(it.id))}${mt}</small></div></div>`;
   }).join('');
   const own=list.filter(it=>p.unlocked.includes(it.id)).length;
   const tb=(k,l)=>`<button class="seg ${tab===k?'on':''}" data-act="ctab" data-v="${k}">${l}</button>`;
   return `<div class="draft"><div class="hdr"><button class="ghost sm" data-act="home">‹ Menu</button><b>🎨 Personalizações</b></div>
    <div class="tabs">${tb('avatar','Fotos')}${tb('frame','Molduras')}${tb('title','Títulos')}${tb('mast','Maestria')}</div>
-   <p class="hint">${own}/${list.length} desbloqueadas. Equipe no seu perfil.${tab==='mast'?` Cada personagem tem um título com o nome da habilidade, ganho ao vencer ${M} partidas (draft ou missão) contra a IA usando ele.`:''}</p>${rows}</div>`;
+   <p class="hint">${own}/${list.length} desbloqueadas. Equipe no seu perfil.${tab==='mast'?` Cada personagem tem um título com o nome da habilidade (marco de ${PF.MARKS[2][0]} pontos) e um título máximo (marco de ${PF.MARKS[5][0]}). Ganhe pontos vencendo com ele.`:''}</p>${rows}</div>`;
 }
-function mastHTML(ids,mx){
-  const M=PF.MAXM;let h='<div class="reward">';
-  for(const id of [...new Set(ids)]){const n=PF.mastOf(ST.me,id);h+=`<small>🏅 ${esc(nm(id))}: ${Math.min(n,M)}/${M}</small><br>`;}
-  for(const id of mx)h+=`<div class="rankup">⭐ Maestria máxima com ${esc(nm(id))}! Título: ${esc(DATA[id].ab)}</div>`;
+function mastHTML(ids,marks){
+  const P=PF;let h='<div class="reward">';
+  for(const id of [...new Set(ids)]){const c=P.cpOf(ST.me,id);const nx=P.MARKS.find(m=>c<m[0]);h+=`<small>🏅 ${esc(nm(id))}: +${P.CP_WIN} → <b>${c}</b> pts${nx?' · próximo marco '+nx[0]:' · todos os marcos!'}</small><br>`;}
+  const ic={coins:'🪙',icon:'🖼️',title:'🏷️',frame:'🔲',skin:'🎨',max:'⭐'};
+  for(const m of marks)h+=`<div class="rankup">${ic[m.kind]||'⭐'} ${esc(nm(m.id))} — marco de ${m.pts} pts: ${esc(m.txt)}</div>`;
   return h+'</div>';
+}
+function cpHTML(id){
+  const p=ST.me,P=PF,c=P.cpOf(p,id),M=P.MARKS,top=M[M.length-1][0],cl=(p.cpm&&p.cpm[id])||0;
+  const ic={coins:'🪙',icon:'🖼️',title:'🏷️',frame:'🔲',skin:'🎨',max:'⭐'};
+  const pos=k=>(k/(M.length-1)*100).toFixed(1);
+  let fill=0;{let prev=0;for(let k=0;k<M.length;k++){const seg=100/(M.length-1);if(c>=M[k][0]){fill=k*seg;prev=M[k][0];}else{fill=(k>0?(k-1)*seg:0)+(k>0?(c-M[k-1][0])/(M[k][0]-M[k-1][0]):(c/M[0][0]))*seg;break;}}}
+  const marks=M.map((m,k)=>`<div class="cpm ${c>=m[0]?'got':(k===M.findIndex(x=>c<x[0])?'nxt':'')}" style="left:${pos(k)}%"><i>${ic[m[1]]}</i><small>${m[0]}</small></div>`).join('');
+  const per=P.lossPer(p,id);
+  return `<div class="cpbox"><div class="cphd"><b>⭐ ${c} pontos</b> com ${esc(nm(id))}</div><div class="cpbar"><div class="cpfill" style="width:${fill}%"></div>${marks}</div><div class="cplg">${M.map(m=>`${ic[m[1]]} ${esc(m[2])}`).join(' · ')}</div><small class="cpnt">Vitória: +${P.CP_WIN} · Derrota: −${per}${c<P.CP_T2?' (−'+P.CP_LOSS2+' a partir de '+P.CP_T2+')':''}</small></div>`;
 }
 function missionsHTML(){
   const p=ST.me;let tab=ST.mtab||'hoje';if(tab==='early'&&PF.earlyLeft(p)<=0)tab='hoje';const fd=ST.mfd||'all';
@@ -2289,7 +2349,7 @@ function missionsHTML(){
   }else if(tab==='early'){
     const eL2=PF.earlyLeft(p),n=PF.earlyDone(p),h=Math.floor(eL2/3600000),mi=Math.floor(eL2%3600000/60000),tm=PF.hasCard(p,'druida'),tv=DATA.druida.v;
     const em=PF.MISSIONS.filter(m=>m.early);
-    body=`<div class="dinfo"><b>${tm?'✔ Druida desbloqueado!':n+'/'+PF.EARLY.length+' missões concluídas'}</b>${eL2>0&&eL2<30*864e5?` · ⏳ ${h}h${String(mi).padStart(2,'0')}min restantes`:''}<br><small>Vença as 4 missões para ganhar o <b>Druida</b> antes de todo mundo. A última (Difícil) dá também o ícone do Druida. </small></div>
+    body=`<div class="dinfo"><b>${tm?'✔ Druida desbloqueado!':n+'/'+PF.EARLY.length+' missões concluídas'}</b>${eL2>0&&eL2<30*864e5?` · ⏳ ${h}h${String(mi).padStart(2,'0')}min restantes`:''}<br><small>Vença as 4 missões para ganhar o <b>Druida</b> antes de todo mundo. A última (Difícil) dá também o ícone Folhagem. </small></div>
      <div class="mis"><div class="mh"><b>🌿 Druida</b></div><small>❤️${tv[0]} 🗡️${tv[1]} 🏹${tv[2]} ✨${tv[3]} 💀${tv[4]} 🛡️${tv[5]}<br><b>Conexão Animal:</b> ${esc(DATA.druida.tx)}</small></div>`+em.map(m=>card(m,{coin:true})).join('');
   }else if(tab==='camp'){
     const ms=PF.MISSIONS.filter(m=>m.camp||m.skin);
@@ -2332,7 +2392,7 @@ function versusHTML(){
     return `<div class="vside">${PF.profCard(p,img,{size:68,cls:'lg'})}<div class="vteam">${t[seat].map(id=>`<div><img src="${img(id,seat)}" alt=""><small>${esc(nm(id))}</small></div>`).join('')}</div>${seat===0?'<div class="vfirst">⚔️ Ataca primeiro</div>':''}</div>`;
   };
   const lvl=ST.mode==='online'?'🌐 Partida online':ST.mode==='aivai'?'🤖 IA vs IA':(ST.mode==='local'?'👥 Partida local':(ST.kind==='mission'?'🎯 '+esc(ST.mission.name):(ST.kind==='draft'?'⚔️ VS':'IA')));
-  return `<div class="versus"><div class="vtitle">${lvl}</div>${side(topSeat)}<div class="vvs">VS</div>${side(botSeat)}${ST.mode==='ai'&&ST.kind==='draft'&&ST.me.streak>0?`<div class="vfirst" style="text-align:center;margin:8px 0">🔥 Sequência: ${ST.me.streak} · vitória rende +${PF.streakBonus(ST.me)} de bônus</div>`:''}
+  return `<div class="versus"><div class="vtitle">${lvl}</div>${side(topSeat)}<div class="vvs">VS</div>${side(botSeat)}${ST.mode==='ai'&&ST.kind==='draft'&&ST.me.streak>0?`<div class="vfirst" style="text-align:center;margin:8px 0">🔥 Sequência: ${ST.me.streak}</div>`:''}
    <div class="cta static"><button class="big" data-act="goVs"><b>${ST.mode==='aivai'?'Começar (auto em 5s)':'⚔️ Lutar!'}</b></button></div></div>`;
 }
 function startMission(id){
@@ -2756,7 +2816,7 @@ document.addEventListener('click',async e=>{
       const loss=ST.mode==='online'||(ST.mode==='ai'&&ST.kind==='draft'&&!ST.recorded&&!ST.over);
       const ok=await askChoice({title:'Tem certeza que quer sair?',text:loss?'Sair no meio da partida conta como DERROTA.'+(ST.mode==='online'?' Seu oponente vence.':' Sua sequência de vitórias será zerada.'):'Você vai abandonar esta partida e voltar ao menu.',options:[{label:loss?'Sair e aceitar a derrota':'Sair da partida',value:true}],cancel:'Continuar jogando'});
       if(!ok)return;
-      if(ST.mode==='online'){onlineForfeit();return;}if(ST.mode==='ai'&&ST.kind==='draft'&&!ST.recorded&&!ST.over){ST.recorded=true;PF.awardLoss(ST.me);PF.save();}ST.tok++;ST.game=null;ST.T=null;ST.over=false;ST.screen='home';ST.gen=null;ST.quit=true;render();}
+      if(ST.mode==='online'){onlineForfeit();return;}if(ST.mode==='ai'&&ST.kind==='draft'&&!ST.recorded&&!ST.over){ST.recorded=true;PF.awardLoss(ST.me,ST.lastTeams&&ST.lastTeams[ST.seat]);PF.save();}ST.tok++;ST.game=null;ST.T=null;ST.over=false;ST.screen='home';ST.gen=null;ST.quit=true;render();}
     return;}
   // ações da batalha
   const T=ST.T;
@@ -2901,7 +2961,14 @@ async function frInvite(id){
   const ok=await PF.inboxSend(id,{k:'inv',c:ON.code});
   showModal(`<h3>${ok?'📨 Convite enviado':'Não foi possível enviar'}</h3><p class="mt">${ok?esc(f.n)+' recebe o convite em alguns segundos. Aguarde na sala.':'Verifique a internet e tente de novo.'}</p><button class="big" data-act="mclose"><b>OK</b></button>`);
 }
+function cpMigNote(){
+  const p=ST.me;if(!p||p.guest||!Array.isArray(p.cpnote))return;const n=p.cpnote;p.cpnote=null;PF.save();
+  const by={};for(const m of n)(by[m.id]=by[m.id]||[]).push(m.txt);
+  const rows=Object.keys(by).slice(0,40).map(id=>`<small>• <b>${esc(nm(id))}</b>: ${esc(by[id].join(', '))}</small>`).join('<br>');
+  showModal(`<h3>⭐ Pontos por personagem</h3><p class="mt">Agora cada vitória rende <b>${PF.CP_WIN} pontos</b> para cada personagem do seu time, com marcos de recompensa em cada um (veja no cartão do personagem). Suas vitórias antigas foram convertidas em pontos.</p>${n.length?`<div class="reward"><b>🎁 Recompensas já liberadas:</b><br>${rows}</div>`:'<p class="mt">Nenhum marco ainda: bora jogar!</p>'}<button class="big" data-act="mclose"><b>OK</b></button>`);
+}
 function initSocial(){
+  setTimeout(cpMigNote,1200);
   setTimeout(()=>{friendsRefresh();socialCheck();},3500);
   setInterval(()=>{if(!document.hidden){PF.pingOnline(socState());socialCheck();if(ST.screen==='friends')friendsRefresh();}},12000);
   setInterval(()=>{if(!document.hidden&&ST.me&&!ST.me.guest)PF.addPlayMin();},60000);
