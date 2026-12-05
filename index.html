@@ -1985,7 +1985,7 @@ function homeHTML(){
   return `<div class="home"><span class="coins" data-act="shop">🪙 ${mp.coins}</span><button class="gear" data-act="cfg" aria-label="Configurações">⚙️</button><button class="gear news" data-act="news" aria-label="Novidades">📰${newsNew()?'<i class="dot"></i>':''}</button><div class="logo"><span>Cursed Fate</span><small>Coliseu</small></div>
   <div class="pstrip" data-act="profile">${PF.profCard(mp,img,{size:54})}<div class="pbar"><i style="width:${rk.pct}%"></i></div><small class="hint c">Toque para editar seu perfil e ver desbloqueáveis</small></div>
   <div class="menu">
-   <button class="big" data-act="startVS"><b>⚔️ VS</b><small>Jogo de verdade: draft alternado e batalha. Cada vitória rende pontos aos seus personagens</small></button>
+   <button class="big" data-act="startVS"><b>⚔️ VS${mp.streak>0?` <span class="cnt">🔥 ${mp.streak} ${mp.streak===1?'vitória':'vitórias'} seguidas</span>`:''}</b><small>Jogo de verdade: draft alternado e batalha. Cada vitória rende pontos aos seus personagens</small></button>
    <button class="big alt" data-act="startFFA"><b>🎲 4 jogadores</b><small>Você e 3 bots, todos contra todos</small></button>
    <button class="big pkb" data-act="packs"><b>📦 Pacotes <span class="cnt">${mp.packs||0}</span></b><small>1 pacote grátis por dia</small></button>
    <button class="big miss" data-act="missions"><b>🎯 Missões <span class="cnt">Hoje ${dn}/${dd.slots.length}</span></b><small>5 missões novas por dia, campanha e arquivo</small></button>
@@ -2494,7 +2494,7 @@ function endScreen(g){
       else extra='<p class="mt">Missão não concluída. Tente de novo!</p>';
     }else if(ST.kind==='draft'){
       if(won){const r=PF.awardWin(ST.me,ST.diff,ST.lastTeams[ST.seat]);PF.save();extra=resultHTML(r,'draft');}
-      else{const r=PF.awardLoss(ST.me,ST.lastTeams[ST.seat]);PF.save();extra=(r.lost?`<div class="gain" style="color:#e5646e">−${r.lost} pontos</div>`:'')+(r.coins?`<div class="coinbox">+${r.coins} 🪙</div>`:'');}
+      else{const r=PF.awardLoss(ST.me,ST.lastTeams[ST.seat]);PF.save();extra='<p class="mt">Sequência de vitórias zerada.</p>'+(r.lost?`<div class="gain" style="color:#e5646e">−${r.lost} pontos</div>`:'')+(r.coins?`<div class="coinbox">+${r.coins} 🪙</div>`:'');}
     }
   }
   if(ST.mode==='online'&&!ST.orec&&g.winner!==null){ST.orec=true;const c=PF.awardOnline(ST.me,won,g.turn+1);PF.save();if(c)extra=`<div class="coinbox">+${c} 🪙</div>`;}
@@ -2514,7 +2514,7 @@ function resultHTML(r,kind){
   else{
     h+=`<div class="gain">+${r.gain} pontos</div>`;
         if(kind==='draft'&&r.coins)h+=`<div class="coinbox">+${r.coins} 🪙</div>`;
-    if(kind==='draft')h+=`<small>Pontos de cada personagem do seu time: +${PF.CP_WIN} (+${PF.CP_WIN3} a partir de ${PF.CP_T4} pontos com o personagem)</small>`;
+    if(kind==='draft')h+=`<div class="coinbox">🔥 Sequência: ${r.streak} ${r.streak===1?'vitória':'vitórias'}</div><small>Pontos de cada personagem do seu time: +${PF.CP_WIN} (+${PF.CP_WIN3} a partir de ${PF.CP_T4} pontos com o personagem)</small>`;
     if(r.rankUp)h+=`<div class="rankup">${r.rankUp.icon} Novo rank: ${esc(r.rankUp.name)}!</div>`;
     const rw=kind==='mission'?ST.mission.reward.filter(x=>r.items.includes(x)).concat(r.items.filter(x=>!ST.mission.reward.includes(x))):r.items;
     if(rw.length)h+=`<div class="unl"><b>🎁 Desbloqueado</b>${rw.map(id=>`<div class="chip2">${PF.itemChip(id,img)}</div>`).join('')}</div>`;
@@ -2563,7 +2563,7 @@ function profileHTML(){
     <small>${esc(PF.titleOf(p))}</small></div></div>
    <div class="rankbox"><b>${rk.icon} ${rk.name}</b> · ${p.points} pontos<div class="pbar big"><i style="width:${rk.pct}%"></i></div>
     <small>${rk.next?`Faltam ${rk.nextAt-p.points} pontos para ${rk.next}`:'Rank máximo!'}${nt?` · Próximo desbloqueio: ${esc(PF.itemName(nt[1]))} com ${nt[0]} pontos`:''}</small></div>
-   <div class="stats"><div><b>${p.wins}</b><small>Vitórias</small></div><div><b>${p.losses}</b><small>Derrotas</small></div><div><b>${p.games||0}</b><small>Partidas</small></div><div><b>${done}/${PF.MISSIONS.filter(m=>!m.early).length}</b><small>Missões</small></div></div>
+   <div class="stats"><div><b>${p.wins}</b><small>Vitórias</small></div><div><b>${p.losses}</b><small>Derrotas</small></div><div><b>${p.streak}</b><small>Sequência</small></div><div><b>${done}/${PF.MISSIONS.filter(m=>!m.early).length}</b><small>Missões</small></div></div>
    <div class="favbox" data-act="favOpen">${p.fav&&DATA[p.fav]?`<img src="${img(p.fav)}" alt="">`:'<span class="fstar">☆</span>'}<div><small>⭐ Personagem favorito</small><b>${p.fav&&DATA[p.fav]?esc(nm(p.fav)):'Toque para escolher'}</b></div></div>
    <div class="tabs"><button class="seg ${tab==='avatar'?'on':''}" data-act="ptab" data-v="avatar">Fotos</button><button class="seg ${tab==='frame'?'on':''}" data-act="ptab" data-v="frame">Molduras</button><button class="seg ${tab==='title'?'on':''}" data-act="ptab" data-v="title">Títulos</button></div>
    <div class="igrid">${list.map(cell).join('')}</div>
@@ -2595,7 +2595,7 @@ function viewProf(id,all){
   const ms=top.length?top.map(c=>{const n=pts(c);return `<div class="mrow"><img src="${ip(c)}" alt=""><span>${esc(nm(c))}</span><i><u style="width:${Math.min(100,n*100/TOP)}%"></u></i><em>⭐ ${n} · 🏆 ${wn(c)}</em></div>`;}).join(''):'<p class="hint">Nenhum ponto de personagem ainda.</p>';
   const chs=owned.length?`<div class="fgrid">${owned.map(c=>`<div class="fc"><img src="${ip(c)}" alt=""><small>${esc(nm(c))}</small><small>⭐ ${pts(c)} · 🏆 ${wn(c)}</small></div>`).join('')}</div>${(Array.isArray(p.cards)||!p.real)?'':'<p class="hint">Lista completa aparece quando o jogador abrir o jogo de novo.</p>'}`:'<p class="hint">Nenhum personagem para mostrar ainda.</p>';
   showModal(`<div class="vp">${PF.avatarHTML(p,84,img)}<h3>${esc(p.name)}</h3><small>${esc(PF.titleOf(p))}</small><div class="rkline">${rk.icon} ${rk.name} · ${p.points} pontos</div></div>${p.tp>0?`<p class="hint c">⏱️ Tempo jogado: ${PF.fmtTime(p.tp)}</p>`:''}
-   <div class="stats"><div><b>${p.wins}</b><small>Vitórias</small></div><div><b>${p.losses}</b><small>Derrotas</small></div>${mis!==null?`<div><b>${mis}/${PF.MISSIONS.filter(m=>!m.early).length}</b><small>Missões</small></div>`:''}</div>
+   <div class="stats"><div><b>${p.wins}</b><small>Vitórias</small></div><div><b>${p.losses}</b><small>Derrotas</small></div><div><b>${p.best||0}</b><small>Melhor sequência</small></div>${mis!==null?`<div><b>${mis}/${PF.MISSIONS.filter(m=>!m.early).length}</b><small>Missões</small></div>`:''}</div>
    ${fav}<b class="sec">Melhores personagens (${withPts.length})</b><small class="hint">⭐ pontos · 🏆 vitórias com o personagem</small>${ms}${withPts.length>5?`<button class="ghost" data-act="mastAll" data-id="${esc(p.id)}" data-all="${all?'0':'1'}">${all?'Ver menos':'Ver todos ('+withPts.length+')'}</button>`:''}<b class="sec">Personagens (${owned.length})</b>${chs}<button class="ghost" data-act="mclose">Fechar</button>`);
 }
 function favPicker(){
@@ -2714,7 +2714,7 @@ function versusHTML(){
     return `<div class="vside">${PF.profCard(p,img,{size:68,cls:'lg'})}<div class="vteam">${t[seat].map(id=>`<div><img src="${img(id,seat)}" alt=""><small>${esc(nm(id))}</small></div>`).join('')}</div>${seat===0?'<div class="vfirst">⚔️ Ataca primeiro</div>':''}</div>`;
   };
   const lvl=ST.mode==='online'?'🌐 Partida online':ST.mode==='aivai'?'🤖 IA vs IA':(ST.mode==='local'?'👥 Partida local':(ST.kind==='mission'?'🎯 '+esc(ST.mission.name):(ST.kind==='draft'?'⚔️ VS':'IA')));
-  return `<div class="versus"><div class="vtitle">${lvl}</div>${side(topSeat)}<div class="vvs">VS</div>${side(botSeat)}
+  return `<div class="versus"><div class="vtitle">${lvl}</div>${side(topSeat)}<div class="vvs">VS</div>${side(botSeat)}${ST.mode==='ai'&&ST.kind==='draft'&&ST.me.streak>0?`<div class="vfirst" style="text-align:center;margin:8px 0">🔥 Sequência: ${ST.me.streak}</div>`:''}
    <div class="cta static"><button class="big" data-act="goVs"><b>${ST.mode==='aivai'?'Começar (auto em 5s)':'⚔️ Lutar!'}</b></button></div></div>`;
 }
 function startMission(id){
