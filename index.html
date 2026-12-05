@@ -1278,6 +1278,7 @@ function checkTrack(p){const out=[];if(typeof p.trkn!=='number')p.trkn=0;
   if(!Array.isArray(p.trkNew))p.trkNew=[];p.trkNew.push({pts:r.pts,item:r.item||'',coins:r.coins||0,packs:r.packs||0,big:!!r.big});}
  if(p.trkNew&&p.trkNew.length>80)p.trkNew=p.trkNew.slice(-80);
  return out;}
+function dailyPack(p){const t=today();if(!p||p.guest||p.pkDay===t)return false;p.pkDay=t;p.packs=(p.packs||0)+1;p.upd=Date.now();return true;}
 function takeTrk(p){const a=Array.isArray(p.trkNew)?p.trkNew:[];p.trkNew=[];return a;}
 // ---- Pacote Cursed Fate: toque várias vezes; pode evoluir; recompensa pela raridade final
 const PK_NEED=8,PK_EVO=[.10,.08,.06];
@@ -1334,11 +1335,10 @@ function completeMission(p,m){
  let coins=0,bonus=0,card=null,skin=null,packs=0;
  const d=daily(p),slot=d.slots.find(s=>s.id===m.id);
  if(first){gain=m.pts;p.points+=gain;for(const r of m.reward)grant(p,r,out);for(const x of checkTrack(p))out.push(x);
-  if(!m.camp&&!m.skin&&!m.early)packs=m.dif==='Lendária'?2:(m.dif==='Difícil'?1:(m.dif==='Médio'?(Math.random()<.4?1:0):(Math.random()<.2?1:0)));
   if(m.camp){coins=m.coins;if(!p.cards.includes(m.camp)){p.cards.push(m.camp);card=m.camp;}}
   if(m.early){coins=m.coins;if(EARLY.every(i=>i===m.id||(p.missions[i]&&p.missions[i].done))&&!p.cards.includes('druida')){p.cards.push('druida');card='druida';}}
   if(m.skin){coins=m.coins;if(!p.skins.includes(m.skin)){p.skins.push(m.skin);skin=m.skin;}}}
- if(slot&&!slot.done){slot.done=true;if(!(first&&(m.camp||m.skin||m.early)))coins=m.coins;if(d.slots.every(s=>s.done)&&!d.bonus){d.bonus=true;bonus=30;packs++;}}
+ if(slot&&!slot.done){slot.done=true;if(!(first&&(m.camp||m.skin||m.early)))coins=m.coins;if(d.slots.every(s=>s.done)&&!d.bonus){d.bonus=true;bonus=30;}}
  p.coins+=coins+bonus;p.packs=(p.packs||0)+packs;
  p.wins++;p.games++;p.upd=Date.now();
  return{first,gain,coins,bonus,packs,card,skin,daily:!!slot,items:out,rankUp:rankOf(p.points).idx>before?rankOf(p.points):null};
@@ -1784,7 +1784,7 @@ function itemChip(id,img){
  if(id.startsWith('f_'))return `<div class="avatar ${id}" style="--s:34px"><span>🙂</span></div><span>Moldura ${esc(it.name)}</span>`;
  return `<span class="ttl">🏷️ ${esc(it.name)}</span>`;
 }
-return{frOf,frList,searchPlayers,inboxSend,friendRequest,friendAccept,friendRemove,setHide,pingOnline,fetchOnline,inboxPoll,addPlayMin,fmtTime,misDone,skinFor,skinMap,isAdm,admApply,admSend,admPoll,vsLevel,streakBonus,codeMake,codeRead,codeInfo,redeemCode,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,skinShop,skinShopLeft,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,fetchBoard,pubQueue,MAXM,MARKS,CP_WIN,CP_LOSS,CP_LOSS2,CP_T2,cpOf,lossPer,MAXT,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,awardFFA,trkReward,takeTrk,pkOpen,PK_NEED,PK_EVO,PK_TAB,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
+return{frOf,frList,searchPlayers,inboxSend,friendRequest,friendAccept,friendRemove,setHide,pingOnline,fetchOnline,inboxPoll,addPlayMin,fmtTime,misDone,skinFor,skinMap,isAdm,admApply,admSend,admPoll,vsLevel,streakBonus,codeMake,codeRead,codeInfo,redeemCode,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,skinShop,skinShopLeft,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,fetchBoard,pubQueue,MAXM,MARKS,CP_WIN,CP_LOSS,CP_LOSS2,CP_T2,cpOf,lossPer,MAXT,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,awardFFA,trkReward,takeTrk,dailyPack,pkOpen,PK_NEED,PK_EVO,PK_TAB,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
 })();
 if(typeof module!=='undefined')module.exports=PF;
 </script>
@@ -1973,9 +1973,10 @@ function homeHTML(){
   <div class="menu">
    <button class="big" data-act="startVS"><b>⚔️ VS${mp.streak>0?` <span class="cnt">🔥 ${mp.streak} ${mp.streak===1?'vitória':'vitórias'} seguidas</span>`:''}</b><small>Jogo de verdade: draft alternado e batalha. Cada vitória rende pontos aos seus personagens</small></button>
    <button class="big alt" data-act="startFFA"><b>🎲 4 jogadores</b><small>Você e 3 bots, todos contra todos</small></button>
-   <button class="big alt" data-act="startCustom"><b>🧪 Personalizado</b><small>Escolha as cartas suas e da IA</small></button>
-   <button class="big pkb" data-act="packs"><b>📦 Pacotes <span class="cnt">${mp.packs||0}</span></b><small>Toque para abrir e dar sorte</small></button>
+   <button class="big pkb" data-act="packs"><b>📦 Pacotes <span class="cnt">${mp.packs||0}</span></b><small>1 pacote grátis por dia</small></button>
    <button class="big miss" data-act="missions"><b>🎯 Missões <span class="cnt">Hoje ${dn}/${dd.slots.length}</span></b><small>5 missões novas por dia, campanha e arquivo</small></button>
+   <div class="two"><button class="big ghost" data-act="track"><b>📈 Trilha de pontos</b><small>Prêmios a cada 100 pontos</small></button>
+   <button class="big ghost" data-act="startCustom"><b>🧪 Personalizado</b><small>Escolha as cartas</small></button></div>
    <div class="two"><button class="big ghost" data-act="startAIvAI"><b>🤖 IA vs IA</b><small>Assista e teste matchups</small></button>
    <button class="big ghost" data-act="startLocal"><b>👥 Local</b><small>2 jogadores no mesmo aparelho</small></button></div>
    <div class="two"><button class="big ghost" data-act="rank"><b>🏆 Ranking</b><small>Jogadores com mais pontos</small></button>
@@ -2498,8 +2499,7 @@ function resultHTML(r,kind){
   if(kind==='mission'&&!r.first)h+=`<p class="mt">${r.daily?'Missão do dia concluída! Cosméticos e pontos só na primeira vez.':'Missão já concluída antes: sem recompensas ao rejogar.'}</p>`;
   else{
     h+=`<div class="gain">+${r.gain} pontos</div>`;
-    if(kind==='mission'&&r.packs)h+=`<div class="coinbox">+${r.packs} 📦 Pacote${r.packs>1?'s':''}<small>Abra no menu inicial</small></div>`;
-    if(kind==='draft'&&r.coins)h+=`<div class="coinbox">+${r.coins} 🪙</div>`;
+        if(kind==='draft'&&r.coins)h+=`<div class="coinbox">+${r.coins} 🪙</div>`;
     if(kind==='draft')h+=`<div class="coinbox">🔥 Sequência: ${r.streak} ${r.streak===1?'vitória':'vitórias'}</div><small>+${PF.CP_WIN} pontos para cada personagem do seu time</small>`;
     if(r.rankUp)h+=`<div class="rankup">${r.rankUp.icon} Novo rank: ${esc(r.rankUp.name)}!</div>`;
     const rw=kind==='mission'?ST.mission.reward.filter(x=>r.items.includes(x)).concat(r.items.filter(x=>!ST.mission.reward.includes(x))):r.items;
@@ -2548,7 +2548,7 @@ function profileHTML(){
    <div class="pbig">${PF.avatarHTML(p,92,img)}<div class="pright"><input id="nameIn" maxlength="16" value="${esc(p.name)}" autocomplete="off"><button class="ghost sm" data-act="saveName">Salvar nome</button>
     <small>${esc(PF.titleOf(p))}</small></div></div>
    <div class="rankbox"><b>${rk.icon} ${rk.name}</b> · ${p.points} pontos<div class="pbar big"><i style="width:${rk.pct}%"></i></div>
-    <button class="ghost sm" data-act="track" style="margin:6px 0">📈 Trilha de pontos</button><br><small>${rk.next?`Faltam ${rk.nextAt-p.points} pontos para ${rk.next}`:'Rank máximo!'}${nt?` · Próximo desbloqueio: ${esc(PF.itemName(nt[1]))} com ${nt[0]} pontos`:''}</small></div>
+    <small>${rk.next?`Faltam ${rk.nextAt-p.points} pontos para ${rk.next}`:'Rank máximo!'}${nt?` · Próximo desbloqueio: ${esc(PF.itemName(nt[1]))} com ${nt[0]} pontos`:''}</small></div>
    <div class="stats"><div><b>${p.wins}</b><small>Vitórias</small></div><div><b>${p.losses}</b><small>Derrotas</small></div><div><b>${p.streak}</b><small>Sequência</small></div><div><b>${done}/${PF.MISSIONS.filter(m=>!m.early).length}</b><small>Missões</small></div></div>
    <div class="favbox" data-act="favOpen">${p.fav&&DATA[p.fav]?`<img src="${img(p.fav)}" alt="">`:'<span class="fstar">☆</span>'}<div><small>⭐ Personagem favorito</small><b>${p.fav&&DATA[p.fav]?esc(nm(p.fav)):'Toque para escolher'}</b></div></div>
    <div class="tabs"><button class="seg ${tab==='avatar'?'on':''}" data-act="ptab" data-v="avatar">Fotos</button><button class="seg ${tab==='frame'?'on':''}" data-act="ptab" data-v="frame">Molduras</button><button class="seg ${tab==='title'?'on':''}" data-act="ptab" data-v="title">Títulos</button></div>
@@ -3276,7 +3276,10 @@ function trkHTML(){
   return `<div class="reward"><b>📈 Trilha de pontos</b><small>Marcos: ${pts.length>8?pts.slice(0,3).join(', ')+' … '+pts[pts.length-1]:pts.join(', ')} pts</small>${coins?`<div class="coinbox">+${coins} 🪙</div>`:''}${packs?`<div class="coinbox">+${packs} 📦 Pacote${packs>1?'s':''}</div>`:''}</div>`;
 }
 function trkPop(){
-  const p=ST.me;if(ST.screen!=='home'||!p||!Array.isArray(p.trkNew)||!p.trkNew.length)return;
+  const p=ST.me;if(ST.screen!=='home'||!p)return;
+  const m0=$('#modal');if(m0&&m0.className)return;
+  if(PF.dailyPack(p)){PF.save();showModal(`<h3>🎁 Pacote diário</h3><p class="mt">Você ganhou <b>1 📦 pacote</b> hoje! Ele espera por você no menu.</p><div class="btns"><button class="big" data-act="packs"><b>📦 Abrir agora</b></button><button class="ghost" data-act="closeModal">Depois</button></div>`);return;}
+  if(!Array.isArray(p.trkNew)||!p.trkNew.length)return;
   const m=$('#modal');if(m&&m.className)return;
   const h=trkHTML();if(!h)return;
   showModal(`<h3>📈 Trilha de pontos</h3><p class="mt">Você alcançou novos marcos de pontos da conta e recebeu as recompensas:</p>${h}<button class="big" data-act="closeModal"><b>OK</b></button>`);
@@ -3284,7 +3287,7 @@ function trkPop(){
 function packHTML(){
   const p=ST.me,n=p.packs||0,s=ST.pk||(ST.pk={taps:0,tier:0});
   const hdr=`<div class="hdr"><button class="ghost sm" data-act="home">‹ Menu</button><b>📦 Pacotes</b><span class="coins s">🪙 ${p.coins}</span></div>`;
-  if(n<=0)return `<div class="draft packscr">${hdr}<div class="pkempty"><img class="pkimg t0 dim" src="${SKIMG.pack}" alt=""><p class="hint c">Você não tem pacotes agora.</p><p class="hint c">Ganhe pacotes <b>vencendo missões</b> (as difíceis e lendárias sempre dão) e na <b>trilha de pontos</b>.</p><div class="btns"><button class="ghost" data-act="track">📈 Ver trilha de pontos</button><button class="ghost" data-act="missions">🎯 Missões</button></div></div></div>`;
+  if(n<=0)return `<div class="draft packscr">${hdr}<div class="pkempty"><img class="pkimg t0 dim" src="${SKIMG.pack}" alt=""><p class="hint c">Você não tem pacotes agora.</p><p class="hint c">Você ganha <b>1 pacote por dia</b> (volte amanhã!) e mais na <b>trilha de pontos</b>.</p><div class="btns"><button class="ghost" data-act="track">📈 Ver trilha de pontos</button></div></div></div>`;
   return `<div class="draft packscr">${hdr}
    <div class="pkinfo">Você tem <b id="pkN">${n}</b> pacote${n>1?'s':''}</div>
    <div class="pkstage" id="pkStage"><div class="pkglow" id="pkGlow"></div><div class="pkwrap" id="pkWrap" data-act="packTap"><img id="pkImg" class="pkimg t${s.tier}" src="${SKIMG.pack}" alt=""></div><div id="pkFx"></div></div>
@@ -3354,7 +3357,7 @@ function trackHTML(){
     rows+=`<div class="trow ${r.big?'big':''} ${ok?'ok':''} ${nx?'nx':''}" ${nx?'id="trkNext"':''}><b class="tp">${r.pts}</b><div class="trw">${rw}</div><i>${ok?'✔':(nx?'▶':'🔒')}</i></div>`;
   }
   const nextBig=PF.nextTrack(p.points);
-  return `<div class="draft trk"><div class="hdr"><button class="ghost sm" data-act="profile">‹ Perfil</button><b>📈 Trilha de pontos</b><span class="coins s">📦 ${p.packs||0}</span></div>
+  return `<div class="draft trk"><div class="hdr"><button class="ghost sm" data-act="home">‹ Menu</button><b>📈 Trilha de pontos</b><span class="coins s">📦 ${p.packs||0}</span></div>
    <div class="dinfo"><b>${p.points} pontos</b> · a cada <b>100</b> um prêmio pequeno (moedas e pacotes); a cada <b>500</b> um prêmio bom até 5000.${nextBig?`<br><small>Próximo prêmio bom: ${esc(PF.itemName(nextBig[1]))} em ${nextBig[0]} pts</small>`:'<br><small>Todos os prêmios bons já liberados! Continua a cada 100 pts.</small>'}</div>
    <div class="trl">${rows}</div><p class="hint">Depois de 5000, os marcos de 500 dão 200 🪙 + 1 📦 e os de 100 seguem normais.</p></div>`;
 }
