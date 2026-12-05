@@ -1004,6 +1004,59 @@ const MAXM=10;let IDS=[];
 const CP_WIN=4,CP_LOSS=1,CP_LOSS2=2,CP_T2=100;
 const MARKS=[[12,'coins','Moedas'],[24,'icon','Ícone'],[40,'title','Título'],[64,'frame','Moldura'],[100,'skin','Skin'],[160,'max','Título máximo']];
 const MARK_COINS=30,MARK_SKIN_COINS=150;
+const CFR={
+ guerreiro:['g #9c2414 #f25a3c #ff9a7a','#f25a3c','t:#3cd3f2:3 tr:#fff:2 tl:#fff:2',''],
+ arqueiro:['g #1f7a2a #3cf25a #8a5a2a','#3cf25a','r:#fff:3 l:#f2973c:2.5 b:#8a5a2a:2.5',''],
+ mago:['g #4a1a8a #973cf2 #c9a0ff','#973cf2','tl:#5af23c:2.5 br:#5af23c:2.5 t:#fff:2 bl:#5af23c:2','p'],
+ goblin:['g #1f6a1a #3cf25a #7ad65a','#3cf25a','b:#f25a3c:3.5 bl:#f25a3c:2.5 br:#f25a3c:2.5 tl:#fff:2 tr:#fff:2',''],
+ salamandra:['s #0e0e16 #f2d33c 12','#f2d33c','t:#f2d33c:3 l:#f2d33c:2.5 r:#f2d33c:2.5','p'],
+ guerreiroe:['s #f4efe0 #8e99b3 10','#d9e2ee','l:#f25a3c:3 r:#f25a3c:3 b:#8e99b3:3',''],
+ princesa:['g #1f8a3a #3cf25a #bff28a','#3cf25a','t:#f2d33c:3.5 tl:#f2d33c:2.5 tr:#f2d33c:2.5 b:#f2d33c:2',''],
+ prime:['s #2f7a1a #d3f23c 15','#5af23c','l:#0b2a0b:3 r:#0b2a0b:3 t:#f2d33c:2.5',''],
+ novato:['g #1f8aa8 #3cd3f2 #bff2ff','#3cd3f2','tr:#f2d33c:3.5 l:#fff:3 b:#fff:2',''],
+ curildo:['g #f2d33c #fff3b0 #f2d33c','#f2d33c','t:#fff:3 tl:#fff:3 tr:#fff:3 bl:#fff:3 br:#fff:3 b:#f25a3c:3','p'],
+ velho:['g #3a4a14 #8aa83a #5af23c','#8aa83a','r:#f2d33c:3.5 l:#6a3f1a:3 t:#0b2a0b:2',''],
+ hipo:['g #14141c #3a3a48 #f2d33c','#f2d33c','tl:#f2d33c:3 tr:#f2d33c:3 b:#fff:2.5 bl:#3cd3f2:2 br:#3cd3f2:2',''],
+ vrar:['g #02030c #0b1440 #050818','#1a2a8a','l:#fff:3 r:#fff:3 t:#fff:3','p'],
+ leo:['g #f2f6fb #d9e2ee #8e99b3','#d9e2ee','tr:#f23c3c:3.5 t:#f23c3c:2.5 bl:#f2973c:2.5 br:#f2973c:2.5',''],
+ coelho:['s #3a3a44 #b0b0bc 6','#8e99b3','tl:#e8e8f0:3.5 tr:#e8e8f0:3.5 b:#f2a0c0:2.5',''],
+ futuro:['g #1f5fb8 #3c97f2 #9ad0ff','#3c97f2','tr:#f2d33c:3.5 bl:#f23c3c:2.5 br:#f23c3c:2.5 l:#fff:2',''],
+ arqueiroe:['s #0e1a0e #3cf25a 18','#3cf25a','t:#fff:3 l:#3cf25a:3 r:#3cf25a:3',''],
+ brobos:['g #1f8a2a #3cf25a #8af25a','#3cf25a','l:#f2973c:3.5 r:#1b5a1b:3.5 t:#fff:2',''],
+ atlas:['g #bff2ff #3cd3f2 #fff','#3cd3f2','l:#fff:3.5 r:#fff:3.5 b:#1f8aa8:3','p'],
+ gigantoave:['g #f2b81f #f2d33c #fff08a','#f2d33c','t:#f23c3c:3.5 bl:#f2973c:3 br:#f2973c:3 l:#fff:2 r:#fff:2',''],
+ fazendeiro:['g #b81f3a #f23c5a #f2d33c','#f23c5a','t:#f2d33c:3 tl:#f2d33c:2.5 tr:#f2d33c:2.5 l:#fff:2 r:#fff:2',''],
+ impacto:['g #a01e00 #ff5a14 #ffd24a','#ff5a14','t:#ffd24a:3.5 tl:#fff:2 tr:#fff:2 b:#ffd24a:3','f'],
+ edu:['g #c98a3c #f2c98a #8e99b3','#f2973c','r:#fff:3.5 tl:#8a5a2a:3 tr:#8a5a2a:3 b:#f2973c:2',''],
+ slime:['g #c24aa0 #f2a0e0 #ffd6f5','#f2a0e0','tl:#9af0b8:4 tr:#fff:2 br:#fff:2',''],
+ morte:['g #3a0a5a #8a1fc0 #d33cf2','#d33cf2','t:#fff:3.5 l:#f2973c:3 b:#fff:2','p'],
+ anjo:['g #fff3b0 #fff #f2d33c','#f2d33c','t:#fff:3 b:#fff:3 l:#fff:3 r:#fff:3 tl:#f2d33c:2.5 tr:#f2d33c:2.5','p'],
+ minhoca:['s #bff2c8 #f2a0e0 20','#bff2c8','t:#fff:3 tl:#f25a3c:2.5 b:#f2d33c:2.5',''],
+ jane:['g #3a3a44 #8e8e9a #3a3a44','#8e99b3','l:#f2c13c:3 r:#f2c13c:3 t:#fff:2 b:#f2973c:2.5',''],
+ mineiro:['g #c9742a #f2973c #f2d33c','#f2973c','t:#f2d33c:3.5 r:#0a0a0a:3.5 b:#fff:2',''],
+ guardi:['s #5a5a62 #8b8b93 30','#f23cd3','t:#f23cd3:3.5 b:#f23cd3:3.5 l:#f23cd3:2 r:#f23cd3:2','p'],
+ magoe:['g #0e0e16 #2a1a45 #d33cf2','#d33cf2','t:#d33cf2:3.5 tl:#fff:2.5 tr:#fff:2.5 b:#f2973c:3',''],
+ gobe:['s #f4efe0 #14141c 24','#5af23c','l:#5af23c:3.5 r:#5af23c:3.5 b:#fff:2',''],
+ alves:['g #1f8aa8 #3cd3f2 #f23cd3','#f23cd3','tl:#f23cd3:3.5 bl:#f2d33c:3 r:#fff:2.5 t:#fff:2',''],
+ cresciboca:['g #4a1a6a #8a2ab0 #d33cf2','#d33cf2','b:#f2d33c:3.5 bl:#3cd3f2:3 br:#3cd3f2:3 bl:#f2d33c:2 l:#fff:2 r:#fff:2',''],
+ ella:['g #7a1008 #f25a3c #f2d33c','#f25a3c','t:#f2d33c:3 tl:#f2973c:3 tr:#f2973c:3 l:#8a1a1a:3 r:#8a1a1a:3','f'],
+ valentina:['g #c9742a #f2d33c #fff08a','#3cd3f2','b:#3cd3f2:3.5 bl:#f2d33c:2.5 tr:#3cd3f2:2.5 l:#fff:2','p'],
+ tim:['g #1f8a5a #3cf297 #bfffe0','#3cf297','br:#f2d33c:4 bl:#f2973c:2.5 l:#fff:3',''],
+ druida:['g #1f5a1a #3a9a2a #8a5a2a','#5af23c','tl:#8a5a2a:3.5 tr:#8a5a2a:3.5 t:#fff:2.5 b:#f25a3c:2.5','p']
+};
+const DOTP={l:'2px 50%',r:'calc(100% - 2px) 50%',t:'50% 2px',b:'50% calc(100% - 2px)',tl:'16% 16%',tr:'84% 16%',bl:'16% 84%',br:'84% 84%'};
+function charFrameCSS(id){
+ const f=CFR[id];const pl=PAL[id]||['#d9e2ee','#8e99b3'];
+ if(!f)return `.f_c_${id}{border-color:${pl[0]};box-shadow:0 0 12px ${pl[0]}cc,inset 0 0 8px ${pl[1]}99}`;
+ const q=f[0].split(' ');let ring;
+ if(q[0]==='g')ring=`linear-gradient(135deg,${q[1]},${q[2]},${q[3]})`;
+ else ring=`repeating-conic-gradient(${q[1]} 0 ${q[3]}deg,${q[2]} ${q[3]}deg ${q[3]*2}deg)`;
+ const dots=f[2].split(' ').filter(Boolean).map(d=>{const [ps,c,sz]=d.split(':');const r=+sz||2.5;return `radial-gradient(circle at ${DOTP[ps]},${c} 0 ${r}px,transparent ${r+.7}px) border-box`;});
+ const bg=dots.concat(['linear-gradient(#34205a,#34205a) padding-box',ring+' border-box']).join(',');
+ const an=f[3]==='p'?'animation:glowr 2.4s ease-in-out infinite;':(f[3]==='f'?'animation:glowr 1.1s ease-in-out infinite;':'');
+ return `.f_c_${id}{border:4px solid transparent;background:${bg};box-shadow:0 0 12px ${f[1]}cc,0 0 3px ${f[1]};${an}}`;
+}
+
 const PAL={"guerreiro":["#f25a3c","#3cd3f2"],"arqueiro":["#3cf25a","#f2973c"],"mago":["#973cf2","#5af23c"],"goblin":["#3cf25a","#f25a3c"],"salamandra":["#f2d33c","#8e99b3"],"guerreiroe":["#f25a3c","#8e99b3"],"princesa":["#3cf25a","#f2d33c"],"prime":["#5af23c","#d3f23c"],"novato":["#3cd3f2","#f2d33c"],"curildo":["#f2d33c","#f25a3c"],"velho":["#5af23c","#d3f23c"],"hipo":["#f2d33c","#3cd3f2"],"vrar":["#d9e2ee","#8e99b3"],"leo":["#d9e2ee","#8e99b3"],"coelho":["#d9e2ee","#8e99b3"],"futuro":["#3c97f2","#f2d33c"],"arqueiroe":["#3cf25a","#8e99b3"],"brobos":["#3cf25a","#f2973c"],"atlas":["#3cd3f2","#8e99b3"],"gigantoave":["#f2d33c","#f23c5a"],"fazendeiro":["#f23c5a","#f2d33c"],"impacto":["#f25a3c","#f2d33c"],"edu":["#f2973c","#8e99b3"],"slime":["#d33cf2","#8e99b3"],"morte":["#d33cf2","#f2973c"],"anjo":["#f2d33c","#8e99b3"],"minhoca":["#f25a3c","#f2d33c"],"jane":["#f2973c","#8e99b3"],"mineiro":["#f2973c","#8e99b3"],"guardi":["#f23cd3","#8e99b3"],"magoe":["#d33cf2","#3cf25a"],"gobe":["#5af23c","#8e99b3"],"alves":["#3cd3f2","#f23cd3"],"cresciboca":["#d33cf2","#f2d33c"],"ella":["#f25a3c","#f2d33c"],"valentina":["#f2d33c","#3cd3f2"],"tim":["#3cf297","#f2d33c"],"druida":["#5af23c","#f25a3c"]};
 const MAXT={"guerreiro":"Com Uma Mão","arqueiro":"Tiro e Bomba","mago":"Conjuro","goblin":"Baixinho","salamandra":"Salão Final","guerreiroe":"Bom de Guerra","princesa":"Realeza","prime":"O Herói","novato":"Novo Mundo","velho":"Mentor Mestre","curildo":"Bondade","hipo":"Te Levo Junto","vrar":"No Pé ou Na Mão","leo":"Desvio e Te Mato","coelho":"Praga","futuro":"Treino Pesado","arqueiroe":"Aliado Final","brobos":"Vivo ou Morto","atlas":"Cientificamente","gigantoave":"Pronto Pra Guerra","fazendeiro":"Colheita","impacto":"Aura Absoluta","edu":"Melhor Amigo","slime":"Glob Glob Glob","morte":"Só Mais Uma Vez","anjo":"Guardião","minhoca":"Fragmentado","jane":"Fanfic","mineiro":"Minerar e Construir","guardi":"Olha a Pedra","gobe":"Herdeiro","magoe":"Magrin","alves":"Negociante Nato","cresciboca":"Come Come","ella":"Fúria Draconica","valentina":"Estrategiando","tim":"Meu Pato Só Come Peixe","druida":"Toque na Grama"};
 const FREE=['a_smile','a_dice','a_cards','a_shield','f_none','t_novato'];
@@ -1463,7 +1516,7 @@ function initMastery(DATA){
   if(!AVATARS.some(a=>a.id==='a_c_'+id))AVATARS.push(C(id,DATA[id].name));
   if(!FRAMES.some(f=>f.id==='f_c_'+id))FRAMES.push({id:'f_c_'+id,name:DATA[id].name,card:id});
   if(!TITLES.find(t=>t.id==='tx_'+id)&&MAXT[id])TITLES.push({id:'tx_'+id,name:MAXT[id],maxt:true,card:id,cname:DATA[id].name});}
- if(typeof document!=='undefined'&&!document.getElementById('cpframes')){const st=document.createElement('style');st.id='cpframes';st.textContent=IDS.map(id=>{const c=PAL[id]||['#d9e2ee','#8e99b3'];return `.f_c_${id}{border-color:${c[0]};box-shadow:0 0 12px ${c[0]}cc,inset 0 0 8px ${c[1]}99}`;}).join('');document.head.appendChild(st);}
+ if(typeof document!=='undefined'&&!document.getElementById('cpframes')){const st=document.createElement('style');st.id='cpframes';st.textContent=IDS.map(charFrameCSS).join('');document.head.appendChild(st);}
 }
 function cpOf(p,id){return (p&&p.cp&&p.cp[id])||0;}
 function markReward(p,id,k,note){
