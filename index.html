@@ -1016,8 +1016,8 @@ const SHOP_CARDS={leo:750,princesa:750,atlas:500,ella:500,brobos:300,guardi:300,
 const CAMPAIGN={m6:'morte',m7:'magoe',m8:'salamandra',m24:'futuro',m36:'gobe'};
 const COIN={'Fácil':15,'Médio':30,'Difícil':50,'Lendária':150};
 const LEGACY={},SHOPITEMS=[];
-// Evento do Druida: início = EARLY_T0 (ajustar para a data de publicação), dura 24h
-const EARLY_T0=Date.UTC(2026,11,5,1,0,0),EARLY_MS=24*3600*1000,EARLY=['m77','m78','m79','m80'];
+// Evento do Druida: aberto por tempo indeterminado até a data de lançamento ser definida (depois: EARLY_MS=24h a partir de EARLY_T0)
+const EARLY_T0=Date.UTC(2026,11,5,1,0,0),EARLY_MS=3650*24*3600*1000,EARLY=['m77','m78','m79','m80'];
 MISSIONS.forEach(m=>{m.camp=CAMPAIGN[m.id]||null;m.coins=m.nocoin?0:((m.camp||m.skin)?60:(COIN[m.dif]||0));if(m.dif==='Fácil'&&m.reward.length>1){LEGACY[m.id]=m.reward.slice(1);m.reward=m.reward.slice(0,1);LEGACY[m.id].forEach(x=>SHOPITEMS.push(x));}});
 const PRICE={avatar:150,title:250,frame:500};
 function priceOf(id){return PRICE[kindOf(id)]||200;}
@@ -2283,7 +2283,7 @@ function missionsHTML(){
   }else if(tab==='early'){
     const eL2=PF.earlyLeft(p),n=PF.earlyDone(p),h=Math.floor(eL2/3600000),mi=Math.floor(eL2%3600000/60000),tm=PF.hasCard(p,'druida'),tv=DATA.druida.v;
     const em=PF.MISSIONS.filter(m=>m.early);
-    body=`<div class="dinfo"><b>${tm?'✔ Druida desbloqueado!':n+'/'+PF.EARLY.length+' missões concluídas'}</b>${eL2>0?` · ⏳ ${h}h${String(mi).padStart(2,'0')}min restantes`:''}<br><small>Vença as 4 missões para ganhar o <b>Druida</b> antes de todo mundo. A última (Difícil) dá também o ícone do Druida. Depois do prazo a aba some.</small></div>
+    body=`<div class="dinfo"><b>${tm?'✔ Druida desbloqueado!':n+'/'+PF.EARLY.length+' missões concluídas'}</b>${eL2>0&&eL2<30*864e5?` · ⏳ ${h}h${String(mi).padStart(2,'0')}min restantes`:''}<br><small>Vença as 4 missões para ganhar o <b>Druida</b> antes de todo mundo. A última (Difícil) dá também o ícone do Druida. </small></div>
      <div class="mis"><div class="mh"><b>🌿 Druida</b></div><small>❤️${tv[0]} 🗡️${tv[1]} 🏹${tv[2]} ✨${tv[3]} 💀${tv[4]} 🛡️${tv[5]}<br><b>Conexão Animal:</b> ${esc(DATA.druida.tx)}</small></div>`+em.map(m=>card(m,{coin:true})).join('');
   }else if(tab==='camp'){
     const ms=PF.MISSIONS.filter(m=>m.camp||m.skin);
