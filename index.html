@@ -1044,7 +1044,9 @@ function skinsOf(card){return SKINS.filter(s=>s.card===card);}
 function skinOf(p,card){const s=p&&p.skin&&p.skin[card];return s&&p.skins&&p.skins.includes(s)?s:null;}
 function skinFor(p,card){const s=p&&p.skin&&p.skin[card];const d=s&&skinData(s);return d&&d.card===card&&(!Array.isArray(p.skins)||p.skins.includes(s))?s:null;}
 function skinMap(p){const m={};if(p&&p.skin)for(const k of Object.keys(p.skin)){const s=skinFor(p,k);if(s)m[k]=s;}return m;}
-function buySkin(p,id){const s=skinData(id);if(!s||!s.price||p.skins.includes(id)||p.coins<s.price)return false;p.coins-=s.price;p.skins.push(id);p.upd=Date.now();return true;}
+function skinShop(){const d=today(),hh=s=>{let h=0;for(const c of s+'|'+d)h=(h*31+c.charCodeAt(0))>>>0;return h;};return SKINS.filter(s=>s.price>0&&!s.hide).sort((x,y)=>hh(x.id)-hh(y.id)).slice(0,3).map(s=>s.id);}
+function skinShopLeft(){const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);return m-n;}
+function buySkin(p,id){const s=skinData(id);if(!s||!s.price||p.skins.includes(id)||p.coins<s.price||!skinShop().includes(id))return false;p.coins-=s.price;p.skins.push(id);p.upd=Date.now();return true;}
 function equipSkin(p,card,sid){if(!p.skin)p.skin={};if(!sid)delete p.skin[card];else if(p.skins.includes(sid))p.skin[card]=sid;p.upd=Date.now();}
 function item(id){return AVATARS.find(x=>x.id===id)||FRAMES.find(x=>x.id===id)||TITLES.find(x=>x.id===id)||null;}
 function kindOf(id){return id[0]==='a'?'avatar':(id[0]==='f'?'frame':'title');}
@@ -1511,7 +1513,7 @@ function itemChip(id,img){
  if(id.startsWith('f_'))return `<div class="avatar ${id}" style="--s:34px"><span>🙂</span></div><span>Moldura ${esc(it.name)}</span>`;
  return `<span class="ttl">🏷️ ${esc(it.name)}</span>`;
 }
-return{frOf,frList,searchPlayers,inboxSend,friendRequest,friendAccept,friendRemove,setHide,pingOnline,fetchOnline,inboxPoll,addPlayMin,fmtTime,misDone,skinFor,skinMap,isAdm,admApply,admSend,admPoll,vsLevel,streakBonus,codeMake,codeRead,codeInfo,redeemCode,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,fetchBoard,pubQueue,MAXM,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
+return{frOf,frList,searchPlayers,inboxSend,friendRequest,friendAccept,friendRemove,setHide,pingOnline,fetchOnline,inboxPoll,addPlayMin,fmtTime,misDone,skinFor,skinMap,isAdm,admApply,admSend,admPoll,vsLevel,streakBonus,codeMake,codeRead,codeInfo,redeemCode,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,skinShop,skinShopLeft,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,fetchBoard,pubQueue,MAXM,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
 })();
 if(typeof module!=='undefined')module.exports=PF;
 </script>
@@ -2310,8 +2312,11 @@ function shopHTML(){
     body=`<p class="hint">Cartas bloqueadas só entram nos seus drafts depois de liberadas. As de campanha vêm de missões.</p><div class="grid">`+ids.concat(Object.values(PF.CAMPAIGN)).map(id=>{const own=PF.hasCard(p,id),pr=PF.SHOP_CARDS[id];
       return libTile(id,{act:(own||!pr)?'openCard':'buyCard',cls:own?'taken':(pr?'':'locked'),tag:own?'✔ Sua':(pr?'🪙 '+pr:'🔒 Campanha'),tagc:own?'me':''});}).join('')+`</div>`;
   }else if(tab==='skin'){
-    body=`<p class="hint">Skins mudam só a arte da carta. Troque a skin usada na aba <b>Cartas</b>. As de campanha vêm de missões Difíceis.</p><div class="grid">`+PF.SKINS.filter(s=>!s.hide||p.skins.includes(s.id)).map(s=>{const own=p.skins.includes(s.id);const ms=s.mission?PF.MISSIONS.find(m=>m.id===s.mission):null;
-      return `<div class="lib ${own?'taken':(s.price?'':'locked')}" data-act="${(own||!s.price)?'noop':'buySkin'}" data-id="${s.id}"><img src="${SKIMG[s.id]}" alt=""><div class="nm">${esc(s.name)}</div><div class="mini">${esc(nm(s.card))}</div><div class="tag ${own?'me':''}">${own?'✔ Sua':(s.price?'🪙 '+s.price:'🔒 '+esc(ms?ms.name:'Campanha'))}</div></div>`;}).join('')+`</div>`;
+    const sh=PF.skinShop(),lf=PF.skinShopLeft(),hh=Math.floor(lf/3600000),mm=Math.floor(lf%3600000/60000);
+    const tile=s=>{const own=p.skins.includes(s.id);const ms=s.mission?PF.MISSIONS.find(m=>m.id===s.mission):null;
+      return `<div class="lib ${own?'taken':(s.price?'':'locked')}" data-act="${(own||!s.price)?'noop':'buySkin'}" data-id="${s.id}"><img src="${SKIMG[s.id]}" alt=""><div class="nm">${esc(s.name)}</div><div class="mini">${esc(nm(s.card))}</div><div class="tag ${own?'me':''}">${own?'✔ Sua':(s.price?'🪙 '+s.price:'🔒 '+esc(ms?ms.name:'Campanha'))}</div></div>`;};
+    const camp=PF.SKINS.filter(s=>s.mission||(s.hide&&p.skins.includes(s.id)));
+    body=`<p class="hint">Skins mudam só a arte da carta. Troque a skin usada na aba <b>Cartas</b>.</p><div class="dinfo"><b>🎨 Skins de hoje</b> · ⏳ renovam em ${hh}h${String(mm).padStart(2,'0')}min<br><small>A loja mostra 3 skins por dia.</small></div><div class="grid">`+sh.map(id=>tile(PF.skinData(id))).join('')+`</div>`+(camp.length?`<p class="hint">As de campanha vêm de missões Difíceis.</p><div class="grid">`+camp.map(tile).join('')+`</div>`:'');
   }else{
     const list=PF.SHOPITEMS.filter(id=>PF.kindOf(id)===tab);
     body=(of&&PF.kindOf(of.id)===tab?'<p class="hint">🔥 Oferta do dia: -30% no item destacado.</p>':'')+(list.map(id=>{const own=p.unlocked.includes(id);const hot=of&&of.id===id&&!own;const pr=hot?of.price:PF.priceOf(id);
