@@ -401,6 +401,10 @@ img[src^="data:image/webp"]{background:linear-gradient(160deg,#ecdcf7,#d6b3ea)}
 .tutv{width:96px;aspect-ratio:1;object-fit:cover;border-radius:12px;align-self:center;border:2px solid #b58cff}
 .tutdots{display:flex;gap:6px;justify-content:center}.tutdots i{width:8px;height:8px;border-radius:50%;background:#4a3470}.tutdots i.on{background:#7bd88f}
 .tutbtn{display:flex;gap:8px;align-items:center;justify-content:space-between}.tutbtn .big{flex:1}
+
+.coach{display:flex;gap:8px;align-items:flex-start;background:#22143a;border:2px solid #7bd88f;border-radius:14px;padding:8px 10px;margin-bottom:6px;text-align:left}
+.coach img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #7bd88f;flex:0 0 auto;background:#2a1a45}
+.coach div{flex:1;min-width:0}.coach b{color:#a8f0b8;font-size:12px}.coach p{margin:2px 0 0;font-size:13.5px;line-height:1.35;color:#e6dcff}
 </style></head>
 <body><div id="app"></div><div id="modal"></div>
 <script>// Cursed Fate — motor do jogo (geradores: o mesmo código roda para IA, simulação e jogador humano)
@@ -778,6 +782,7 @@ class Game{
   const me=this.alive(p),foes=this.foesOf(p);
   if(!me.length||!foes.length){this.checkWin();return;}
   const cands=this.candidates(p);
+  if(pol==='dumb'){if(!cands.length){yield* this.endTurn(p);return;}yield* this.runOpt(p,{k:'atk',x:cands[Math.floor(this.rng()*cands.length)]});return;}
   if(pol==='look'){
    const opts=cands.slice(0,LOOK.K).map(x=>({k:'atk',x}));
    for(const s of this.aiSpecialOptions(p))opts.push(s);
@@ -2209,12 +2214,12 @@ window.addEventListener('unhandledrejection',ev=>{if(typeof ST!=='undefined'&&ST
 async function startBattle(t0,t1,seat){
   const df=DIFFS[ST.kind==='mission'?'adv':ST.diff];CF.LOOK.K=df.K;CF.LOOK.M=df.M;CF.LOOK.D=df.D;
   ST.seat=seat;ST.teams=[t0,t1];ST.lastTeams=[t0,t1];ST.tok++;ST.recorded=false;const tok0=ST.tok;
-  ST.versus={t:ST.mode==='ffa'?ST.teams4:[t0,t1]};ST.screen='versus';ST.game=null;closeModal();render();
-  await new Promise(r=>{ST.versusRes=r;if(ST.mode==='aivai')setTimeout(()=>{if(ST.versusRes===r)r();},5500);});
+  ST.versus={t:ST.mode==='ffa'?ST.teams4:[t0,t1]};ST.game=null;closeModal();if(ST.kind!=='tutorial'){ST.screen='versus';render();}
+  await new Promise(r=>{ST.versusRes=r;if(ST.kind==='tutorial')setTimeout(r,10);if(ST.mode==='aivai')setTimeout(()=>{if(ST.versusRes===r)r();},5500);});
   if(tok0!==ST.tok)return;ST.versusRes=null;
   const human=ST.mode==='ai'?[seat===0,seat===1]:((ST.mode==='local'||ST.mode==='online')?[true,true]:[false,false]);
   const ff=ST.mode==='ffa';
-  const g=ff?new CF.Game(t0,t1,{extra:ST.teams4.slice(2),grp:ST.teams4.map((_,i)=>ST.mp.team?i%2:i),human:ST.teams4.map((_,i)=>i===seat),rec:true,pol:ST.teams4.map(()=>'greedy')}):new CF.Game(t0,t1,{human,rec:true,pol:[df.pol,df.pol],rng:ST.mode==='online'?CF.mkRng(ON.seed):undefined});
+  const g=ff?new CF.Game(t0,t1,{extra:ST.teams4.slice(2),grp:ST.teams4.map((_,i)=>ST.mp.team?i%2:i),human:ST.teams4.map((_,i)=>i===seat),rec:true,pol:ST.teams4.map(()=>'greedy')}):new CF.Game(t0,t1,{human,rec:true,pol:ST.kind==='tutorial'?['dumb','dumb']:[df.pol,df.pol],rng:ST.mode==='online'?CF.mkRng(ON.seed):undefined});
   ST.game=g;ST.log=[];ST.T=null;ST.screen='battle';ST.over=false;
   render();
   g.msg(`Batalha iniciada! ${solo()?(seat===0?'Você ataca primeiro.':nameOf(0)+' ataca primeiro.'):nameOf(0)+' ataca primeiro.'}`);
@@ -2395,7 +2400,8 @@ async function announcePick(seat,id,tok){
   for(let t=0;t<total&&!skip&&tok===ST.tok;t+=50)await sleep(50);
   el.classList.add('out');await sleep(fast?10:180);el.remove();
 }
-function renderPanel(){
+function renderPanel(){renderPanel0();if(ST.kind==='tutorial'&&ST.mode==='ai'){const p=$('#panel');if(p)p.insertAdjacentHTML('afterbegin',coachHTML());}}
+function renderPanel0(){
   const p=$('#panel');if(!p)return;const T=ST.T,g=ST.game;
   if(!T){p.innerHTML=ST.over?'':`<div class="hint c">${ST.busy?'Aguarde…':''}</div>`;return;}
   const nF=g.freeOptions(ST.seat).length+g.passOptions(ST.seat).length;
@@ -2511,6 +2517,9 @@ function endScreenFFA(g){
    <button class="big" data-act="rematch">Revanche (mesmos times)</button><button class="big alt" data-act="again">Novo jogo</button><button class="ghost" data-act="home">Menu</button></div>`;
 }
 function endScreen(g){
+  if(ST.kind==='tutorial'&&ST.mode==='ai'){ST.over=true;ST.T=null;updateBanner();const won=g.winner===ST.seat;const m=$('#modal');m.className='on';
+    m.innerHTML=`<div class="sheet end ${won?'win':'lose'}"><div class="tutchar"><img src="${img('velho')}" alt=""><div class="tutnm">🐢 Tartarugo Velho</div></div><h2>${won?'Muito bem, jovem!':'Quase!'}</h2><p class="mt">${won?'Você venceu o treino! Agora você já sabe escolher carta, atributo e alvo, e conhece dados, críticos e habilidades. Explore os modos no menu e use <b>📖 Regras</b> para rever este tutorial quando quiser.':'Não foi desta vez, mas treino é treino. Quer tentar de novo?'}</p>
+     <button class="big" data-act="${won?'tutDone':'tutRetry'}"><b>${won?'Ir para o menu':'Tentar de novo'}</b></button>${won?'':'<button class="ghost" data-act="tutDone">Ir para o menu</button>'}</div>`;return;}
   if(ST.mode==='ffa'){endScreenFFA(g);return;}
   ST.over=true;ST.T=null;updateBanner();
   const won=solo()?g.winner===ST.seat:g.winner!==null;
@@ -2758,27 +2767,38 @@ function startMission(id){
 }
 
 // ---------- tutorial (Tartarugo Velho)
-const TUT=[
- {t:'Bem-vindo ao Coliseu!',x:'Olá, jovem! Eu sou o <b>Tartarugo Velho</b> e vou te ensinar o básico. Cada jogador monta um time de <b>3 cartas</b> e os times se enfrentam. Vence quem deixar o adversário <b>sem cartas vivas</b>.'},
- {t:'Suas cartas',v:'guerreiro',x:'Cada carta tem <b>❤️ vida</b> e cinco atributos: <b>⚔️ Ataque</b>, <b>🏹 Distância</b>, <b>✨ Magia</b>, <b>☠️ Maldição</b> e <b>🛡️ Defesa</b>. Toque no <b>ⓘ</b> de uma carta para ver a <b>habilidade</b> dela.'},
- {t:'Seu turno',x:'Em cada turno você faz <b>1 ataque</b>: <b>1.</b> escolha uma das suas cartas, <b>2.</b> escolha o atributo que vai usar, <b>3.</b> escolha o alvo inimigo. Depois é a vez do adversário.'},
- {t:'Dano e dados',x:'O jogo rola <b>2 dados</b>. O dano normal é o <b>seu atributo menos o mesmo atributo do alvo</b> (nunca abaixo de 0). A Maldição é diferente: ela enfrenta a <b>Resistência</b> do alvo.<br><br>🎲 <b>11 ou 12</b>: crítico! Dano = atributo + 3, ignorando defesas.<br>🎲 <b>2</b>: falha crítica, você perde 3 ❤️.<br>🎲 <b>3 a 10</b>: ataque normal.'},
- {t:'Habilidades e status',x:'Muitas cartas têm <b>habilidades</b>. As <b>ativas</b> você usa antes de atacar; as <b>passivas</b> funcionam sozinhas. Fique de olho nos status: <b>🔥 queimadura</b>, <b>🩸 sangramento</b>, <b>☠️ veneno</b> e <b>⚡ paralisia</b> (impede de atacar).'},
- {t:'O VS e o draft',x:'No <b>VS</b> contra a IA vocês fazem um <b>draft</b>: o 1º jogador escolhe uma carta, o 2º escolhe outra, e assim até cada um ter 3. Quem começa é sorteado e <b>ataca primeiro</b>.'},
- {t:'Pontos e recompensas',x:'Cada vitória dá pontos a <b>cada personagem do seu time</b>. Com os pontos você ganha marcos (como a <b>skin dourada</b> do personagem) e sobe na <b>Trilha de pontos</b>. Ganhe também <b>🪙 moedas</b> para a loja, <b>🎯 missões</b> diárias e <b>1 📦 pacote grátis por dia</b>.'},
- {t:'Outros modos',x:'Além do VS, você pode jogar o <b>🎲 VS Múltiplo</b> (3 ou 4 jogadores contra bots, em times ou todos contra todos), <b>🌐 Online</b> com um amigo, <b>👥 Local</b> e <b>🧪 Personalizado</b>. Se quiser rever isto, abra <b>📖 Regras</b> no menu. Boa sorte, jovem!'}
-];
+const TUT=[{t:'Bem-vindo ao Coliseu!',x:'Olá, jovem! Eu sou o <b>Tartarugo Velho</b>. Em vez de só explicar, vou te levar para uma <b>partida de treino</b> e te dizer o que fazer a cada passo. Cada jogador tem <b>3 cartas</b> e vence quem deixar o adversário <b>sem cartas vivas</b>.'}];
 function tutOpen(i){
   let el=document.getElementById('tut');if(!el){el=document.createElement('div');el.id='tut';document.body.appendChild(el);}
-  ST.tutI=i;const st=TUT[i],last=i===TUT.length-1;
-  el.innerHTML=`<div class="tutbox"><button class="ghost sm tutskip" data-act="tutSkip">${last?'Fechar':'Pular tutorial'}</button>
+  const st=TUT[0];
+  el.innerHTML=`<div class="tutbox"><button class="ghost sm tutskip" data-act="tutSkip">Pular tutorial</button>
    <div class="tutchar"><img src="${img('velho')}" alt=""><div class="tutnm">🐢 Tartarugo Velho</div></div>
-   <div class="tutbub"><h3>${st.t}</h3>${st.v?`<img class="tutv" src="${img(st.v)}" alt="">`:''}<p>${st.x}</p></div>
-   <div class="tutdots">${TUT.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
-   <div class="tutbtn">${i>0?'<button class="ghost" data-act="tutPrev">‹ Voltar</button>':'<span></span>'}<button class="big" data-act="${last?'tutDone':'tutNext'}"><b>${last?'Começar a jogar':'Próximo ›'}</b></button></div></div>`;
+   <div class="tutbub"><h3>${st.t}</h3><p>${st.x}</p></div>
+   <div class="tutbtn"><button class="big" data-act="tutGo"><b>⚔️ Começar o treino</b></button></div></div>`;
 }
 function startTutorial(){closeModal();ST.tutOn=true;tutOpen(0);}
-function endTutorial(){const el=document.getElementById('tut');if(el)el.remove();ST.tutOn=false;if(ST.me&&ST.me.tut!=='done'&&!ST.me.guest){ST.me.tut='done';PF.save();}setTimeout(trkPop,400);}
+function tutBattle(){
+  const el=document.getElementById('tut');if(el)el.remove();closeModal();ST.tutOn=true;
+  setMode('ai');ST.kind='tutorial';ST.diff='easy';ST.seat=0;ST.names=['Você','Adversário'];ST.prof=[ST.me,PF.aiProfile('easy')];ST.first='player';ST.recorded=false;
+  startBattle(['guerreiro','arqueiro','mago'],['curildo','novato','coelho'],0);
+}
+function endTutorial(){
+  const el=document.getElementById('tut');if(el)el.remove();
+  if(ST.kind==='tutorial'){ST.kind='draft';ST.tok++;ST.game=null;ST.T=null;ST.over=false;ST.screen='home';ST.quit=true;closeModal();}
+  ST.tutOn=false;if(ST.me&&ST.me.tut!=='done'&&!ST.me.guest){ST.me.tut='done';PF.save();}
+  render();setTimeout(trkPop,400);
+}
+function coachHTML(){
+  const g=ST.game,T=ST.T;if(!g)return'';let t='';
+  const n=Math.floor(g.turn/2);
+  if(ST.over)return'';
+  if(!T){t=g.turn===1?'🎲 Os <b>dados</b> rolaram! <b>3 a 10</b>: ataque normal · <b>11 ou 12</b>: crítico (dano +3, ignora defesas) · <b>2</b>: falha crítica (você perde 3 ❤️). Agora o adversário joga; leia o registro de batalha.':'Vez do adversário. Observe o que aconteceu no registro de batalha.';}
+  else if(T.stage==='pick'){t=n===0?'É a <b>sua vez</b>! Suas cartas estão embaixo e as do adversário em cima. Toque numa das suas cartas para escolher quem ataca. Que tal o <b>Guerreiro</b>?':(n===1?'Muito bem! Dica: toque no <b>ⓘ</b> de uma carta para ler a <b>habilidade</b> dela. Depois escolha uma carta para atacar.':(n===2?'O botão <b>⚡ Habilidades</b> mostra as habilidades <b>ativas</b>: o Arqueiro e o Mago têm uma que vale usar antes de atacar. Experimente!':'Continue! Derrote as <b>3 cartas</b> inimigas para vencer. A vida de cada carta fica no número da carta.'));}
+  else if(T.stage==='attr'){t='Agora escolha o <b>atributo</b> do ataque. O dano é o <b>seu atributo menos o mesmo atributo do alvo</b>. Esta carta é forte no atributo de número maior, então toque nele.';}
+  else if(T.stage==='target'){t='Toque no <b>inimigo</b> que você quer atacar. Se mudar de ideia, use o botão de trocar logo abaixo.';}
+  else return'';
+  return `<div class="coach"><img src="${img('velho')}" alt=""><div><b>🐢 Tartarugo Velho</b><p>${t}</p></div><button class="ghost sm" data-act="tutSkip">Pular</button></div>`;
+}
 function nameModal(first){
   const m=$('#modal');m.className='on';
   m.innerHTML=`<div class="sheet"><h3>${first?'👋 Bem-vindo ao Coliseu!':'Seu nome'}</h3><p class="mt">${first?'Uma conta foi criada para você neste aparelho. Escolha seu nome de jogador:':'Escolha o nome que aparece nos perfis.'}</p><input id="nameIn2" maxlength="16" value="${esc(ST.me.name)}" autocomplete="off"><button class="big" data-act="saveName2"><b>Confirmar</b></button></div>`;
@@ -3119,9 +3139,9 @@ document.addEventListener('click',async e=>{
   if(act==='bkOff'){const v=await askChoice({title:'Desconectar backup?',text:'O backup continua na nuvem, mas este aparelho deixa de enviar o progresso. Você pode recuperar depois com nome e senha.',options:[{label:'Desconectar',value:1}],cancel:'Cancelar'});if(v){PF.bkSetLink(null);render();}return;}
   if(act==='saveName'){const v=$('#nameIn').value;if(setName(v))render();return;}
   if(act==='saveName2'){const v=$('#nameIn2').value;if(setName(v)){closeModal();render();if(ST.me.tut===1)setTimeout(startTutorial,300);}return;}
-  if(act==='tutNext'){tutOpen(Math.min(TUT.length-1,ST.tutI+1));return;}
-  if(act==='tutPrev'){tutOpen(Math.max(0,ST.tutI-1));return;}
+  if(act==='tutGo'){tutBattle();return;}
   if(act==='tutSkip'||act==='tutDone'){endTutorial();return;}
+  if(act==='tutRetry'){closeModal();tutBattle();return;}
   if(act==='tutor'){startTutorial();return;}
   if(act==='newAcc'){const v=await askChoice({title:'Nova conta',text:'Criar uma nova conta neste aparelho? A conta atual continua salva e você pode voltar a ela.',options:[{label:'Criar nova conta',value:1}],cancel:'Cancelar'});if(v){PF.newAccount();ST.me=PF.me();render();nameModal(true);}return;}
   if(act==='switchAcc'){PF.switchTo(el.dataset.id);ST.me=PF.me();render();return;}
@@ -3202,6 +3222,7 @@ document.addEventListener('click',async e=>{
   if(act==='menuBattle'){
     const v=await askChoice({title:'Menu',options:[{label:'Ver regras',value:'r'},{label:'Desistir e voltar ao menu',value:'q'}],cancel:'Continuar'});
     if(v==='r')showModal(rulesHTML());else if(v==='q'){
+      if(ST.kind==='tutorial'){endTutorial();return;}
       const loss=ST.mode==='online'||(ST.mode==='ai'&&ST.kind==='draft'&&!ST.recorded&&!ST.over);
       const ok=await askChoice({title:'Tem certeza que quer sair?',text:loss?'Sair no meio da partida conta como DERROTA.'+(ST.mode==='online'?' Seu oponente vence.':' Sua sequência de vitórias será zerada.'):'Você vai abandonar esta partida e voltar ao menu.',options:[{label:loss?'Sair e aceitar a derrota':'Sair da partida',value:true}],cancel:'Continuar jogando'});
       if(!ok)return;
