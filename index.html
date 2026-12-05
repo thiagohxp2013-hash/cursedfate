@@ -1381,6 +1381,14 @@ function fix(p){
  if(!p.mig2){p.mig2=1;for(const id in (p.missions||{})){const r=p.missions[id];if(!r||!r.done)continue;const m=MISSIONS.find(x=>x.id===id);if(m&&!m.early)for(const x of m.reward)if(x.startsWith('a_e_'))grant(p,x);}}
  if(typeof p.padj!=='number'&&p.cpm&&p.cp){let s=0;for(const k in p.cp)s+=p.cp[k]||0;p.padj=Math.max(0,(p.points||0)-s);
   for(const [t,id] of OLDTRACK)if((p.points||0)>=t&&Array.isArray(p.unlocked)&&!p.unlocked.includes(id))p.unlocked.push(id);syncPts(p);p.upd=Date.now();}
+ if(!p.mig4&&p.cpm&&p.cp){p.mig4=1;const x=p.padj||0;
+  if(x>0){let ids=Object.entries(p.mast||{}).filter(e=>e[1]>0&&IDS.includes(e[0])).sort((a,b)=>b[1]-a[1]||(p.cp[b[0]]||0)-(p.cp[a[0]]||0)).slice(0,5).map(e=>e[0]);
+   if(!ids.length)ids=Object.keys(p.cp).filter(k=>IDS.includes(k)&&p.cp[k]>0).sort((a,b)=>p.cp[b]-p.cp[a]).slice(0,5);
+   if(!ids.length)ids=(Array.isArray(p.cards)?p.cards:[]).filter(k=>IDS.includes(k)).slice(0,5);
+   if(ids.length){const base=Math.floor(x/ids.length);let rem=x-base*ids.length;
+    ids.forEach(id=>{p.cp[id]=(p.cp[id]||0)+base+(rem-->0?1:0);});
+    const notes=Array.isArray(p.cpnote)?p.cpnote:[];for(const id of ids)for(const m of claimMarks(p,id))notes.push(m);p.cpnote=notes;p.padj=0;}}
+  syncPts(p);p.upd=Date.now();}
  if(!p.mig3&&p.cpm){p.mig3=1;for(const g of GOLD)if((p.cpm[g[0]]||0)>=5&&!p.skins.includes('sk_g_'+g[0]))p.skins.push('sk_g_'+g[0]);p.upd=Date.now();}
  return p;
 }
