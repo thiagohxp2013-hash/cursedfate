@@ -411,6 +411,8 @@ img[src^="data:image/webp"]{background:linear-gradient(160deg,#ecdcf7,#d6b3ea)}
 .plm{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}.plm .wait{width:46px;height:46px;border-radius:50%;border:2px dashed #6a4aa8;display:flex;align-items:center;justify-content:center;color:#a08acb}
 
 @keyframes tutp{0%,100%{box-shadow:0 0 0 0 #7bd88f}50%{box-shadow:0 0 0 6px #7bd88f55}}.tutpulse{animation:tutp 1s infinite;border-color:#7bd88f!important}
+
+.trank{margin:8px 0;padding:7px 10px;border-radius:10px;text-align:center;font-size:13px;background:linear-gradient(90deg,#3a2f12,#5a4716,#3a2f12);border:1px solid #c9a227;color:#ffe9a0}.trank.ok{background:linear-gradient(90deg,#1d3a22,#2a5a33,#1d3a22);border-color:#7bd88f;color:#c9f5d2}.rkstrip{display:flex;justify-content:space-between;margin:6px 0 10px;gap:2px}.rkstrip span{flex:1;text-align:center;font-size:20px;opacity:.4;filter:grayscale(.8)}.rkstrip span.on{opacity:1;filter:none}.rkstrip small{display:block;font-size:10px;color:#aaa}
 </style></head>
 <body><script src="js/neutralino.js"></script><div id="app"></div><div id="modal"></div>
 <script>// Cursed Fate — motor do jogo (geradores: o mesmo código roda para IA, simulação e jogador humano)
@@ -1245,7 +1247,8 @@ function trkReward(n){
  if(pts%500===0){const g=TRACK.find(x=>x[0]===pts);return g?{pts,big:true,item:g[1],coins:100,packs:(pts===3000||pts===5000)?2:1}:{pts,big:true,coins:200,packs:1};}
  const k=n%5;return k===1?{pts,coins:30}:(k===2?{pts,coins:50}:(k===3?{pts,packs:1}:{pts,coins:70}));
 }
-const RANKS=[[0,'Bronze','🥉'],[100,'Prata','🥈'],[250,'Ouro','🥇'],[450,'Platina','💠'],[750,'Diamante','💎'],[1100,'Mestre','🔮'],[1600,'Lenda','👑']];
+// ranks alinhados à trilha de pontos: cada rank começa num marco de 500 (prêmio bom)
+const RANKS=[[0,'Bronze','🥉'],[500,'Prata','🥈'],[1000,'Ouro','🥇'],[2000,'Platina','💠'],[3000,'Diamante','💎'],[4000,'Mestre','🔮'],[5000,'Lenda','👑']];
 const GAIN={easy:12,adv:12,master:12};
 const STARTERS=['velho','prime','vrar','mineiro','guerreiro','fazendeiro','slime','mago','anjo','jane','impacto','gigantoave','curildo','cresciboca','arqueiro','arqueiroe','coelho','hipo','guerreiroe','goblin','alves','minhoca','novato'];
 const SHOP_CARDS={leo:1600,princesa:1600,ella:1250,guardi:1250,tim:800,atlas:650,brobos:500,edu:400,valentina:320};
@@ -1837,7 +1840,7 @@ function itemChip(id,img){
  if(id.startsWith('f_'))return `<div class="avatar ${id}" style="--s:34px"><span>🙂</span></div><span>Moldura ${esc(it.name)}</span>`;
  return `<span class="ttl">🏷️ ${esc(it.name)}</span>`;
 }
-return{MARK_COINS,frOf,frList,searchPlayers,inboxSend,friendRequest,friendAccept,friendRemove,setHide,pingOnline,fetchOnline,inboxPoll,addPlayMin,fmtTime,misDone,skinFor,skinMap,isAdm,admApply,admSend,admPoll,vsLevel,streakBonus,codeMake,codeRead,codeInfo,redeemCode,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,skinShop,skinShopLeft,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,fetchBoard,pubQueue,MAXM,MARKS,CP_WIN,CP_LOSS,CP_LOSS2,CP_T2,cpOf,lossPer,MAXT,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,awardFFA,trkReward,takeTrk,winPer,syncPts,CP_WIN3,CP_T4,CP_LOSS3,CP_T3,dailyPack,pkOpen,PK_NEED,PK_EVO,PK_TAB,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
+return{RANKS,MARK_COINS,frOf,frList,searchPlayers,inboxSend,friendRequest,friendAccept,friendRemove,setHide,pingOnline,fetchOnline,inboxPoll,addPlayMin,fmtTime,misDone,skinFor,skinMap,isAdm,admApply,admSend,admPoll,vsLevel,streakBonus,codeMake,codeRead,codeInfo,redeemCode,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,skinShop,skinShopLeft,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,fetchBoard,pubQueue,MAXM,MARKS,CP_WIN,CP_LOSS,CP_LOSS2,CP_T2,cpOf,lossPer,MAXT,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,awardFFA,trkReward,takeTrk,winPer,syncPts,CP_WIN3,CP_T4,CP_LOSS3,CP_T3,dailyPack,pkOpen,PK_NEED,PK_EVO,PK_TAB,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
 })();
 if(typeof module!=='undefined')module.exports=PF;
 </script>
@@ -3659,13 +3662,14 @@ function trackHTML(){
   let rows='';
   for(let n=1;n<=mx;n++){
     const r=PF.trkReward(n),ok=done>=n,nx=!ok&&done===n-1;
+    const rkAt=PF.RANKS.find(x=>x[0]===r.pts&&x[0]>0);if(rkAt)rows+=`<div class="trank ${p.points>=rkAt[0]?'ok':''}">${rkAt[2]} Rank <b>${rkAt[1]}</b> a partir de ${rkAt[0]} pontos</div>`;
     const rw=(r.item?`<span class="tchip">${PF.itemChip(r.item,img)}</span>`:'')+(r.coins?`<span class="tr">🪙 ${r.coins}</span>`:'')+(r.packs?`<span class="tr">📦 ${r.packs}</span>`:'');
     rows+=`<div class="trow ${r.big?'big':''} ${ok?'ok':''} ${nx?'nx':''}" ${nx?'id="trkNext"':''}><b class="tp">${r.pts}</b><div class="trw">${rw}</div><i>${ok?'✔':(nx?'▶':'🔒')}</i></div>`;
   }
   const nextBig=PF.nextTrack(p.points);
   return `<div class="draft trk"><div class="hdr"><button class="ghost sm" data-act="home">‹ Menu</button><b>📈 Trilha de pontos</b><span class="coins s">📦 ${p.packs||0}</span></div>
-   <div class="dinfo"><b>${p.points} pontos</b> · a cada <b>100</b> um prêmio pequeno (moedas e pacotes); a cada <b>500</b> um prêmio bom até 5000.${nextBig?`<br><small>Próximo prêmio bom: ${esc(PF.itemName(nextBig[1]))} em ${nextBig[0]} pts</small>`:'<br><small>Todos os prêmios bons já liberados! Continua a cada 100 pts.</small>'}</div>
-   <div class="trl">${rows}</div><p class="hint">Depois de 5000, os marcos de 500 dão 200 🪙 + 1 📦 e os de 100 seguem normais.</p></div>`;
+   <div class="rkstrip">${PF.RANKS.map(x=>`<span class="${p.points>=x[0]?'on':''}" title="${x[1]}">${x[2]}<small>${x[0]}</small></span>`).join('')}</div><div class="dinfo"><b>${p.points} pontos</b> · a cada <b>100</b> um prêmio pequeno (moedas e pacotes); a cada <b>500</b> um prêmio bom até 5000.${nextBig?`<br><small>Próximo prêmio bom: ${esc(PF.itemName(nextBig[1]))} em ${nextBig[0]} pts</small>`:'<br><small>Todos os prêmios bons já liberados! Continua a cada 100 pts.</small>'}</div>
+   <div class="trl">${rows}</div><p class="hint">Lenda 👑 é o rank máximo (5000). Depois de 5000, os marcos de 500 dão 200 🪙 + 1 📦 e os de 100 seguem normais.</p></div>`;
 }
 function cpMigNote(){
   const p=ST.me;if(!p||p.guest||!Array.isArray(p.cpnote))return;const n=p.cpnote;p.cpnote=null;PF.save();if(!n.length&&!(p.wins>0))return;
