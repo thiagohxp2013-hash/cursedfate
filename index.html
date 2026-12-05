@@ -388,7 +388,7 @@ img[src^="data:image/webp"]{background:linear-gradient(160deg,#ecdcf7,#d6b3ea)}
 .cplist{display:flex;flex-direction:column;gap:4px;margin:8px 0}
 .cprow{display:flex;gap:10px;align-items:center;padding:7px 10px;border-radius:8px;background:#22143a;border:1px solid #3b2563;font-size:14px}
 .cprow b{width:42px}.cprow span{flex:1}.cprow.got{opacity:.6}
-.mrow em{white-space:nowrap;font-size:12px}.mrow span{flex:1 1 auto;min-width:0}.mrow i{flex:0 0 14%}.mrow em{flex:0 0 auto;width:auto!important;min-width:0}
+.mrow em{white-space:nowrap;font-size:12px}.mrow span{flex:1 1 auto;min-width:0}.mrow i{flex:0 0 14%}.mrow em{flex:0 0 auto;width:auto!important;min-width:86px;text-align:right}
 </style></head>
 <body><div id="app"></div><div id="modal"></div>
 <script>// Cursed Fate — motor do jogo (geradores: o mesmo código roda para IA, simulação e jogador humano)
@@ -1673,11 +1673,13 @@ function rivals(){
   const frs=FRAMES.slice(0,Math.min(FRAMES.length,2+Math.floor(pt/220)));
   const ttls=BASE_TITLES.slice(0,Math.min(BASE_TITLES.length,2+Math.floor(pt/200)));
   const fav=IDS[Math.floor(r()*IDS.length)];
-  const mast={};const n=3+Math.floor(r()*3);
-  for(let k=0;k<n;k++){const c=IDS[Math.floor(r()*IDS.length)];mast[c]=Math.max(1,Math.min(MAXM+4,Math.round(pt/90*r()+1)));}
-  mast[fav]=Math.max(mast[fav]||0,Math.min(MAXM+3,Math.round(pt/110)+2));
-  const w=Math.round(pt/10+r()*8);
-  return{id:'rv'+i,rival:true,name:nm,avatar:pick(avs,r).id,frame:pick(frs,r).id,title:pick(ttls,r),points:pt,wins:w,losses:Math.round(w*(0.35+r()*0.5)),streak:0,best:Math.floor(r()*6),fav,mast,missions:{},unlocked:[]};
+  const mast={},cp={};const n=Math.min(IDS.length,pt<150?2+Math.floor(r()*2):5+Math.floor(r()*4));const set=[fav];
+  while(set.length<n){const c=IDS[Math.floor(r()*IDS.length)];if(!set.includes(c))set.push(c);}
+  const wt=set.map((c,k)=>(k===0?2.2:1)*(0.5+r()));const ws=wt.reduce((x,y)=>x+y,0);let left=pt;
+  set.forEach((c,k)=>{const v=k===set.length-1?left:Math.min(left,Math.round(pt*wt[k]/ws));cp[c]=Math.max(1,v);left-=cp[c];if(left<0)left=0;});
+  let w=0;set.forEach(c=>{mast[c]=Math.max(1,Math.round(cp[c]/3.2+r()*2));w+=mast[c];});
+  w=Math.max(1,Math.round(w/3));
+  return{id:'rv'+i,rival:true,name:nm,avatar:pick(avs,r).id,frame:pick(frs,r).id,title:pick(ttls,r),points:pt,wins:w,losses:Math.round(w*(0.35+r()*0.5)),streak:0,best:Math.floor(r()*6),fav,mast,cp,missions:{},unlocked:[]};
  });
  return RIV;
 }
