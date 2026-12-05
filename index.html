@@ -299,6 +299,32 @@ img[src^="data:image/webp"]{background:linear-gradient(160deg,#ecdcf7,#d6b3ea)}
 .mt .skull{font-size:20px}
 .mt .mh{height:4px;background:#12091f}.mt .mh i{display:block;height:100%;background:linear-gradient(90deg,#e14d5b,#f0905a)}
 .mt .mhp{display:block;text-align:center;font-size:10px;line-height:13px}
+
+/* molduras da loja */
+@keyframes bgmove{from{background-position:0 0,0% 50%}to{background-position:0 0,100% 50%}}
+.f_sakura{border:3px dotted #ffc2dd;box-shadow:0 0 10px #ffc2ddcc,inset 0 0 8px #ff8fc788}
+.f_ghost{border-color:#e8f4ff;box-shadow:0 0 14px #e8f4ffaa,inset 0 0 10px #e8f4ff55;opacity:.92;animation:glowr 2.8s ease-in-out infinite}
+.f_crystal{border:3px solid transparent;background:linear-gradient(#34205a,#34205a) padding-box,linear-gradient(135deg,#e8fbff,#7fd8ff,#fff,#b79cff,#e8fbff) border-box;box-shadow:0 0 10px #9fe4ffcc}
+.f_glitch{border-color:#39ffe5;box-shadow:-3px 0 0 #ff2a6d,3px 0 0 #2affea,0 0 8px #000}
+.f_aurora{border:3px solid transparent;background:linear-gradient(#34205a,#34205a) padding-box,linear-gradient(120deg,#2affb6,#2a9bff,#a64aff,#2affb6,#2a9bff) border-box;background-size:100% 100%,300% 300%;box-shadow:0 0 12px #2affb6aa;animation:bgmove 3s linear infinite alternate}
+.f_midas{border:3px solid transparent;background:linear-gradient(#34205a,#34205a) padding-box,linear-gradient(110deg,#8a5a00,#ffd24a,#fff3b0,#ffd24a,#8a5a00) border-box;background-size:100% 100%,300% 300%;box-shadow:0 0 14px #ffd24acc;animation:bgmove 2.2s linear infinite alternate}
+.f_storm{border-color:#6fa8ff;box-shadow:0 0 10px #3a6fe0,0 0 2px #fff;animation:storm 1.6s steps(1) infinite}
+@keyframes storm{0%,100%{box-shadow:0 0 10px #3a6fe0,0 0 2px #fff}8%{box-shadow:0 0 22px #fff,0 0 8px #bcd6ff}12%{box-shadow:0 0 10px #3a6fe0}20%{box-shadow:0 0 18px #e8f0ff,0 0 6px #7fb0ff}24%{box-shadow:0 0 10px #3a6fe0}}
+.f_inferno{border:3px solid transparent;background:linear-gradient(#34205a,#34205a) padding-box,linear-gradient(0deg,#a01e00,#ff5a14,#ffd24a,#ff5a14,#a01e00) border-box;background-size:100% 100%,100% 300%;box-shadow:0 0 14px #ff5a14cc,0 0 4px #ffd24a;animation:glowr 1.1s ease-in-out infinite}
+.f_galaxy{border:3px solid transparent;background:linear-gradient(#34205a,#34205a) padding-box,radial-gradient(circle at 30% 30%,#fff 0 2px,transparent 3px),linear-gradient(135deg,#0b0630,#3a1a8a,#c04aff,#2a9bff,#0b0630) border-box;background-size:100% 100%,100% 100%,300% 300%;box-shadow:0 0 14px #7b3fe4cc,0 0 4px #fff;animation:glowr 2.2s ease-in-out infinite}
+.f_dragon{border:3px double #ffb21a;box-shadow:0 0 12px #e0242acc,inset 0 0 10px #e0242a99,0 0 3px #ffb21a;animation:glowr 1.8s ease-in-out infinite}
+
+/* 4 jogadores: arena (esq/topo/dir) */
+.battle.ffa .arena{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:76px 1fr 76px;grid-template-rows:auto 1fr;grid-template-areas:"t t t" "l m r";gap:2px 4px;padding:0 4px}
+.arena .fgrp{min-width:0}.arena .fgrp.t{grid-area:t;justify-self:center;width:min(300px,100%)}.arena .fgrp.l{grid-area:l}.arena .fgrp.r{grid-area:r}
+.arena>.mid{grid-area:m;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.fnm{font-size:11px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}.fnm.out{opacity:.4}
+.arena .frow{display:flex;gap:4px}.arena .frow.out{opacity:.35}
+.arena .fgrp.l .frow,.arena .fgrp.r .frow{flex-direction:column}
+.arena .mt{flex:0 0 auto;border-radius:8px}.arena .fgrp.t .mt{flex:1 1 0}
+.mt .mi{position:absolute;right:1px;top:1px;width:16px;height:16px;line-height:16px;font-size:10px;padding:0}
+.mt .mhp{font-size:11px}.mt .mp{font-size:15px}
+@media (min-width:1000px){.battle.ffa{display:flex;flex-direction:column;max-width:760px;height:100vh}.battle.ffa .arena{grid-template-columns:150px 1fr 150px}.battle.ffa .fgrp.t{width:420px}.battle.ffa>.row.mine{align-self:center;width:100%}.battle.ffa>.panel{align-self:center;width:100%}.battle.ffa>.top{padding:10px}}
 </style></head>
 <body><div id="app"></div><div id="modal"></div>
 <script>// Cursed Fate — motor do jogo (geradores: o mesmo código roda para IA, simulação e jogador humano)
@@ -963,7 +989,8 @@ const FRAMES=[
  {id:'f_none',name:'Sem moldura'},{id:'f_bronze',name:'Bronze'},{id:'f_silver',name:'Prata'},{id:'f_gold',name:'Ouro'},
  {id:'f_fire',name:'Chamas'},{id:'f_ice',name:'Gelo'},{id:'f_bones',name:'Ossos'},{id:'f_light',name:'Luz'},{id:'f_rainbow',name:'Arco-íris'},
  {id:'f_wind',name:'Vento'},{id:'f_pink',name:'Rosa'},{id:'f_blood',name:'Sangue'},{id:'f_stone',name:'Pedra'},{id:'f_toxic',name:'Veneno'},{id:'f_leaf',name:'Floresta'},{id:'f_shadow',name:'Sombra'},
- {id:'f_royal',name:'Realeza'},{id:'f_cosmic',name:'Cósmico'},{id:'f_candy',name:'Doce'},{id:'f_lava',name:'Lava'},{id:'f_neon',name:'Neon'},{id:'f_ocean',name:'Oceano'},{id:'f_thunder',name:'Trovão'},{id:'f_sunset',name:'Pôr do Sol'},{id:'f_void',name:'Vazio'},{id:'f_emerald',name:'Esmeralda'},{id:'f_ruby',name:'Rubi'},{id:'f_prism',name:'Prisma'}
+ {id:'f_royal',name:'Realeza'},{id:'f_cosmic',name:'Cósmico'},{id:'f_candy',name:'Doce'},{id:'f_lava',name:'Lava'},{id:'f_neon',name:'Neon'},{id:'f_ocean',name:'Oceano'},{id:'f_thunder',name:'Trovão'},{id:'f_sunset',name:'Pôr do Sol'},{id:'f_void',name:'Vazio'},{id:'f_emerald',name:'Esmeralda'},{id:'f_ruby',name:'Rubi'},{id:'f_prism',name:'Prisma'},
+ {id:'f_sakura',name:'Sakura'},{id:'f_ghost',name:'Fantasma'},{id:'f_crystal',name:'Cristal'},{id:'f_glitch',name:'Glitch'},{id:'f_aurora',name:'Aurora'},{id:'f_midas',name:'Midas'},{id:'f_storm',name:'Tempestade'},{id:'f_inferno',name:'Inferno'},{id:'f_galaxy',name:'Galáxia'},{id:'f_dragon',name:'Dragão'}
 ];
 const TITLES=[
  {id:'t_novato',name:'Novato do Coliseu'},{id:'t_estrategista',name:'Estrategista'},{id:'t_mestre',name:'Mestre das Cartas'},
@@ -1069,11 +1096,13 @@ const SHOP_CARDS={leo:750,princesa:750,atlas:500,ella:500,brobos:300,guardi:300,
 const CAMPAIGN={m6:'morte',m7:'magoe',m8:'salamandra',m24:'futuro',m36:'gobe'};
 const COIN={'Fácil':15,'Médio':30,'Difícil':50,'Lendária':150};
 const LEGACY={},SHOPITEMS=[];
+const SHOP_FRAMES={f_sakura:350,f_ghost:350,f_crystal:400,f_glitch:450,f_aurora:500,f_midas:600,f_storm:600,f_inferno:700,f_galaxy:700,f_dragon:800};
+Object.keys(SHOP_FRAMES).forEach(k=>SHOPITEMS.push(k));
 // Evento do Druida: aberto por tempo indeterminado até a data de lançamento ser definida (depois: EARLY_MS=24h a partir de EARLY_T0)
 const EARLY_T0=Date.UTC(2026,11,5,1,0,0),EARLY_MS=3650*24*3600*1000,EARLY=['m77','m78','m79','m80'];
 MISSIONS.forEach(m=>{m.camp=CAMPAIGN[m.id]||null;m.coins=m.nocoin?0:((m.camp||m.skin)?60:(COIN[m.dif]||0));if(m.dif==='Fácil'&&m.reward.length>1){LEGACY[m.id]=m.reward.slice(1);m.reward=m.reward.slice(0,1);LEGACY[m.id].forEach(x=>SHOPITEMS.push(x));}});
 const PRICE={avatar:150,title:250,frame:500};
-function priceOf(id){return PRICE[kindOf(id)]||200;}
+function priceOf(id){return SHOP_FRAMES[id]||PRICE[kindOf(id)]||200;}
 
 // ---------- skins
 const SKINS=[
@@ -1265,6 +1294,11 @@ function admApply(p,a,v){
  else if(a==='pts='){p.points=cl(v,0,100000);checkTrack(p);t='pontos definidos para '+p.points;}
  else if(a==='card'){if(!IDS.includes(v))return null;if(!p.cards.includes(v))p.cards.push(v);t='a carta '+CF_NAME(v);}
  else if(a==='skin'){const s=SKINS.find(x=>x.id===v);if(!s)return null;if(!p.skins.includes(s.id))p.skins.push(s.id);t='a skin '+s.name;}
+ else if(a==='cp+'||a==='cp='){
+  const q=String(v||'').split(':'),id=q[0],n=Math.floor(+q[1]);if(!IDS.includes(id)||!isFinite(n)||n<-100000||n>100000)return null;
+  if(!p.cp)p.cp={};const cur=cpOf(p,id);p.cp[id]=Math.max(0,a==='cp='?n:cur+n);claimMarks(p,id);
+  t=(a==='cp='?'pontos de '+CF_NAME(id)+' definidos para '+p.cp[id]:(n>=0?'+':'')+n+' pontos de '+CF_NAME(id));
+ }
  else if(a==='streak0'){p.streak=0;t='sequência zerada';}
  else if(a==='daily'){
   const ids=(Array.isArray(v)?v:[]).filter((x,i,arr)=>arr.indexOf(x)===i).slice(0,5);const ms=ids.map(id=>MISSIONS.find(m=>m.id===id&&!m.early)).filter(Boolean);
@@ -1673,7 +1707,7 @@ function miniHTML(snap,c,o){
   const pct=Math.max(0,Math.min(100,c.hp/c.maxhp*100));
   const lg=(ST.lunge&&ST.lunge.uid===c.uid)?` style="transform:${ST.lunge.tr}"`:'';
   const pv=o.prev?String(o.prev).replace(/<small>.*?<\/small>/g,''):'';
-  return `<div class="mt ${c.alive?'':'dead'} ${o.tgt?'tgt':''}${lg?' lunge':''}"${lg} data-uid="${c.uid}" data-act="tile"><div class="ma"><img src="${img(c.id,c.owner)}" alt=""><div class="mb">${statusBadges(c,snap)}</div>${pv?`<div class="mp">${pv}</div>`:''}${c.alive?'':'<div class="skull">💀</div>'}</div><div class="mh"><i style="width:${pct}%"></i></div><b class="mhp">${Math.max(c.hp,0)}</b></div>`;
+  return `<div class="mt ${c.alive?'':'dead'} ${o.tgt?'tgt':''}${lg?' lunge':''}"${lg} data-uid="${c.uid}" data-act="tile"><div class="ma"><img src="${img(c.id,c.owner)}" alt=""><button class="info mi" data-act="info" data-id="${c.id}" data-uid="${c.uid}">ⓘ</button><div class="mb">${statusBadges(c,snap)}</div>${pv?`<div class="mp">${pv}</div>`:''}${c.alive?'':'<div class="skull">💀</div>'}</div><div class="mh"><i style="width:${pct}%"></i></div><b class="mhp">${Math.max(c.hp,0)}</b></div>`;
 }
 function tileHTML(snap,c,o){
   o=o||{};
@@ -2081,28 +2115,28 @@ async function showDice(ev){
 function renderBattle(){
   const g=ST.game;
   $('#app').innerHTML=`<div class="battle${ST.mode==='ffa'?' ffa':''}"><div class="top"><button class="ghost sm" data-act="menuBattle">☰</button><div id="banner"></div><button class="ghost sm" data-act="toggleFx" title="Mostrar/ocultar efeitos ativos">${ST.fxOff?'📋✕':'📋'}</button><button class="ghost sm" data-act="toggleAnim" title="Animações">${ST.anim?'✨':'⏩'}</button></div>
-   <div class="row foe" id="rowFoe"></div>
-   <div class="mid"><div id="log"></div><div class="dice" id="dice"></div></div>
+   ${ST.mode==='ffa'?`<div class="arena"><div class="fgrp t" id="gT"></div><div class="fgrp l" id="gL"></div><div class="mid"><div id="log"></div><div class="dice" id="dice"></div></div><div class="fgrp r" id="gR"></div></div>`:`<div class="row foe" id="rowFoe"></div>
+   <div class="mid"><div id="log"></div><div class="dice" id="dice"></div></div>`}
    <div class="row mine" id="rowMine"></div>
    <div class="panel" id="panel"></div></div>`;
   renderSnap(g.snap());renderLog();updateBanner();
 }
 function renderLog(){const l=$('#log');if(!l)return;l.innerHTML=ST.log.slice(-5).map((t,i,a)=>`<div class="${i===a.length-1?'last':''}">${esc(t)}</div>`).join('');l.scrollTop=l.scrollHeight;}
 function renderSnap(snap){
-  const rf=$('#rowFoe'),rm=$('#rowMine');if(!rf||!rm)return;
+  const rf=$('#rowFoe'),rm=$('#rowMine');if(ST.mode!=='ffa'&&(!rf||!rm))return;if(!rm)return;
   const seat=ST.seat,T=ST.T;
   const g=ST.game;
   if(ST.mode==='ffa'){
-    const mine=snap.teams[seat];let fh='',mh='';
-    for(let q=0;q<snap.teams.length;q++){if(q===seat)continue;
-      const tm=snap.teams[q],al=tm.filter(c=>c.alive).length;
-      fh+=`<div class="fgrp ${al?'':'out'}"><div class="fnm">${esc(nameOf(q))} <small>${al?'❤️'.repeat(0)+al+'/'+tm.length:'💀'}</small></div><div class="frow">`;
-      for(const c of tm){const o={};if(T&&T.stage==='target'&&c.alive&&!(T.ban&&T.ban.uid===c.uid)){o.tgt=true;o.prev=T.prev(c);}fh+=miniHTML(snap,c,o);}
-      fh+='</div></div>';}
+    const mine=snap.teams[seat];let mh='';const N=snap.teams.length;
+    const slots={l:(seat+1)%N,t:(seat+2)%N,r:(seat+3)%N};
+    for(const k of ['l','t','r']){const q=slots[k],el=document.getElementById('g'+k.toUpperCase());if(!el)continue;
+      const tm=snap.teams[q],al=tm.filter(c=>c.alive).length;let h=`<div class="fnm ${al?'':'out'}">${esc(nameOf(q))} <small>${al?al+'/'+tm.length:'💀'}</small></div><div class="frow ${al?'':'out'}">`;
+      for(const c of tm){const o={};if(T&&T.stage==='target'&&c.alive&&!(T.ban&&T.ban.uid===c.uid)){o.tgt=true;o.prev=T.prev(c);}h+=miniHTML(snap,c,o);}
+      el.innerHTML=h+'</div>';}
     for(const c of mine){const o={mine:true};
       if(T&&T.stage==='pick'&&c.alive){const ok=c.para===0;o.hl=ok;o.dim=!ok;}
       if(T&&T.c&&T.c.uid===c.uid)o.sel=true;mh+=tileHTML(snap,c,o);}
-    rf.innerHTML=fh;rm.innerHTML=mh;renderFx(snap);rm.style.setProperty('--n',Math.max(3,mine.length));renderPanel();return;
+    rm.innerHTML=mh;renderFx(snap);rm.style.setProperty('--n',Math.max(3,mine.length));renderPanel();return;
   }
   const foes=snap.teams[1-seat],mine=snap.teams[seat];
   let fh='',mh='';
@@ -2971,6 +3005,7 @@ async function openAdmin(){
   <label><small>Ação</small></label><select id="admA" style="${st}">
    <option value="coins+">Somar moedas (use negativo para tirar)</option><option value="coins=">Definir moedas</option>
    <option value="pts+">Somar pontos (use negativo para tirar)</option><option value="pts=">Definir pontos</option>
+   <option value="cp+">Somar pontos de personagem</option><option value="cp=">Definir pontos de personagem</option>
    <option value="card">Dar carta</option><option value="skin">Dar skin</option>
    <option value="daily">Definir missões do dia</option><option value="streak0">Zerar sequência de vitórias</option></select>
   <input id="admV" type="number" placeholder="Valor" style="${st}">
@@ -2982,14 +3017,14 @@ async function openAdmin(){
   <button class="big" data-act="closeModal" style="opacity:.8"><b>Fechar</b></button>`);
   const sel=document.getElementById('admA');
   const sh=()=>{const a=sel.value;const set=(id,on)=>{const e=document.getElementById(id);if(e)e.style.display=on?'':'none';};
-    set('admV',/^(coins|pts)/.test(a));set('admC',a==='card');set('admS',a==='skin');set('admM',a==='daily');set('admH',a==='daily');};
+    set('admV',/^(coins|pts|cp)/.test(a));set('admC',a==='card'||/^cp/.test(a));set('admS',a==='skin');set('admM',a==='daily');set('admH',a==='daily');};
   sel.onchange=sh;sh();
 }
 async function admGo(){
   if(!PF.isAdm(ST.me))return;
   const g=id=>document.getElementById(id),msg=g('admMsg');if(!msg||ST.admBusy)return;
   const a=g('admA').value;let v=null;
-  if(/^(coins|pts)/.test(a)){v=Math.floor(+g('admV').value);if(!isFinite(v)||g('admV').value==='')return void(msg.textContent='Digite um valor.');}
+  if(/^(coins|pts|cp)/.test(a)){v=Math.floor(+g('admV').value);if(!isFinite(v)||g('admV').value==='')return void(msg.textContent='Digite um valor.');if(/^cp/.test(a))v=g('admC').value+':'+v;}
   else if(a==='card')v=g('admC').value;else if(a==='skin')v=g('admS').value;
   else if(a==='daily'){v=[...g('admM').selectedOptions].map(o=>o.value).slice(0,5);if(!v.length)return void(msg.textContent='Escolha ao menos 1 missão.');}
   const manual=g('admId').value.trim(),tgt=manual||g('admT').value;
