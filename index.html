@@ -1003,20 +1003,21 @@ const MISSIONS=[
  {id:'m70',name:'Fim dos Tempos',desc:'A batalha final contra o Senhor do Caos.',me:['futuro','guerreiroe','prime'],foe:['hipo','velho','salamandra'],foeName:'Senhor do Caos',reward:['f_prism','t_fim'],pts:45,dif:'Difícil'},
  {id:'m71',name:'Fúria da Montanha',desc:'A Salamandra desce a montanha e enfrenta os mineiros e guardiões do pico. Só os mais fortes passam.',me:['salamandra','magoe','minhoca'],foe:['princesa','atlas','mineiro'],foeName:'Rei da Montanha',reward:[],pts:50,dif:'Difícil',skin:'sk_salamandra'},
  {id:'m72',name:'Desafio Kaizo',desc:'Sem margem para erro. O Vrar enfrenta quem não perdoa um único deslize.',me:['vrar','morte','magoe'],foe:['guerreiro','mineiro','leo'],foeName:'Mestre Kaizo',reward:[],pts:50,dif:'Difícil',skin:'sk_vrar'},
- {id:'m73',name:'Dupla Dinâmica',desc:'Tim e o Pato entram em campo pela primeira vez. Ataque duas vezes por turno.',me:['tim','coelho','valentina'],foe:['cresciboca','arqueiroe','jane'],foeName:'Caçador de Patos',reward:[],pts:20,dif:'Médio',early:true},
- {id:'m74',name:'Contra a Dupla',desc:'Agora é você quem enfrenta Tim e o Pato. Segure a pressão dos ataques duplos.',me:['alves','ella','novato'],foe:['tim','slime','guerreiro'],foeName:'Tim, o Pato Sortudo',reward:[],pts:20,dif:'Médio',early:true},
- {id:'m75',name:'Duelo de Duplas',desc:'Os dois lados têm um Tim e Pato. Vence quem aproveitar melhor o ataque extra.',me:['tim','magoe','hipo'],foe:['tim','gobe','futuro'],foeName:'Tim Rival',reward:[],pts:20,dif:'Médio',early:true},
- {id:'m76',name:'Dupla Imparável',desc:'O desafio final do acesso antecipado: Tim e Pato, junto com o Mago e a Minhoca Bipolar, enfrentam os guardiões da montanha. Recompensa: o ícone do Tim e Pato.',me:['tim','mago','minhoca'],foe:['ella','guardi','gigantoave'],foeName:'Guardiões da Montanha',reward:['a_c_tim'],pts:45,dif:'Difícil',early:true,nocoin:true},
+ {id:'m77',name:'Raízes do Druida',desc:'O Druida entra em campo pela primeira vez. Com o Hipopótamo e a Minhoca ao lado, o bônus dos animais entra em ação.',me:['druida','hipo','minhoca'],foe:['ella','novato','goblin'],foeName:'Guarda da Clareira',reward:[],pts:20,dif:'Médio',early:true},
+ {id:'m78',name:'Contra o Druida',desc:'Agora é você quem enfrenta o Druida e seus animais. Derrube o Leo e a Jane antes que o bônus pese.',me:['guerreiro','mago','slime'],foe:['druida','leo','jane'],foeName:'Druida da Floresta',reward:[],pts:20,dif:'Médio',early:true},
+ {id:'m79',name:'Duelo de Druidas',desc:'Os dois lados têm um Druida. Vence quem tirar mais proveito dos animais.',me:['druida','jane','coelho'],foe:['druida','edu','hipo'],foeName:'Druida Rival',reward:[],pts:20,dif:'Médio',early:true},
+ {id:'m80',name:'Rei da Floresta',desc:'O desafio final do evento: o Druida, a Princesa Tartaruga e o Edu enfrentam os guardiões da montanha. Recompensa: o ícone do Druida.',me:['druida','princesa','edu'],foe:['morte','guardi','velho'],foeName:'Guardiões da Montanha',reward:['a_c_druida'],pts:45,dif:'Difícil',early:true,nocoin:true},
 ];
 const TRACK=[[10,'a_c_arqueiro'],[25,'f_bronze'],[40,'a_c_mago'],[60,'t_estrategista'],[85,'a_c_salamandra'],[115,'f_silver'],[150,'a_c_anjo'],[190,'a_c_slime'],[240,'f_ice'],[300,'a_c_prime'],[370,'t_mestre'],[450,'f_gold'],[550,'a_c_princesa'],[670,'a_c_hipo'],[800,'f_fire'],[950,'t_invicto'],[1100,'a_e_crown'],[1300,'f_rainbow']];
 const RANKS=[[0,'Bronze','🥉'],[100,'Prata','🥈'],[250,'Ouro','🥇'],[450,'Platina','💠'],[750,'Diamante','💎'],[1100,'Mestre','🔮'],[1600,'Lenda','👑']];
 const GAIN={easy:12,adv:12,master:12};
 const STARTERS=['velho','prime','vrar','mineiro','guerreiro','fazendeiro','slime','mago','anjo','jane','impacto','gigantoave','curildo','cresciboca','arqueiro','arqueiroe','coelho','hipo','guerreiroe','goblin','alves','minhoca','novato'];
-const SHOP_CARDS={leo:750,princesa:750,atlas:500,ella:500,brobos:300,guardi:300,edu:150,valentina:150,get tim(){return Date.now()>=EARLY_T0+EARLY_MS?500:0;}};
+const SHOP_CARDS={leo:750,princesa:750,atlas:500,ella:500,brobos:300,guardi:300,edu:150,valentina:150,get tim(){return Date.now()>=Date.UTC(2026,11,5,9,0,0)?500:0;}};
 const CAMPAIGN={m6:'morte',m7:'magoe',m8:'salamandra',m24:'futuro',m36:'gobe'};
 const COIN={'Fácil':15,'Médio':30,'Difícil':50,'Lendária':150};
 const LEGACY={},SHOPITEMS=[];
-const EARLY_T0=Date.UTC(2026,11,4,9,0,0),EARLY_MS=24*3600*1000,EARLY=['m73','m74','m75','m76'];
+// Evento do Druida: início = EARLY_T0 (ajustar para a data de publicação), dura 24h
+const EARLY_T0=Date.UTC(2026,11,5,1,0,0),EARLY_MS=24*3600*1000,EARLY=['m77','m78','m79','m80'];
 MISSIONS.forEach(m=>{m.camp=CAMPAIGN[m.id]||null;m.coins=m.nocoin?0:((m.camp||m.skin)?60:(COIN[m.dif]||0));if(m.dif==='Fácil'&&m.reward.length>1){LEGACY[m.id]=m.reward.slice(1);m.reward=m.reward.slice(0,1);LEGACY[m.id].forEach(x=>SHOPITEMS.push(x));}});
 const PRICE={avatar:150,title:250,frame:500};
 function priceOf(id){return PRICE[kindOf(id)]||200;}
@@ -1092,7 +1093,7 @@ function completeMission(p,m){
  const d=daily(p),slot=d.slots.find(s=>s.id===m.id);
  if(first){gain=m.pts;p.points+=gain;for(const r of m.reward)grant(p,r,out);for(const x of checkTrack(p))out.push(x);
   if(m.camp){coins=m.coins;if(!p.cards.includes(m.camp)){p.cards.push(m.camp);card=m.camp;}}
-  if(m.early){coins=m.coins;if(EARLY.every(i=>i===m.id||(p.missions[i]&&p.missions[i].done))&&!p.cards.includes('tim')){p.cards.push('tim');card='tim';}}
+  if(m.early){coins=m.coins;if(EARLY.every(i=>i===m.id||(p.missions[i]&&p.missions[i].done))&&!p.cards.includes('druida')){p.cards.push('druida');card='druida';}}
   if(m.skin){coins=m.coins;if(!p.skins.includes(m.skin)){p.skins.push(m.skin);skin=m.skin;}}}
  if(slot&&!slot.done){slot.done=true;if(!(first&&(m.camp||m.skin||m.early)))coins=m.coins;if(d.slots.every(s=>s.done)&&!d.bonus){d.bonus=true;bonus=30;}}
  p.coins+=coins+bonus;
@@ -1279,7 +1280,7 @@ function addPlayMin(){const p=me();if(!p||p.guest)return;p.tp=(p.tp||0)+1;saveLo
 function fmtTime(m){m=Math.floor(+m||0);return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min';}
 function cardHow(id){
  if(SHOP_CARDS[id])return 'Loja: '+SHOP_CARDS[id]+' moedas';
- if(id==='tim')return 'Acesso antecipado: vença as 4 missões em 24h';
+ if(id==='druida')return 'Evento do Druida: vença as 4 missões em 24h';
  for(const k in CAMPAIGN)if(CAMPAIGN[k]===id){const m=MISSIONS.find(x=>x.id===k);return 'Campanha: missão '+(m?m.name:k);}
  return '';
 }
@@ -2280,10 +2281,10 @@ function missionsHTML(){
       const rr=s.done?'':`<button class="ghost sm rr" data-act="reroll" data-i="${i}">🔄 Trocar ${fl>0?'(grátis)':'(20 🪙)'}</button>`;
       return card(m,{slot:true,slotDone:s.done,coin:true,label:s.done?'Jogar de novo (sem recompensa)':'Jogar missão',extra:rr});}).join('');
   }else if(tab==='early'){
-    const eL2=PF.earlyLeft(p),n=PF.earlyDone(p),h=Math.floor(eL2/3600000),mi=Math.floor(eL2%3600000/60000),tm=PF.hasCard(p,'tim'),tv=DATA.tim.v;
+    const eL2=PF.earlyLeft(p),n=PF.earlyDone(p),h=Math.floor(eL2/3600000),mi=Math.floor(eL2%3600000/60000),tm=PF.hasCard(p,'druida'),tv=DATA.druida.v;
     const em=PF.MISSIONS.filter(m=>m.early);
-    body=`<div class="dinfo"><b>${tm?'✔ Tim e Pato desbloqueado!':n+'/'+PF.EARLY.length+' missões concluídas'}</b>${eL2>0?` · ⏳ ${h}h${String(mi).padStart(2,'0')}min restantes`:''}<br><small>Vença as 4 missões para ganhar <b>Tim e Pato</b> antes de todo mundo. A última (Difícil) dá também o ícone do Tim e Pato. Depois do prazo a aba some.</small></div>
-     <div class="mis"><div class="mh"><b>🦆 Tim e Pato</b></div><small>❤️${tv[0]} 🗡️${tv[1]} 🏹${tv[2]} ✨${tv[3]} 💀${tv[4]} 🛡️${tv[5]}<br><b>Obrigado em Dobro:</b> ${esc(DATA.tim.tx)}</small></div>`+em.map(m=>card(m,{coin:true})).join('');
+    body=`<div class="dinfo"><b>${tm?'✔ Druida desbloqueado!':n+'/'+PF.EARLY.length+' missões concluídas'}</b>${eL2>0?` · ⏳ ${h}h${String(mi).padStart(2,'0')}min restantes`:''}<br><small>Vença as 4 missões para ganhar o <b>Druida</b> antes de todo mundo. A última (Difícil) dá também o ícone do Druida. Depois do prazo a aba some.</small></div>
+     <div class="mis"><div class="mh"><b>🌿 Druida</b></div><small>❤️${tv[0]} 🗡️${tv[1]} 🏹${tv[2]} ✨${tv[3]} 💀${tv[4]} 🛡️${tv[5]}<br><b>Conexão Animal:</b> ${esc(DATA.druida.tx)}</small></div>`+em.map(m=>card(m,{coin:true})).join('');
   }else if(tab==='camp'){
     const ms=PF.MISSIONS.filter(m=>m.camp||m.skin);
     body=`<p class="hint">Missões fixas que liberam cartas e skins. Ficam sempre disponíveis.</p>`+ms.map(m=>card(m,{coin:true})).join('');
