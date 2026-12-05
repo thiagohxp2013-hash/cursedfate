@@ -383,6 +383,11 @@ img[src^="data:image/webp"]{background:linear-gradient(160deg,#ecdcf7,#d6b3ea)}
 .pkwrap{height:100%;display:flex;justify-content:center;align-items:center}
 .pkimg{background:none!important;height:100%;width:auto;max-width:100%}
 .pkimg.dim{height:auto;width:150px}
+
+.cpbtn{width:100%}
+.cplist{display:flex;flex-direction:column;gap:4px;margin:8px 0}
+.cprow{display:flex;gap:10px;align-items:center;padding:7px 10px;border-radius:8px;background:#22143a;border:1px solid #3b2563;font-size:14px}
+.cprow b{width:42px}.cprow span{flex:1}.cprow.got{opacity:.6}
 </style></head>
 <body><div id="app"></div><div id="modal"></div>
 <script>// Cursed Fate — motor do jogo (geradores: o mesmo código roda para IA, simulação e jogador humano)
@@ -1059,7 +1064,9 @@ const TITLES=[
 const BASE_TITLES=['t_novato','t_casco','t_mineirador','t_estrategista','t_mestre','t_invicto'];
 const MAXM=10;let IDS=[];
 // ---- pontos por personagem: +4 por vitória, -1 por derrota (-2 a partir de CP_T2 pontos)
-const CP_WIN=4,CP_LOSS=1,CP_LOSS2=2,CP_T2=100;
+const CP_WIN=4,CP_WIN3=3,CP_T4=200,CP_LOSS=1,CP_LOSS2=2,CP_T2=100,CP_LOSS3=3,CP_T3=150;
+function winPer(p,id){return cpOf(p,id)>=CP_T4?CP_WIN3:CP_WIN;}
+function syncPts(p){let s=0;const c=p.cp||{};for(const k in c)s+=c[k]||0;p.points=Math.max(0,s+(p.padj||0));return p.points;}
 const MARKS=[[12,'coins','Moedas'],[24,'icon','Ícone'],[40,'title','Título'],[64,'frame','Moldura'],[100,'skin','Skin'],[160,'max','Título máximo']];
 const MARK_COINS=30,MARK_SKIN_COINS=150;
 const CFR={
@@ -1202,6 +1209,7 @@ const MREP={"m1":["a_e_swords","⚔️","Espadas Cruzadas"],"m2":["a_e_galaxy","
 for(const m of MISSIONS){const r=MREP[m.id];if(!r)continue;if(!AVATARS.some(a=>a.id===r[0]))AVATARS.push(A(r[0],r[1],r[2]));m.reward=m.reward.filter(x=>!x.startsWith('a_c_')).concat([r[0]]);}
 // trilha de pontos da conta: a cada 100 pts algo pequeno; a cada 500 algo bom (até 5000)
 const TRACK=[[500,'f_bronze'],[1000,'t_estrategista'],[1500,'f_silver'],[2000,'f_ice'],[2500,'t_mestre'],[3000,'f_gold'],[3500,'f_fire'],[4000,'t_invicto'],[4500,'a_e_crown'],[5000,'f_rainbow']];
+const OLDTRACK=[[25,'f_bronze'],[60,'t_estrategista'],[115,'f_silver'],[240,'f_ice'],[370,'t_mestre'],[450,'f_gold'],[800,'f_fire'],[950,'t_invicto'],[1100,'a_e_crown'],[1300,'f_rainbow']];
 function trkReward(n){
  const pts=n*100;
  if(pts%500===0){const g=TRACK.find(x=>x[0]===pts);return g?{pts,big:true,item:g[1],coins:100,packs:(pts===3000||pts===5000)?2:1}:{pts,big:true,coins:200,packs:1};}
@@ -1210,7 +1218,7 @@ function trkReward(n){
 const RANKS=[[0,'Bronze','🥉'],[100,'Prata','🥈'],[250,'Ouro','🥇'],[450,'Platina','💠'],[750,'Diamante','💎'],[1100,'Mestre','🔮'],[1600,'Lenda','👑']];
 const GAIN={easy:12,adv:12,master:12};
 const STARTERS=['velho','prime','vrar','mineiro','guerreiro','fazendeiro','slime','mago','anjo','jane','impacto','gigantoave','curildo','cresciboca','arqueiro','arqueiroe','coelho','hipo','guerreiroe','goblin','alves','minhoca','novato'];
-const SHOP_CARDS={leo:2250,princesa:2250,atlas:1500,ella:1500,brobos:900,guardi:900,edu:450,valentina:450,tim:1500};
+const SHOP_CARDS={leo:1600,princesa:1600,ella:1250,guardi:1250,tim:800,atlas:650,brobos:500,edu:400,valentina:320};
 const CAMPAIGN={m6:'morte',m7:'magoe',m8:'salamandra',m24:'futuro',m36:'gobe'};
 const COIN={'Fácil':15,'Médio':30,'Difícil':50,'Lendária':150};
 const LEGACY={},SHOPITEMS=[];
@@ -1225,18 +1233,18 @@ function priceOf(id){return SHOP_FRAMES[id]||PRICE[kindOf(id)]||200;}
 // ---------- skins
 const GOLD=[['guerreiro','Guerreiro'],['arqueiro','Arqueiro'],['mago','Mago'],['goblin','Goblin'],['salamandra','Salamandra Amaldiçoada',1],['guerreiroe','Guerreiro Esqueleto'],['princesa','Princesa Tartaruga',1],['prime','Tartarugo Prime'],['novato','Jovem Novato'],['curildo','Curildo'],['velho','Tartarugo Velho'],['hipo','Hipopótamo Amaldiçoado'],['vrar','Vrar'],['leo','Leo'],['coelho','Coelho Maldito'],['futuro','Jovem Futuro'],['arqueiroe','Arqueiro Esqueleto'],['brobos','Brobos'],['atlas','Atlas'],['gigantoave','Gigantoave'],['fazendeiro','Fazendeiro'],['impacto','Impacto'],['edu','Edu'],['slime','Slime Alfa'],['morte','Morte',1],['anjo','Anjo da Luz'],['minhoca','Minhoca Bipolar',1],['jane','Jane',1],['mineiro','Mineiro'],['guardi','Guardi Pedras'],['magoe','Mago Esqueleto'],['gobe','Goblin Esqueleto'],['alves','Alves'],['cresciboca','Cresciboca'],['ella','Ella',1],['valentina','Valentina',1],['tim','Tim e Pato'],['druida','Druida']];
 const SKINS=[
- {id:'sk_brobos',card:'brobos',name:'Lomo, o Sapo',price:240},
- {id:'sk_ella',card:'ella',name:'Ella Casual',price:300},
- {id:'sk_prime',card:'prime',name:'Tartarugo Ninja',price:360},
- {id:'sk_valentina',card:'valentina',name:'Valentina Sem Piedade',price:360},
- {id:'sk_anjo',card:'anjo',name:'Anjo da Escuridão',price:450},
- {id:'sk_atlas',card:'atlas',name:'Atlas Yokai',price:450},
- {id:'sk_impacto',card:'impacto',name:'Impacto Líquido',price:540},
- {id:'sk_coelho',card:'coelho',name:'Coelho Assassino',price:600},
+ {id:'sk_brobos',card:'brobos',name:'Lomo, o Sapo',price:170},
+ {id:'sk_ella',card:'ella',name:'Ella Casual',price:210},
+ {id:'sk_prime',card:'prime',name:'Tartarugo Ninja',price:260},
+ {id:'sk_valentina',card:'valentina',name:'Valentina Sem Piedade',price:260},
+ {id:'sk_anjo',card:'anjo',name:'Anjo da Escuridão',price:320},
+ {id:'sk_atlas',card:'atlas',name:'Atlas Yokai',price:320},
+ {id:'sk_impacto',card:'impacto',name:'Impacto Líquido',price:380},
+ {id:'sk_coelho',card:'coelho',name:'Coelho Assassino',price:430},
  {id:'sk_salamandra',card:'salamandra',name:'Salamandra Montanha',price:0,mission:'m71'},
  {id:'sk_vrar',card:'vrar',name:'Kaizo Vrar',price:0,mission:'m72'},
- {id:'sk_tim',card:'tim',name:'Doutor Tim e Pato o Ornitorrinco',price:450},
- {id:'sk_guerreiroe',card:'guerreiroe',name:'Guerreiro Esqueleto Real',price:750},
+ {id:'sk_tim',card:'tim',name:'Doutor Tim e Pato o Ornitorrinco',price:320},
+ {id:'sk_guerreiroe',card:'guerreiroe',name:'Guerreiro Esqueleto Real',price:530},
  {id:'sk_gigantoave',card:'gigantoave',name:'Gigantogalinho',price:0,hide:true},
  {id:'sk_slime',card:'slime',name:'Slime Espadachin',price:0,hide:true}
 ];
@@ -1272,7 +1280,7 @@ function newProfile(name){
 }
 function owned(p,id){return p.unlocked.includes(id);}
 function grant(p,id,out){if(!p.unlocked.includes(id)){p.unlocked.push(id);if(out)out.push(id);}}
-function checkTrack(p){const out=[];if(typeof p.trkn!=='number')p.trkn=0;
+function checkTrack(p){const out=[];syncPts(p);if(typeof p.trkn!=='number')p.trkn=0;
  const max=Math.floor(p.points/100);
  while(p.trkn<max){p.trkn++;const r=trkReward(p.trkn);
   if(r.item&&!p.unlocked.includes(r.item))grant(p,r.item,out);
@@ -1300,20 +1308,19 @@ function pkOpen(p,tier){
 function awardWin(p,level,team){
  const before=rankOf(p.points).idx;
  p.streak++;p.best=Math.max(p.best,p.streak);p.wins++;p.games++;
- const bonus=0;const gain=CP_WIN*((team&&team.length)?new Set(team).size:3);
- p.points+=gain;
+ const bonus=0;const gain=p._g||0;p._g=0;
  const d=daily(p);d.wins=(d.wins||0)+1;const coins=d.wins>15?10:40;p.coins+=coins;
  const items=checkTrack(p);p.upd=Date.now();
  return{gain,bonus,coins,items,streak:p.streak,rankUp:rankOf(p.points).idx>before?rankOf(p.points):null};
 }
 function awardFFA(p,team,place){
  const ids=[...new Set(team||[])];const before=rankOf(p.points).idx;
- const cpAdd=place===1?2:(place===2?1:0),gain=place===1?6:(place===2?2:0);let coins=place===1?20:(place===2?8:3);
+ const cpAdd=place===1?2:(place===2?1:0),gain=cpAdd*ids.length;let coins=place===1?20:(place===2?8:3);
  p.games++;if(place===1)p.wins++;
  if(!p.cp)p.cp={};if(!p.mast)p.mast={};const marks=[];
  for(const id of ids){if(place===1)p.mast[id]=(p.mast[id]||0)+1;if(cpAdd){p.cp[id]=(p.cp[id]||0)+cpAdd;for(const m of claimMarks(p,id))marks.push(m);}}
  const d=daily(p);d.ffa=(d.ffa||0)+1;if(d.ffa>8)coins=0;
- p.points+=gain;p.coins+=coins;const items=checkTrack(p);p.upd=Date.now();
+ syncPts(p);p.coins+=coins;const items=checkTrack(p);p.upd=Date.now();
  return{place,gain,cpAdd,coins,items,marks,ids,rankUp:rankOf(p.points).idx>before?rankOf(p.points):null};
 }
 function vsLevel(pts){
@@ -1326,8 +1333,8 @@ function vsLevel(pts){
 }
 function streakBonus(p){return 0;}
 function awardLoss(p,team){let lost=0;
- if(team&&team.length){if(!p.cp)p.cp={};for(const id of new Set(team)){const d=Math.min(lossPer(p,id),cpOf(p,id));p.cp[id]=cpOf(p,id)-d;lost+=d;}lost=Math.min(lost,p.points);}else lost=Math.min(3,p.points);
- p.points-=lost;p.streak=0;p.losses++;p.games++;const d=daily(p);d.loss=(d.loss||0)+1;const coins=d.loss>10?0:10;p.coins+=coins;p.upd=Date.now();return{coins,lost};}
+ if(team&&team.length){if(!p.cp)p.cp={};for(const id of new Set(team)){const d=Math.min(lossPer(p,id),cpOf(p,id));p.cp[id]=cpOf(p,id)-d;lost+=d;}}
+ syncPts(p);p.streak=0;p.losses++;p.games++;const d=daily(p);d.loss=(d.loss||0)+1;const coins=d.loss>10?0:10;p.coins+=coins;p.upd=Date.now();return{coins,lost};}
 function awardOnline(p,won,turns){if(turns<6)return 0;const d=daily(p);d.on=(d.on||0)+1;if(d.on>10)return 0;const c=won?40:10;p.coins+=c;p.upd=Date.now();return c;}
 function completeMission(p,m){
  const first=!(p.missions[m.id]&&p.missions[m.id].done);
@@ -1336,7 +1343,7 @@ function completeMission(p,m){
  const out=[];let gain=0;const before=rankOf(p.points).idx;
  let coins=0,bonus=0,card=null,skin=null,packs=0;
  const d=daily(p),slot=d.slots.find(s=>s.id===m.id);
- if(first){gain=m.pts;p.points+=gain;for(const r of m.reward)grant(p,r,out);for(const x of checkTrack(p))out.push(x);
+ if(first){gain=p._g||0;p._g=0;for(const r of m.reward)grant(p,r,out);for(const x of checkTrack(p))out.push(x);
   if(m.camp){coins=m.coins;if(!p.cards.includes(m.camp)){p.cards.push(m.camp);card=m.camp;}}
   if(m.early){coins=m.coins;if(EARLY.every(i=>i===m.id||(p.missions[i]&&p.missions[i].done))&&!p.cards.includes('druida')){p.cards.push('druida');card='druida';}}
   if(m.skin){coins=m.coins;if(!p.skins.includes(m.skin)){p.skins.push(m.skin);skin=m.skin;}}}
@@ -1359,7 +1366,6 @@ function fix(p){
  if(!p.fr||typeof p.fr!=='object')p.fr={};
  if(typeof p.tp!=='number')p.tp=0;
  if(typeof p.packs!=='number')p.packs=0;
- if(!p.mig3&&p.cpm){p.mig3=1;for(const g of GOLD)if((p.cpm[g[0]]||0)>=5&&!p.skins.includes('sk_g_'+g[0]))p.skins.push('sk_g_'+g[0]);p.upd=Date.now();}
  if(typeof p.trkn!=='number'&&Array.isArray(p.unlocked)){p.trkn=0;checkTrack(p);p.upd=Date.now();}
  {const M={sk_gigantoave:'sk_anjo',sk_slime:'sk_valentina'};p.skins=p.skins.map(x=>M[x]||x).filter((x,i,a)=>a.indexOf(x)===i);for(const k of Object.keys(p.skin))if(M[p.skin[k]]||p.skin[k]==='sk_slime'||p.skin[k]==='sk_gigantoave')delete p.skin[k];}
  if(!p.mig){p.mig=10;
@@ -1372,6 +1378,9 @@ function fix(p){
   const notes=[];for(const id of IDS)for(const m of claimMarks(p,id))notes.push(m);
   p.cpnote=notes;p.upd=Date.now();}
  if(!p.mig2){p.mig2=1;for(const id in (p.missions||{})){const r=p.missions[id];if(!r||!r.done)continue;const m=MISSIONS.find(x=>x.id===id);if(m&&!m.early)for(const x of m.reward)if(x.startsWith('a_e_'))grant(p,x);}}
+ if(typeof p.padj!=='number'&&p.cpm&&p.cp){let s=0;for(const k in p.cp)s+=p.cp[k]||0;p.padj=Math.max(0,(p.points||0)-s);
+  for(const [t,id] of OLDTRACK)if((p.points||0)>=t&&Array.isArray(p.unlocked)&&!p.unlocked.includes(id))p.unlocked.push(id);syncPts(p);p.upd=Date.now();}
+ if(!p.mig3&&p.cpm){p.mig3=1;for(const g of GOLD)if((p.cpm[g[0]]||0)>=5&&!p.skins.includes('sk_g_'+g[0]))p.skins.push('sk_g_'+g[0]);p.upd=Date.now();}
  return p;
 }
 function hasCard(p,id){return !p||p.guest||!Array.isArray(p.cards)||p.cards.includes(id);}
@@ -1437,13 +1446,13 @@ function admApply(p,a,v){
  let t='';
  if(a==='coins+'){const n=cl(v,-1000000,1000000);p.coins=Math.max(0,p.coins+n);t=(n>=0?'+':'')+n+' moedas';}
  else if(a==='coins='){p.coins=cl(v,0,1000000);t='moedas definidas para '+p.coins;}
- else if(a==='pts+'){const n=cl(v,-100000,100000);p.points=Math.max(0,p.points+n);checkTrack(p);t=(n>=0?'+':'')+n+' pontos';}
- else if(a==='pts='){p.points=cl(v,0,100000);checkTrack(p);t='pontos definidos para '+p.points;}
+ else if(a==='pts+'){const n=cl(v,-100000,100000);p.padj=(p.padj||0)+n;syncPts(p);checkTrack(p);t=(n>=0?'+':'')+n+' pontos';}
+ else if(a==='pts='){const s0=p.points-(p.padj||0);p.padj=cl(v,0,100000)-s0;syncPts(p);checkTrack(p);t='pontos definidos para '+p.points;}
  else if(a==='card'){if(!IDS.includes(v))return null;if(!p.cards.includes(v))p.cards.push(v);t='a carta '+CF_NAME(v);}
  else if(a==='skin'){const s=SKINS.find(x=>x.id===v);if(!s)return null;if(!p.skins.includes(s.id))p.skins.push(s.id);t='a skin '+s.name;}
  else if(a==='cp+'||a==='cp='){
   const q=String(v||'').split(':'),id=q[0],n=Math.floor(+q[1]);if(!IDS.includes(id)||!isFinite(n)||n<-100000||n>100000)return null;
-  if(!p.cp)p.cp={};const cur=cpOf(p,id);p.cp[id]=Math.max(0,a==='cp='?n:cur+n);claimMarks(p,id);
+  if(!p.cp)p.cp={};const cur=cpOf(p,id);p.cp[id]=Math.max(0,a==='cp='?n:cur+n);claimMarks(p,id);syncPts(p);checkTrack(p);
   t=(a==='cp='?'pontos de '+CF_NAME(id)+' definidos para '+p.cp[id]:(n>=0?'+':'')+n+' pontos de '+CF_NAME(id));
  }
  else if(a==='packs+'){const n=cl(v,-1000,1000);p.packs=Math.max(0,(p.packs||0)+n);t=(n>=0?'+':'')+n+' pacotes';}
@@ -1632,14 +1641,14 @@ function claimMarks(p,id){
 }
 function mastOf(p,id){return (p.mast&&p.mast[id])||0;}
 function addMastery(p,ids){
- if(!p.mast)p.mast={};if(!p.cp)p.cp={};const marks=[];
+ if(!p.mast)p.mast={};if(!p.cp)p.cp={};const marks=[];const gd={};let tot=0;
  for(const id of [...new Set(ids)]){
-  p.mast[id]=(p.mast[id]||0)+1;p.cp[id]=(p.cp[id]||0)+CP_WIN;
+  const w=winPer(p,id);p.mast[id]=(p.mast[id]||0)+1;p.cp[id]=(p.cp[id]||0)+w;gd[id]=w;tot+=w;
   for(const m of claimMarks(p,id))marks.push(m);
  }
- p.upd=Date.now();return marks;
+ p._g=tot;p._gd=gd;syncPts(p);p.upd=Date.now();return marks;
 }
-function lossPer(p,id){return cpOf(p,id)>=CP_T2?CP_LOSS2:CP_LOSS;}
+function lossPer(p,id){const c=cpOf(p,id);return c>=CP_T3?CP_LOSS3:(c>=CP_T2?CP_LOSS2:CP_LOSS);}
 function setFav(p,id){p.fav=id||'';p.upd=Date.now();}
 function misDone(p){if(p&&p.missions&&typeof p.missions==='object')return Object.keys(p.missions).filter(k=>p.missions[k]&&p.missions[k].done&&MISSIONS.some(m=>m.id===k&&!m.early)).length;return p&&typeof p.mis==='number'?p.mis:null;}
 function topMast(p,n){return Object.entries(p.mast||{}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,n||5);}
@@ -1787,7 +1796,7 @@ function itemChip(id,img){
  if(id.startsWith('f_'))return `<div class="avatar ${id}" style="--s:34px"><span>🙂</span></div><span>Moldura ${esc(it.name)}</span>`;
  return `<span class="ttl">🏷️ ${esc(it.name)}</span>`;
 }
-return{frOf,frList,searchPlayers,inboxSend,friendRequest,friendAccept,friendRemove,setHide,pingOnline,fetchOnline,inboxPoll,addPlayMin,fmtTime,misDone,skinFor,skinMap,isAdm,admApply,admSend,admPoll,vsLevel,streakBonus,codeMake,codeRead,codeInfo,redeemCode,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,skinShop,skinShopLeft,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,fetchBoard,pubQueue,MAXM,MARKS,CP_WIN,CP_LOSS,CP_LOSS2,CP_T2,cpOf,lossPer,MAXT,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,awardFFA,trkReward,takeTrk,dailyPack,pkOpen,PK_NEED,PK_EVO,PK_TAB,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
+return{MARK_COINS,frOf,frList,searchPlayers,inboxSend,friendRequest,friendAccept,friendRemove,setHide,pingOnline,fetchOnline,inboxPoll,addPlayMin,fmtTime,misDone,skinFor,skinMap,isAdm,admApply,admSend,admPoll,vsLevel,streakBonus,codeMake,codeRead,codeInfo,redeemCode,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,skinShop,skinShopLeft,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,fetchBoard,pubQueue,MAXM,MARKS,CP_WIN,CP_LOSS,CP_LOSS2,CP_T2,cpOf,lossPer,MAXT,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,awardFFA,trkReward,takeTrk,winPer,syncPts,CP_WIN3,CP_T4,CP_LOSS3,CP_T3,dailyPack,pkOpen,PK_NEED,PK_EVO,PK_TAB,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
 })();
 if(typeof module!=='undefined')module.exports=PF;
 </script>
@@ -1878,8 +1887,8 @@ function libTile(id,o){
   return `<div class="lib ${o.cls||''}" data-act="${o.act||'openCard'}" data-id="${id}"><img src="${img(id)}" alt=""><div class="nm">${esc(nm(id))}</div><div class="mini">❤️${v[0]} ⚔️${v[1]} 🏹${v[2]} ✨${v[3]} ☠️${v[4]} 🛡️${v[5]}</div>${o.tag?`<div class="tag ${o.tagc||''}">${o.tag}</div>`:''}<button class="info" data-act="info" data-id="${id}">ⓘ</button></div>`;
 }
 function skinPick(id){
-  if(ST.screen!=='lib')return '';const sks=PF.skinsOf(id);if(!sks.length)return '';const cur=PF.skinOf(ST.me,id);
-  return `<div class="skpick"><b>🎨 Skins</b><div class="skrow"><button class="sk ${!cur?'on':''}" data-act="eqSkin" data-card="${id}" data-skin=""><img src="${IMG[id]}" alt=""><small>Original</small></button>${sks.map(s=>ST.me.skins.includes(s.id)?`<button class="sk ${cur===s.id?'on':''}" data-act="eqSkin" data-card="${id}" data-skin="${s.id}"><img src="${SKIMG[s.id]}" alt=""><small>${esc(s.name)}</small></button>`:`<button class="sk lock" data-act="noop"><img src="${SKIMG[s.id]}" alt=""><small>${esc(s.name)}</small><i>🔒 ${s.price?'Loja':'Campanha'}</i></button>`).join('')}</div></div>`;
+  if(ST.screen!=='lib')return '';const sks=PF.skinsOf(id).filter(s=>!s.hide||s.gold||ST.me.skins.includes(s.id)).sort((a,b)=>(b.gold?1:0)-(a.gold?1:0));if(!sks.length)return '';const cur=PF.skinOf(ST.me,id);
+  return `<div class="skpick"><b>🎨 Skins</b><div class="skrow"><button class="sk ${!cur?'on':''}" data-act="eqSkin" data-card="${id}" data-skin=""><img src="${IMG[id]}" alt=""><small>Original</small></button>${sks.map(s=>ST.me.skins.includes(s.id)?`<button class="sk ${cur===s.id?'on':''}" data-act="eqSkin" data-card="${id}" data-skin="${s.id}"><img src="${SKIMG[s.id]}" alt=""><small>${esc(s.name)}</small></button>`:`<button class="sk lock" data-act="noop"><img src="${SKIMG[s.id]}" alt=""><small>${esc(s.name)}</small><i>🔒 ${s.gold?'100 pts':(s.price?'Loja':'Campanha')}</i></button>`).join('')}</div></div>`;
 }
 function cardDetail(id,snapCard){
   const d=DATA[id],v=d.v;
@@ -1902,7 +1911,7 @@ function openDetail(id,uid){
   let sc=null;const g=ST.game;
   if(g&&ST.screen==='battle'&&uid){const sn=g.snap();for(const t of sn.teams)for(const c of t)if(String(c.uid)===String(uid))sc=c;}
   const n=PF.mastOf(ST.me,id),M=PF.MAXM;
-  const mline=(ST.screen==='lib'||ST.screen==='home')?(cpHTML(id)+`<p class="mastline">🏅 ${n} ${n===1?'vitória':'vitórias'} com este personagem</p>`):'';
+  const mline=(ST.screen==='lib'||ST.screen==='home')?`<button class="ghost cpbtn" data-act="cpOpen" data-id="${id}">⭐ Pontos e recompensas · ${PF.cpOf(ST.me,id)}/${PF.MARKS[PF.MARKS.length-1][0]}</button><p class="mastline">🏅 ${n} ${n===1?'vitória':'vitórias'} com este personagem</p>`:'';
   showModal(cardDetail(id,sc)+mline+`<button class="ghost" data-act="mclose">Fechar</button>`,'big');
 }
 // ---------- modais
@@ -2503,7 +2512,7 @@ function resultHTML(r,kind){
   else{
     h+=`<div class="gain">+${r.gain} pontos</div>`;
         if(kind==='draft'&&r.coins)h+=`<div class="coinbox">+${r.coins} 🪙</div>`;
-    if(kind==='draft')h+=`<div class="coinbox">🔥 Sequência: ${r.streak} ${r.streak===1?'vitória':'vitórias'}</div><small>+${PF.CP_WIN} pontos para cada personagem do seu time</small>`;
+    if(kind==='draft')h+=`<div class="coinbox">🔥 Sequência: ${r.streak} ${r.streak===1?'vitória':'vitórias'}</div><small>Pontos de cada personagem do seu time: +${PF.CP_WIN} (+${PF.CP_WIN3} a partir de ${PF.CP_T4} pontos com o personagem)</small>`;
     if(r.rankUp)h+=`<div class="rankup">${r.rankUp.icon} Novo rank: ${esc(r.rankUp.name)}!</div>`;
     const rw=kind==='mission'?ST.mission.reward.filter(x=>r.items.includes(x)).concat(r.items.filter(x=>!ST.mission.reward.includes(x))):r.items;
     if(rw.length)h+=`<div class="unl"><b>🎁 Desbloqueado</b>${rw.map(id=>`<div class="chip2">${PF.itemChip(id,img)}</div>`).join('')}</div>`;
@@ -2605,7 +2614,7 @@ function persoHTML(){
 }
 function mastHTML(ids,marks){
   const P=PF;let h='<div class="reward">';
-  for(const id of [...new Set(ids)]){const c=P.cpOf(ST.me,id);const nx=P.MARKS.find(m=>c<m[0]);h+=`<small>🏅 ${esc(nm(id))}: +${P.CP_WIN} → <b>${c}</b> pts${nx?' · próximo marco '+nx[0]:' · todos os marcos!'}</small><br>`;}
+  for(const id of [...new Set(ids)]){const c=P.cpOf(ST.me,id);const nx=P.MARKS.find(m=>c<m[0]);h+=`<small>🏅 ${esc(nm(id))}: +${(ST.me._gd&&ST.me._gd[id])||P.winPer(ST.me,id)} → <b>${c}</b> pts${nx?' · próximo marco '+nx[0]:' · todos os marcos!'}</small><br>`;}
   const ic={coins:'🪙',icon:'🖼️',title:'🏷️',frame:'🔲',skin:'🎨',max:'⭐'};
   for(const m of marks)h+=`<div class="rankup">${ic[m.kind]||'⭐'} ${esc(nm(m.id))} — marco de ${m.pts} pts: ${esc(m.txt)}</div>`;
   return h+'</div>';
@@ -2617,7 +2626,14 @@ function cpHTML(id){
   let fill=0;{let prev=0;for(let k=0;k<M.length;k++){const seg=100/(M.length-1);if(c>=M[k][0]){fill=k*seg;prev=M[k][0];}else{fill=(k>0?(k-1)*seg:0)+(k>0?(c-M[k-1][0])/(M[k][0]-M[k-1][0]):(c/M[0][0]))*seg;break;}}}
   const marks=M.map((m,k)=>`<div class="cpm ${c>=m[0]?'got':(k===M.findIndex(x=>c<x[0])?'nxt':'')}" style="left:${pos(k)}%"><i>${ic[m[1]]}</i><small>${m[0]}</small></div>`).join('');
   const per=P.lossPer(p,id);
-  return `<div class="cpbox"><div class="cphd"><b>⭐ ${c} pontos</b> com ${esc(nm(id))}</div><div class="cpbar"><div class="cpfill" style="width:${fill}%"></div>${marks}</div><div class="cplg">${M.map(m=>`${ic[m[1]]} ${esc(m[2])}`).join(' · ')}</div><small class="cpnt">Vitória: +${P.CP_WIN} · Derrota: −${per}${c<P.CP_T2?' (−'+P.CP_LOSS2+' a partir de '+P.CP_T2+')':''}</small></div>`;
+  return `<div class="cpbox"><div class="cphd"><b>⭐ ${c} pontos</b> com ${esc(nm(id))}</div><div class="cpbar"><div class="cpfill" style="width:${fill}%"></div>${marks}</div><div class="cplg">${M.map(m=>`${ic[m[1]]} ${esc(m[2])}`).join(' · ')}</div><small class="cpnt">Vitória: +${P.winPer(p,id)}${c<P.CP_T4?' (+'+P.CP_WIN3+' a partir de '+P.CP_T4+')':''} · Derrota: −${per}${c<P.CP_T3?' (−'+(c<P.CP_T2?P.CP_LOSS2+' a partir de '+P.CP_T2:P.CP_LOSS3+' a partir de '+P.CP_T3)+')':''}</small></div>`;
+}
+function cpModal(id){
+  const p=ST.me,P=PF,c=P.cpOf(p,id),M=P.MARKS,cl=(p.cpm&&p.cpm[id])||0;
+  const ic={coins:'🪙',icon:'🖼️',title:'🏷️',frame:'🔲',skin:'🎨',max:'⭐'};
+  const what=[`${P.MARK_COINS} moedas`,'Ícone do personagem','Título "'+(DATA[id].ab||'')+'"','Moldura do personagem','Skin Dourada',`Título máximo${P.MAXT[id]?' "'+P.MAXT[id]+'"':''}`];
+  const rows=M.map((m,k)=>`<div class="cprow ${c>=m[0]?'got':''}"><b>${m[0]}</b><span>${ic[m[1]]} ${esc(what[k])}</span><i>${c>=m[0]?'✔':'🔒'}</i></div>`).join('');
+  showModal(`<h3>⭐ ${esc(nm(id))}</h3>${cpHTML(id)}<div class="cplist">${rows}</div><button class="ghost" data-act="cpBack" data-id="${id}">‹ Voltar ao personagem</button>`,'big');
 }
 function missionsHTML(){
   const p=ST.me;let tab=ST.mtab||'hoje';if(tab==='early'&&PF.earlyLeft(p)<=0)tab='hoje';const fd=ST.mfd||'all';
@@ -3000,6 +3016,8 @@ document.addEventListener('click',async e=>{
   if(act==='home'){const _pa=document.getElementById('pickAnn');if(_pa)_pa.remove();const _fx=document.getElementById('fx');if(_fx)_fx.innerHTML='';if(ON.room)await onlineLeave();ST.mode='ai';ST.tok++;closeModal();ST.screen='home';ST.game=null;ST.T=null;if(ST.draft&&ST.draft.resolve){}ST.draft=null;render();return;}
   if(act==='profile'){ST.screen='profile';render();return;}
   if(act==='missions'){ST.screen='missions';render();return;}
+  if(act==='cpOpen'){cpModal(el.dataset.id);return;}
+  if(act==='cpBack'){openDetail(el.dataset.id);return;}
   if(act==='packs'){ST.screen='pack';ST.pk={taps:0,tier:0,busy:false};render();return;}
   if(act==='packTap'){packTap();return;}
   if(act==='packNext'){ST.pk={taps:0,tier:0,busy:false};render();return;}
