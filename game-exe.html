@@ -1305,6 +1305,7 @@ const STARTERS=['velho','prime','vrar','mineiro','guerreiro','fazendeiro','slime
 const SHOP_CARDS={guardi:1600,leo:1500,ella:1450,princesa:1300,tim:750,atlas:650,brobos:450,edu:300,valentina:250};
 // preço previsto do Druida quando chegar à loja (ainda só pelo evento): entrar em SHOP_CARDS no lançamento
 const DRUIDA_SHOP=800;
+const MIG_COINS=400; // bônus único de veterano ao migrar para a v12
 const CAMPAIGN={m6:'morte',m7:'magoe',m8:'salamandra',m24:'futuro',m36:'gobe'};
 const COIN={'Fácil':15,'Médio':30,'Difícil':50,'Lendária':150};
 const LEGACY={},SHOPITEMS=[];
@@ -1389,7 +1390,7 @@ function nextTrack(pts){return TRACK.find(x=>x[0]>pts)||null;}
 // ---------- perfis
 function uid(){return 'p'+Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);}
 function newProfile(name){
- return{id:uid(),name:name||('Jogador'+Math.floor(1000+Math.random()*9000)),avatar:'a_smile',frame:'f_none',title:'t_novato',points:0,wins:0,losses:0,streak:0,best:0,games:0,missions:{},mast:{},fav:'',unlocked:FREE.slice(),cards:STARTERS.slice(),coins:100,comp25:true,skins:[],skin:{},mig:10,daily:null,drec:[],created:Date.now(),upd:Date.now()};
+ return{id:uid(),name:name||('Jogador'+Math.floor(1000+Math.random()*9000)),avatar:'a_smile',frame:'f_none',title:'t_novato',points:0,wins:0,losses:0,streak:0,best:0,games:0,missions:{},mast:{},fav:'',unlocked:FREE.slice(),cards:STARTERS.slice(),coins:100,comp25:true,skins:[],skin:{},mig:10,mig5:1,daily:null,drec:[],created:Date.now(),upd:Date.now()};
 }
 function owned(p,id){return p.unlocked.includes(id);}
 function grant(p,id,out){if(!p.unlocked.includes(id)){p.unlocked.push(id);if(out)out.push(id);}}
@@ -1510,6 +1511,7 @@ function fix(p){
     const notes=Array.isArray(p.cpnote)?p.cpnote:[];for(const id of ids)for(const m of claimMarks(p,id))notes.push(m);p.cpnote=notes;p.padj=0;}}
   syncPts(p);p.upd=Date.now();}
  if(typeof p.trkn!=='number'&&Array.isArray(p.unlocked)){p.trkn=0;checkTrack(p);p.upd=Date.now();}
+ if(!p.mig5){p.mig5=1;if((p.games||0)>0||(p.wins||0)>0||(p.points||0)>0){p.coins+=MIG_COINS;p.migc=MIG_COINS;p.upd=Date.now();}}
  if(!p.mig3&&p.cpm){p.mig3=1;for(const g of GOLD)if((p.cpm[g[0]]||0)>=5&&!p.skins.includes('sk_g_'+g[0]))p.skins.push('sk_g_'+g[0]);p.upd=Date.now();}
  return p;
 }
@@ -2701,7 +2703,7 @@ function endScreenFFA(g){
   let title2=title,rk2=rk,won2=place===1;
   if(ST.mode==='local'&&g.winner!==null){const ws=g.seats.filter(q=>g.grp[q]===g.grp[g.winner]);title2='🏆 '+ws.map(nameOf).join(' e ')+(ws.length>1?' venceram!':' venceu!');rk2='';won2=true;}
   const btns=ST.mode==='online'?'<button class="big" data-act="onBack">Voltar à sala</button><button class="ghost" data-act="home">Sair da sala</button>':(ST.mode==='local'?'<button class="big" data-act="rematch">Revanche (mesmos times)</button><button class="ghost" data-act="home">Menu</button>':'<button class="big" data-act="rematch">Revanche (mesmos times)</button><button class="big alt" data-act="again">Novo jogo</button><button class="ghost" data-act="home">Menu</button>');
-  m.innerHTML=`<div class="sheet end ${won2?'win':'lose'}"><h2>${title2}</h2>${rk2}<p class="mt">${g.turn+1} turnos · ${mpName()}</p>${extra}${btns}</div>`;
+  m.innerHTML=`<div class="sheet end ${won2?'win':'lose'}"><h2>${title2}</h2>${rk2}<p class="mt">${g.round()+1} turnos · ${mpName()}</p>${extra}${btns}</div>`;
 }
 function endScreen(g){
   if(ST.kind==='tutorial'&&ST.mode==='ai'){ST.over=true;ST.T=null;updateBanner();const won=g.winner===ST.seat;const m=$('#modal');m.className='on';
@@ -2727,8 +2729,8 @@ function endScreen(g){
   if(ST.mode==='online'&&!ST.orec&&g.winner!==null){ST.orec=true;const c=PF.awardOnline(ST.me,won,g.turn+1);PF.save();if(c)extra=`<div class="coinbox">+${c} 🪙</div>`;}
   extra+=mastExtra+trkHTML();
   const m=$('#modal');m.className='on';
-  m.innerHTML=ST.mode==='online'?`<div class="sheet end ${won?'win':'lose'}"><h2>${title}</h2><p class="mt">${desc} (${g.turn+1} turnos)</p>
-   ${extra}<button class="big" data-act="onBack">Voltar à sala</button><button class="ghost" data-act="home">Sair da sala</button></div>`:`<div class="sheet end ${won?'win':'lose'}"><h2>${title}</h2><p class="mt">${desc} (${g.turn+1} turnos)</p>${extra}
+  m.innerHTML=ST.mode==='online'?`<div class="sheet end ${won?'win':'lose'}"><h2>${title}</h2><p class="mt">${desc} (${g.round()+1} turnos)</p>
+   ${extra}<button class="big" data-act="onBack">Voltar à sala</button><button class="ghost" data-act="home">Sair da sala</button></div>`:`<div class="sheet end ${won?'win':'lose'}"><h2>${title}</h2><p class="mt">${desc} (${g.round()+1} turnos)</p>${extra}
    <button class="big" data-act="rematch">Revanche (mesmos times)</button><button class="big alt" data-act="again">Novo jogo</button><button class="ghost" data-act="home">Menu</button></div>`;
 }
 // ---------- perfil / missões / versus
@@ -3803,10 +3805,10 @@ function trackHTML(){
    <div class="trl">${rows}</div><p class="hint">Lenda 👑 é o rank máximo (5000). Depois de 5000, os marcos de 500 dão 200 🪙 + 1 📦 e os de 100 seguem normais.</p></div>`;
 }
 function cpMigNote(){
-  const p=ST.me;if(!p||p.guest||!Array.isArray(p.cpnote))return;const n=p.cpnote;p.cpnote=null;PF.save();if(!n.length&&!(p.wins>0))return;
+  const p=ST.me;if(!p||p.guest||!Array.isArray(p.cpnote))return;const n=p.cpnote,mc=p.migc||0;p.cpnote=null;p.migc=null;PF.save();if(!n.length&&!(p.wins>0))return;
   const by={};for(const m of n)(by[m.id]=by[m.id]||[]).push(m.txt);
   const rows=Object.keys(by).slice(0,40).map(id=>`<small>• <b>${esc(nm(id))}</b>: ${esc(by[id].join(', '))}</small>`).join('<br>');
-  showModal(`<h3>⭐ Pontos por personagem</h3><p class="mt">Agora cada vitória rende <b>${PF.CP_WIN} pontos</b> para cada personagem do seu time, com marcos de recompensa em cada um (veja no cartão do personagem). Suas vitórias antigas foram convertidas em pontos.</p>${n.length?`<div class="reward"><b>🎁 Recompensas já liberadas:</b><br>${rows}</div>`:'<p class="mt">Nenhum marco ainda: bora jogar!</p>'}<button class="big" data-act="mclose"><b>OK</b></button>`);
+  showModal(`<h3>⭐ Pontos por personagem</h3><p class="mt">Agora cada vitória rende <b>${PF.CP_WIN} pontos</b> para cada personagem do seu time, com marcos de recompensa em cada um (veja no cartão do personagem). Suas vitórias antigas foram convertidas em pontos.</p>${mc?`<div class="reward"><b>🎁 Bônus de veterano:</b><br><small>Você recebeu as recompensas do caminho de pontos e do caminho dos personagens pelo que já tinha, mais <b>${mc} 🪙</b> para compensar o novo valor das moedas.</small></div>`:''}${n.length?`<div class="reward"><b>🎁 Recompensas já liberadas:</b><br>${rows}</div>`:'<p class="mt">Nenhum marco ainda: bora jogar!</p>'}<button class="big" data-act="mclose"><b>OK</b></button>`);
 }
 function initSocial(){
   setTimeout(cpMigNote,1200);
