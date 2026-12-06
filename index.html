@@ -415,7 +415,7 @@ img[src^="data:image/webp"]{background:linear-gradient(160deg,#ecdcf7,#d6b3ea)}
 .trank{margin:8px 0;padding:7px 10px;border-radius:10px;text-align:center;font-size:13px;background:linear-gradient(90deg,#3a2f12,#5a4716,#3a2f12);border:1px solid #c9a227;color:#ffe9a0}.trank.ok{background:linear-gradient(90deg,#1d3a22,#2a5a33,#1d3a22);border-color:#7bd88f;color:#c9f5d2}.rkstrip{display:flex;justify-content:space-between;margin:6px 0 10px;gap:2px}.rkstrip span{flex:1;text-align:center;font-size:20px;opacity:.4;filter:grayscale(.8)}.rkstrip span.on{opacity:1;filter:none}.rkstrip small{display:block;font-size:10px;color:#aaa}
 
 /* Grand Attack */
-.f_ga{border:4px solid transparent;background:linear-gradient(#34205a,#34205a) padding-box,linear-gradient(#d4000a,#d4000a) 50% 0/24% 7px no-repeat border-box,radial-gradient(circle at 12% 74%,#0f9a35 0 5px,#0000 5.5px) border-box,radial-gradient(circle at 30% 92%,#0f9a35 0 7px,#0000 7.5px) border-box,radial-gradient(circle at 55% 78%,#0f9a35 0 4px,#0000 4.5px) border-box,radial-gradient(circle at 78% 90%,#0f9a35 0 6px,#0000 6.5px) border-box,radial-gradient(circle at 92% 70%,#0f9a35 0 5px,#0000 5.5px) border-box,radial-gradient(circle at 5% 96%,#0f9a35 0 4px,#0000 4.5px) border-box,linear-gradient(180deg,#ffe25a 50%,#aee6c0 50%) border-box;box-shadow:0 0 10px #ffe25a88}
+.f_ga{border:5px solid transparent;background:linear-gradient(#34205a,#34205a) padding-box,linear-gradient(#d4000a,#d4000a) 50% 0/26% 8px no-repeat border-box,radial-gradient(circle at 0% 72%,#0f9a35 0 7px,#0000 7.5px) border-box,radial-gradient(circle at 100% 64%,#0f9a35 0 5px,#0000 5.5px) border-box,radial-gradient(circle at 100% 90%,#0f9a35 0 8px,#0000 8.5px) border-box,radial-gradient(circle at 18% 100%,#0f9a35 0 9px,#0000 9.5px) border-box,radial-gradient(circle at 47% 100%,#0f9a35 0 5px,#0000 5.5px) border-box,radial-gradient(circle at 74% 100%,#0f9a35 0 7px,#0000 7.5px) border-box,radial-gradient(circle at 0% 94%,#0f9a35 0 4px,#0000 4.5px) border-box,linear-gradient(180deg,#ffe25a 50%,#aee6c0 50%) border-box;box-shadow:0 0 10px #ffe25a88}
 .mis.galock{opacity:.55;filter:grayscale(.5)}
 .gach{display:flex;align-items:center;gap:10px;margin:14px 0 6px;padding:8px;border-radius:12px;background:#2a1b4a;border:1px solid #c9b3ff55}
 .gach img{height:46px}.gach b{display:block}.gach small{opacity:.8}
@@ -1328,7 +1328,7 @@ const SKINS=[
 ];
 GOLD.forEach(g=>SKINS.push({id:'sk_g_'+g[0],card:g[0],name:g[1]+(g[2]?' Dourada':' Dourado'),price:0,hide:true,gold:true}));
 // ---------- Evento Grand Attack (temporário): 15 missões lineares, 3 skins exclusivas
-const GA_START=null,GA_END=null; // ms (Date.UTC); null = datas ainda não definidas, o evento fica aberto
+const GA_START=Date.UTC(2026,11,9,15,0,0),GA_END=Date.UTC(2026,11,12,3,0,0); // abre qua 09/12 12h e fecha sáb 12/12 00h (Brasília); null = sem limite
 AVATARS.push(A('a_e_ga','🔷','Grande Ataque'),A('a_e_galinho','🐣','Galinho'),A('a_e_coelhoz','🐇','Coelho'),A('a_e_bacterio','🦠','Bacterio'));
 TITLES.push({id:'t_og',name:'OG'},{id:'t_sopro',name:'Sopro do Tempo'},{id:'t_colecionador',name:'Colecionador de Exclusivas'});
 FRAMES.push({id:'f_ga',name:'Grande Ataque'});
@@ -2404,11 +2404,11 @@ async function startBattle(t0,t1,seat){
 function updateBanner(){const b=$('#banner');if(!b)return;const g=ST.game;if(!g)return;
   if(ST.over){b.textContent='Fim de jogo';return;}
   const p=g.turn%g.N;const mine=p===ST.seat;
-  if(ST.multi){if(ST.mode==='local')b.innerHTML=ST.T?`<b>Vez de ${esc(nameOf(ST.seat))}</b> · turno ${g.turn+1}`:`Resolvendo… · turno ${g.turn+1}`;else if(ST.mode==='online')b.innerHTML=ST.T?`<b>Sua vez</b> · turno ${g.turn+1}`:(ST.waitOpp?`Vez de <b>${esc(nameOf(p))}</b> · turno ${g.turn+1}`:`Resolvendo… · turno ${g.turn+1}`);else b.innerHTML=ST.T?`<b>Sua vez</b> · turno ${g.turn+1}`:`🤖 <b>${esc(nameOf(p))}</b> joga · turno ${g.turn+1}`;return;}
-  if(ST.mode==='aivai'){b.innerHTML=`🤖 <b>${esc(nameOf(p))}</b> joga · turno ${g.turn+1}`;return;}
-  if(ST.mode==='online'){b.innerHTML=ST.T?`<b>Sua vez</b> · turno ${g.turn+1}`:(ST.waitOpp?`Vez de <b>${esc(nameOf(1-ST.seat))}</b> · turno ${g.turn+1} <small>#${ON.n}</small>`:`Resolvendo… · turno ${g.turn+1}`);return;}
-  if(ST.mode==='local'){b.innerHTML=ST.T?`<b>Vez de ${esc(nameOf(ST.seat))}</b> · turno ${g.turn+1}`:`Resolvendo… · turno ${g.turn+1}`;return;}
-  b.innerHTML=ST.T?`<b>Sua vez</b> · turno ${g.turn+1}`:(ST.busy?(mine?'Resolvendo…':'🤖 IA pensando…'):`Turno ${g.turn+1}`);
+  if(ST.multi){if(ST.mode==='local')b.innerHTML=ST.T?`<b>Vez de ${esc(nameOf(ST.seat))}</b> · ${g.round()+1}º turno`:`Resolvendo… · ${g.round()+1}º turno`;else if(ST.mode==='online')b.innerHTML=ST.T?`<b>Sua vez</b> · ${g.round()+1}º turno`:(ST.waitOpp?`Vez de <b>${esc(nameOf(p))}</b> · ${g.round()+1}º turno`:`Resolvendo… · ${g.round()+1}º turno`);else b.innerHTML=ST.T?`<b>Sua vez</b> · ${g.round()+1}º turno`:`🤖 <b>${esc(nameOf(p))}</b> joga · ${g.round()+1}º turno`;return;}
+  if(ST.mode==='aivai'){b.innerHTML=`🤖 <b>${esc(nameOf(p))}</b> joga · ${g.round()+1}º turno`;return;}
+  if(ST.mode==='online'){b.innerHTML=ST.T?`<b>Sua vez</b> · ${g.round()+1}º turno`:(ST.waitOpp?`Vez de <b>${esc(nameOf(1-ST.seat))}</b> · ${g.round()+1}º turno <small>#${ON.n}</small>`:`Resolvendo… · ${g.round()+1}º turno`);return;}
+  if(ST.mode==='local'){b.innerHTML=ST.T?`<b>Vez de ${esc(nameOf(ST.seat))}</b> · ${g.round()+1}º turno`:`Resolvendo… · ${g.round()+1}º turno`;return;}
+  b.innerHTML=ST.T?`<b>Sua vez</b> · ${g.round()+1}º turno`:(ST.busy?(mine?'Resolvendo…':'🤖 IA pensando… · '+(g.round()+1)+'º turno'):`${g.round()+1}º turno de ${esc(nameOf(p))}`);
 }
 function tileEl(uid){return document.querySelector(`.tile[data-uid="${uid}"]`);}
 async function lunge(ev){
