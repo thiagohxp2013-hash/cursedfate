@@ -1333,7 +1333,8 @@ const SKINS=[
 GOLD.forEach(g=>SKINS.push({id:'sk_g_'+g[0],card:g[0],name:g[1]+(g[2]?' Dourada':' Dourado'),price:0,hide:true,gold:true}));
 // ---------- Evento Grand Attack (temporário): 15 missões lineares, 3 skins exclusivas
 const GA_START=Date.UTC(2026,11,9,15,0,0),GA_END=Date.UTC(2026,11,12,3,0,0); // abre qua 09/12 12h e fecha sáb 12/12 00h (Brasília); null = sem limite
-AVATARS.push(A('a_e_ga','🔷','Grande Ataque'),A('a_e_galinho','🐣','Galinho'),A('a_e_coelhoz','🐇','Coelho'),A('a_e_bacterio','🦠','Bacterio'));
+AVATARS.push(A('a_e_ga','🔷','Grande Ataque'),A('a_e_galinho','🐣','Galinho'),A('a_e_coelhoz','🐇','Coelho'),A('a_e_bacterio','🦠','Bacterio'),A('a_e_coruja','🦉','Madrugador'));
+const CODE_ICONS=['a_e_coruja'];
 TITLES.push({id:'t_og',name:'OG'},{id:'t_sopro',name:'Sopro do Tempo'},{id:'t_colecionador',name:'Colecionador de Exclusivas'});
 FRAMES.push({id:'f_ga',name:'Grande Ataque'});
 SKINS.push({id:'sk_slimeesp',card:'slime',name:'Slime Espadachin',price:0,hide:true,ga:true,mission:'ga05'},{id:'sk_coelhoz',card:'coelho',name:'Coelho Zumbi',price:0,hide:true,ga:true,mission:'ga10'},{id:'sk_gigantogalinho',card:'gigantoave',name:'Gigantogalinho',price:0,hide:true,ga:true,mission:'ga15'});
@@ -1377,6 +1378,7 @@ function itemHow(id){
  const t=TRACK.find(x=>x[1]===id);if(t)return 'Trilha de pontos: alcance '+t[0]+' pontos';
  const mk=id.startsWith('a_c_')?1:id.startsWith('f_c_')?3:id.startsWith('tx_')?5:-1;if(mk>=0){const cid=id.replace(/^(a_c_|f_c_|tx_)/,'');const it0=item(id);return 'Chegue a '+MARKS[mk][0]+' pontos com '+((it0&&(it0.cname||it0.name))||cid);}
  const it=item(id);if(it&&it.mast)return 'Chegue a '+MARKS[2][0]+' pontos com '+it.cname;
+ if(id==='a_e_coruja')return 'Código secreto';
  return '';
 }
 function rankOf(pts){let i=0;for(let k=0;k<RANKS.length;k++)if(pts>=RANKS[k][0])i=k;const cur=RANKS[i],nx=RANKS[i+1]||null;
@@ -1532,6 +1534,7 @@ function codeInfo(c){
  if(c.kind===1)return c.val>0?{txt:c.val+' moedas',coins:c.val}:null;
  if(c.kind===2){const id=IDS[c.val];return id&&CF_NAME(id)?{txt:'a carta '+CF_NAME(id),card:id}:null;}
  if(c.kind===3){const s=SKINS[c.val];return s?{txt:'a skin '+s.name,skin:s.id}:null;}
+ if(c.kind===4){const id=CODE_ICONS[c.val];const it=id&&item(id);return it?{txt:'o ícone '+it.name,icon:id}:null;}
  if(c.kind===9&&c.val===149)return{adm:true,txt:'acesso'};
  return null;
 }
@@ -1544,6 +1547,7 @@ async function redeemCode(p,raw){
  if(!Array.isArray(p.codes))p.codes=[];
  if(p.codes.includes(c.key))return{ok:false,msg:'Você já usou este código.'};
  if(info.card&&p.cards.includes(info.card))return{ok:false,msg:'Você já tem '+info.txt.replace('a carta ','')+'. O código não foi gasto.'};
+ if(info.icon&&Array.isArray(p.unlocked)&&p.unlocked.includes(info.icon))return{ok:false,msg:'Você já tem '+info.txt.replace('o ícone ','')+'. O código não foi gasto.'};
  if(info.skin&&p.skins.includes(info.skin))return{ok:false,msg:'Você já tem '+info.txt.replace('a skin ','')+'. O código não foi gasto.'};
  const db=DB();
  if(db){
@@ -1561,6 +1565,7 @@ async function redeemCode(p,raw){
  if(info.coins)p.coins+=info.coins;
  if(info.card&&!p.cards.includes(info.card))p.cards.push(info.card);
  if(info.skin&&!p.skins.includes(info.skin))p.skins.push(info.skin);
+ if(info.icon&&!p.unlocked.includes(info.icon))grant(p,info.icon);
  p.upd=Date.now();
  return{ok:true,msg:'Você ganhou '+info.txt+'!'};
 }
