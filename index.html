@@ -432,7 +432,7 @@ const D=[
 ['princesa','Princesa Tartaruga',[14,6,2,6,0,3],'Casco Real','Passiva','Recebe 3 de dano a menos de todos os ataques. Se receber Crítico ou Pequeno Crítico, perde esta habilidade pelo resto da partida.'],
 ['prime','Tartarugo Prime',[15,10,0,9,0,2],'Destino','Passiva','Se o personagem atacado tiver 8 ou mais de ☠️ Maldição, causa 2 de dano a mais nele.'],
 ['novato','Jovem Novato',[14,1,5,8,0,2],'Cura Mágica','Ativa','Uma vez por turno cura 1 de ❤️ de um dos seus personagens, exceto este.'],
-['curildo','Curildo',[15,2,2,7,0,0],'Anjo da Sorte','Ativa','Duas vezes por jogo pode ativar: se o próximo ataque do seu time (de qualquer personagem) não for ☠️ Maldição, causa Pequeno Crítico.'],
+['curildo','Curildo',[15,2,2,7,0,0],'Anjo da Sorte','Ativa','Duas vezes por jogo pode ativar: se o próximo ataque do seu time (de qualquer personagem) não for ☠️ Maldição, causa Pequeno Crítico (sem rolar os dados: não erra nem tira Crítico).'],
 ['velho','Tartarugo Velho',[15,8,4,8,0,2],'Velha Técnica','Passiva','Recebe 2 de dano a menos de ataques de ⚔️ Ataque e ✨ Magia.'],
 ['hipo','Hipopótamo Amaldiçoado',[17,4,0,4,8,8],'Auto Destruição','Passiva','Se esta carta ficar com 4 ou menos de ❤️ (ou for derrubada), é automaticamente morta e todos os personagens além dos seus recebem 3 de dano.'],
 ['vrar','Vrar',[16,8,1,4,8,10],'Analítico','Passiva','Para cada atributo do personagem atacado que for 0, causa 1 de dano a mais.'],
@@ -440,7 +440,7 @@ const D=[
 ['coelho','Coelho Maldito',[13,0,0,0,8,6],'Golpe Profundo','Ativa','Duas vezes por jogo, ao atacar, pode ativar: o personagem atacado neste turno recebe Sangramento.'],
 ['futuro','Jovem Futuro',[15,0,5,10,0,3],'Último Suporte','Ativa','Uma vez por jogo pode pular seu turno e usar: pelos próximos 3 turnos (contando este), todos os seus personagens recebem 2 de dano a menos.'],
 ['arqueiroe','Arqueiro Esqueleto',[12,0,7,0,8,8],'Golpe Envenenado','Passiva','Quando ataca com 🏹 Distância, o personagem atingido recebe Envenenamento.'],
-['brobos','Brobos, o Sapo',[14,1,0,10,5,5],'Heterocromia','Passiva','Quando ataca usando ☠️ Maldição causa Pequeno Crítico.'],
+['brobos','Brobos, o Sapo',[14,1,0,10,5,5],'Heterocromia','Passiva','Quando ataca usando ☠️ Maldição causa Pequeno Crítico (sem rolar os dados: não erra nem tira Crítico).'],
 ['atlas','Atlas',[14,1,8,3,7,9],'Coleta Cósmica','Passiva','Quando algum personagem morre, escolhe um dos seus personagens (exceto este) para receber 1 ponto de ⚔️, 🏹 ou ✨.'],
 ['gigantoave','Gigantoave',[14,9,2,3,1,0],'Montaria de Guerra','Ativa','Uma vez por partida, escolhe um dos seus personagens (exceto este) para ganhar 2 pontos de ⚔️.'],
 ['fazendeiro','Fazendeiro',[15,10,0,3,2,2],'Estacamento','Passiva','Não causa Crítico, mas ao rolar os dados, se cair 9 ou mais, causa Pequeno Crítico.'],
@@ -537,8 +537,8 @@ class Game{
   let pf,pn,ppc,pcr;
   if(a.id==='fazendeiro'){pf=1/36;pn=25/36;ppc=10/36;pcr=0;}
   else{pf=1/36;pcr=3/36;if(bomb||(a.id==='arqueiro'&&a.arqUntil>=this.round())) pf=6/36;pn=1-pf-pcr;ppc=0;}
-  if(a.id==='brobos'&&attr==='mald'){ppc+=pn;pn=0;}
-  if((luck||this.sorte[a.owner])&&attr!=='mald'){ppc+=pn;pn=0;}
+  if(a.id==='brobos'&&attr==='mald')return[0,0,1,0];
+  if((luck||this.sorte[a.owner])&&attr!=='mald')return[0,0,1,0];
   return[pf,pn,ppc,pcr];
  }
  exp(a,attr,t,bomb,luck){
@@ -650,7 +650,7 @@ class Game{
   const mb=this.has(p,'minhoca');
   if(mb&&!f.minhoca) out.push({t:'minhoca',label:'Dualidade',desc:'Troca duas estatísticas da Minhoca (1x por turno)',card:mb});
   const cu=this.has(p,'curildo');
-  if(cu&&cu.used<2&&!this.sorte[p]) out.push({t:'curildo',label:'Anjo da Sorte',desc:'O próximo ataque do seu time (de qualquer personagem, exceto ☠️) vira Pequeno Crítico (2x por jogo)',card:cu});
+  if(cu&&cu.used<2&&!this.sorte[p]) out.push({t:'curildo',label:'Anjo da Sorte',desc:'O próximo ataque do seu time (de qualquer personagem, exceto ☠️) vira Pequeno Crítico garantido, sem rolar dados (2x por jogo)',card:cu});
   const mg=this.has(p,'mago');
   if(mg&&mg.used<1&&foes.some(x=>x.burn===0)) out.push({t:'bola',label:'Bola de Fogo',desc:'Um inimigo recebe Queimadura (1x por jogo)',card:mg});
   const m2=this.has(p,'magoe');
@@ -880,12 +880,18 @@ class Game{
    const yes=yield* this.ask(p,{k:'edu',card:c});
    if(!yes)c.noArm=true;
   }
-  let r1=Math.floor(this.rng()*6)+1,r2=Math.floor(this.rng()*6)+1,r=r1+r2;
+  const forcePc=(this.sorte[p]&&attr!=='mald')||(n==='brobos'&&attr==='mald');   // Pequeno Crítico garantido: não rola dados
+  let r1=0,r2=0,r=0;
+  if(!forcePc){
+  r1=Math.floor(this.rng()*6)+1;r2=Math.floor(this.rng()*6)+1;r=r1+r2;
   if(this.diceHook){const fr=this.diceHook(p,c,attr,f,r);if(fr>=2&&fr<=12){r=fr;r1=Math.floor(r/2);r2=r-r1;}}
-  if(this.rec)this.emit({t:'roll',p,a:r1,b:r2,sum:r,u:c.uid,tu:f.uid,attr,txt:`🎲 ${this.nm(c)} rola ${r1}+${r2} = ${r}`});
+  }
+  if(forcePc){if(this.rec)this.msg(`${n==='brobos'&&attr==='mald'?'🎯':'🍀'} Pequeno Crítico garantido: ${this.nm(c)} não rola os dados`,{uid:c.uid,kind:'buff',txt:'⭐'});}
+  else if(this.rec)this.emit({t:'roll',p,a:r1,b:r2,sum:r,u:c.uid,tu:f.uid,attr,txt:`🎲 ${this.nm(c)} rola ${r1}+${r2} = ${r}`});
   const bomb=n==='arqueiro'&&c.arqUntil>=this.round();
   let cls;
-  if(r===2||(bomb&&r<=4))cls='fail';
+  if(forcePc)cls='pc';
+  else if(r===2||(bomb&&r<=4))cls='fail';
   else if(n==='fazendeiro')cls=r>=9?'pc':'norm';
   else if(r>=11)cls='crit';
   else cls='norm';
@@ -2050,6 +2056,7 @@ function rulesHTML(){
   <p><b>Partida:</b> 3 cartas por jogador, em turnos. Cada turno = 1 ataque (ou uma habilidade que pule o turno). Vence quem deixar o adversário sem cartas vivas.</p>
   <p><b>Dano:</b> Ataque, Distância ou Magia: seu atributo − o mesmo atributo do alvo (mín. 0). Maldição: sua Maldição − Resistência do alvo. A Resistência só reduz Maldição.</p>
   <p><b>Dados (2d6):</b> 2 = falha crítica (você perde 3 ❤️). 11–12 = crítico: dano = atributo + 3, ignora defesas e reduções. 3–10 = normal.</p>
+  <p><b>Pequeno Crítico garantido</b> (Anjo da Sorte, Heterocromia do Brobos): o ataque <b>não rola os dados</b>, então não erra nem vira Crítico.</p>
   <p><b>Pequeno Crítico:</b> ignora a defesa do alvo (dano = atributo, sem o +3) e, como o Crítico, ignora reduções de dano e reações de habilidades (Anjo, Leo, Ella, Casco Real etc.). Buffs de dano ainda valem.</p>
   <p><b>Habilidades ativas:</b> use antes de atacar, no seu turno (salvo exceção da carta).</p>
   <p><b>Status:</b> 🔥 Queimadura: 2 de dano ao atacar (3x) · 🔥 Queimadura Leve: 1 de dano ao atacar (3x) · 🩸 Sangramento 1/2/3 no fim do turno · ☠️ Veneno 1 ao atacar até tirar crítico · ⚡ Paralisia impede de atacar.</p>
@@ -2916,7 +2923,7 @@ function coachHTML(){
       if(r.ty==='free')t=(n===1?'O Coelho Maldito usou <b>Golpe Profundo</b> e o Mago está <b>🩸 sangrando</b>: perde ❤️ no fim dos turnos. Hora do troco! Toque em <b>⚡ Habilidades</b> e use a <b>Bola de Fogo</b> no <b>Curildo</b>. Essa habilidade o Mago ativa quando quiser, 1x por jogo.':'Use ⚡ Habilidades.');
       else if(n===0)t='Vamos lá! Toque no <b>Guerreiro</b>: só ele funciona agora. Vou te mostrar o <b>crítico</b>.';
       else if(n===1)t='Queimado! Agora toque no <b>Mago</b> para atacar o <b>Coelho Maldito</b> com Magia.';
-      else if(n===2)t='O Curildo usou o <b>Anjo da Sorte</b>: o ataque dele virou <b>Pequeno Crítico</b> (ignora defesa, mas sem o +3), e ele se queimou ao atacar. Agora toque no <b>Arqueiro</b>.';
+      else if(n===2)t='O Curildo usou o <b>Anjo da Sorte</b>: o ataque dele virou <b>Pequeno Crítico garantido</b>: sem rolar dados, ignora a defesa (sem o +3), e ele se queimou ao atacar. Agora toque no <b>Arqueiro</b>.';
     }else{
       t='💥 <b>FALHA CRÍTICA!</b> O Coelho tirou <b>2</b> nos dados: <b>perde 3 ❤️</b> e erra o ataque. Isso pode acontecer com você também! Agora o treino é <b>seu</b>: escolha qualquer carta, atributo e alvo. Prometo que você não vai errar, e se apertar eu dou um jeito. Derrote o Coelho e o Curildo. Dica: toque no <b>ⓘ</b> para ler habilidades.';
     }
