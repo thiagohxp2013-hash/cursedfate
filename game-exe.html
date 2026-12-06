@@ -1619,6 +1619,7 @@ const newsV=()=>Date.now()>=NEWS_T?'11.5':'11.1';
 function newsNew(){try{return localStorage.getItem('cf_news')!==newsV();}catch(e){return false;}}
 function newsHTML(){
   return `<div class="newsb"><h3>📰 Novidades</h3>
+  ${Date.now()<Date.UTC(2026,11,12,9,0,0)?`<div class="nw" style="border:1px solid #c9b3ff;border-radius:10px;padding:8px;margin:6px 0"><b>📅 Atualização 12 chega dia 12/12 às 6h</b><p>Horário de Brasília. 🌿 O <b>evento do Druida dura só 24 horas</b>, começando no lançamento: vença as 4 missões do evento nesse prazo para ganhar o Druida antes de todo mundo.</p></div>`:''}
   <h4 style="margin:10px 0 4px;color:#c9b3ff;font-size:14px">🔷 Atualização 11.5 · Grand Attack</h4>
   <div class="nw"><b>🔷 Evento Grand Attack</b><p>Evento temporário na aba Missões, com 15 missões em sequência: vença uma para liberar a próxima. São 3 capítulos de 5 missões, e cada um termina com uma skin exclusiva.<br><b>Abre quarta, 09/12, às 12h e fecha sábado, 12/12, à 00h</b> (horário de Brasília).</p></div>
   <div class="nw"><b>🎨 3 skins exclusivas</b><p>Slime Espadachin, Coelho Zumbi e Gigantogalinho.</p></div>
