@@ -1488,7 +1488,6 @@ function fix(p){
  if(!p.fr||typeof p.fr!=='object')p.fr={};
  if(typeof p.tp!=='number')p.tp=0;
  if(typeof p.packs!=='number')p.packs=0;
- if(typeof p.trkn!=='number'&&Array.isArray(p.unlocked)){p.trkn=0;checkTrack(p);p.upd=Date.now();}
  {const M={sk_gigantoave:'sk_anjo',sk_slime:'sk_valentina'};p.skins=p.skins.map(x=>M[x]||x).filter((x,i,a)=>a.indexOf(x)===i);for(const k of Object.keys(p.skin))if(M[p.skin[k]]||p.skin[k]==='sk_slime'||p.skin[k]==='sk_gigantoave')delete p.skin[k];}
  if(!p.mig){p.mig=10;
   for(const id in (p.missions||{})){const r=p.missions[id];if(!r||!r.done)continue;
@@ -1510,6 +1509,7 @@ function fix(p){
     ids.forEach(id=>{p.cp[id]=(p.cp[id]||0)+base+(rem-->0?1:0);});
     const notes=Array.isArray(p.cpnote)?p.cpnote:[];for(const id of ids)for(const m of claimMarks(p,id))notes.push(m);p.cpnote=notes;p.padj=0;}}
   syncPts(p);p.upd=Date.now();}
+ if(typeof p.trkn!=='number'&&Array.isArray(p.unlocked)){p.trkn=0;checkTrack(p);p.upd=Date.now();}
  if(!p.mig3&&p.cpm){p.mig3=1;for(const g of GOLD)if((p.cpm[g[0]]||0)>=5&&!p.skins.includes('sk_g_'+g[0]))p.skins.push('sk_g_'+g[0]);p.upd=Date.now();}
  return p;
 }
@@ -2426,7 +2426,7 @@ async function startBattle(t0,t1,seat){
 function updateBanner(){const b=$('#banner');if(!b)return;const g=ST.game;if(!g)return;
   if(ST.over){b.textContent='Fim de jogo';return;}
   const p=g.turn%g.N;const mine=p===ST.seat;
-  if(ST.multi){if(ST.mode==='local')b.innerHTML=ST.T?`<b>Vez de ${esc(nameOf(ST.seat))}</b> · ${g.round()+1}º turno`:`Resolvendo… · ${g.round()+1}º turno`;else if(ST.mode==='online')b.innerHTML=ST.T?`<b>Sua vez</b> · ${g.round()+1}º turno`:(ST.waitOpp?`Vez de <b>${esc(nameOf(p))}</b> · ${g.round()+1}º turno`:`Resolvendo… · ${g.round()+1}º turno`);else b.innerHTML=ST.T?`<b>Sua vez</b> · ${g.round()+1}º turno`:`🤖 <b>${esc(nameOf(p))}</b> joga · ${g.round()+1}º turno`;return;}
+  if(ST.multi){if(ST.mode==='local')b.innerHTML=ST.T?`<b>Vez de ${esc(nameOf(ST.seat))}</b> · ${g.round()+1}º turno`:`Resolvendo… · ${g.round()+1}º turno`;else if(ST.mode==='online')b.innerHTML=ST.T?`<b>Sua vez</b> · ${g.round()+1}º turno`:(ST.waitOpp?`Vez de <b>${esc(nameOf(p))}</b> · ${g.round()+1}º turno`:`Resolvendo… · ${g.round()+1}º turno`);else b.innerHTML=ST.T?`<b>Sua vez</b> · ${g.round()+1}º turno`:(p===ST.seat?`Sua vez · ${g.round()+1}º turno`:`🤖 <b>${esc(nameOf(p))}</b> joga · ${g.round()+1}º turno`);return;}
   if(ST.mode==='aivai'){b.innerHTML=`🤖 <b>${esc(nameOf(p))}</b> joga · ${g.round()+1}º turno`;return;}
   if(ST.mode==='online'){b.innerHTML=ST.T?`<b>Sua vez</b> · ${g.round()+1}º turno`:(ST.waitOpp?`Vez de <b>${esc(nameOf(1-ST.seat))}</b> · ${g.round()+1}º turno <small>#${ON.n}</small>`:`Resolvendo… · ${g.round()+1}º turno`);return;}
   if(ST.mode==='local'){b.innerHTML=ST.T?`<b>Vez de ${esc(nameOf(ST.seat))}</b> · ${g.round()+1}º turno`:`Resolvendo… · ${g.round()+1}º turno`;return;}
