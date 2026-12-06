@@ -1297,6 +1297,8 @@ const STARTERS=['velho','prime','vrar','mineiro','guerreiro','fazendeiro','slime
 const SHOP_CARDS={guardi:1600,leo:1500,ella:1450,princesa:1300,tim:750,atlas:650,brobos:450,edu:300,valentina:250};
 // preço previsto do Druida quando chegar à loja (ainda só pelo evento): entrar em SHOP_CARDS no lançamento
 const DRUIDA_SHOP=800;
+const DRUIDA_SHOP_T0=Date.UTC(2026,11,14,9,0,0); // chega à loja segunda 14/12 às 6h (Brasília)
+Object.defineProperty(SHOP_CARDS,'druida',{enumerable:true,get(){return Date.now()>=DRUIDA_SHOP_T0?DRUIDA_SHOP:0;}});
 const MIG_COINS=400; // bônus único de veterano ao migrar para a v12
 const CAMPAIGN={m6:'morte',m7:'magoe',m8:'salamandra',m24:'futuro',m36:'gobe'};
 const COIN={'Fácil':15,'Médio':30,'Difícil':50,'Lendária':150};
@@ -1672,7 +1674,7 @@ function addPlayMin(){const p=me();if(!p||p.guest)return;p.tp=(p.tp||0)+1;saveLo
 function fmtTime(m){m=Math.floor(+m||0);return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min';}
 function cardHow(id){
  if(SHOP_CARDS[id])return 'Loja: '+SHOP_CARDS[id]+' moedas';
- if(id==='druida')return 'Evento do Druida: vença as 4 missões em 24h';
+ if(id==='druida')return Date.now()<EARLY_T0+EARLY_MS?'Evento do Druida: vença as 4 missões em 24h':'Chega à loja em 14/12, às 6h';
  for(const k in CAMPAIGN)if(CAMPAIGN[k]===id){const m=MISSIONS.find(x=>x.id===k);return 'Campanha: missão '+(m?m.name:k);}
  return '';
 }
@@ -2007,7 +2009,7 @@ function tileHTML(snap,c,o){
 }
 function allCards(){return ST.mode==='aivai'||ST.kind==='custom';}
 // cartas ainda não liberadas: a IA não as escolhe (Tim antes da loja; Druida até o evento)
-function hiddenIdx(){const h=[IDS.indexOf('druida')];if(!(PF.SHOP_CARDS.tim>0))h.push(IDS.indexOf('tim'));return h.filter(i=>i>=0);}
+function hiddenIdx(){const h=PF.SHOP_CARDS.druida>0?[]:[IDS.indexOf('druida')];if(!(PF.SHOP_CARDS.tim>0))h.push(IDS.indexOf('tim'));return h.filter(i=>i>=0);}
 function ownIdx(){return IDS.map((_,i)=>i).filter(i=>allCards()||PF.hasCard(ST.me,IDS[i]));}
 function isOwn(id){return allCards()||PF.hasCard(ST.me,id);}
 function libTile(id,o){
@@ -2082,13 +2084,18 @@ function render(){const _fx=document.getElementById('fx');if(_fx&&ST.screen!=='b
   syncMusic();
 }
 const NEWS_T=Date.UTC(2026,11,4,22,0,0);// 04/12/2026 19:00 (Brasília): entra a atualização 11.2
-const newsV=()=>'12c';
+const newsV=()=>'12d';
 function newsNew(){try{return localStorage.getItem('cf_news')!==newsV();}catch(e){return false;}}
 function newsHTML(){
   return `<div class="newsb"><h3>📰 Novidades</h3>
-  ${Date.now()<Date.UTC(2026,11,12,9,0,0)?`<div class="nw" style="border:1px solid #c9b3ff;border-radius:10px;padding:8px;margin:6px 0"><b>📅 Atualização 12 chega dia 12/12 às 6h</b><p>Horário de Brasília. 🌿 O <b>evento do Druida dura só 24 horas</b>, começando no lançamento: vença as 4 missões do evento nesse prazo para ganhar o Druida antes de todo mundo.</p></div>`:''}
+  ${Date.now()<Date.UTC(2026,11,12,9,0,0)?`<div class="nw" style="border:1px solid #c9b3ff;border-radius:10px;padding:8px;margin:6px 0"><b>📅 Atualização 12 chega dia 12/12 às 6h</b><p>Horário de Brasília. 🌿 O <b>evento do Druida dura 24 horas</b>: começa no lançamento (sábado, 6h) e termina no domingo, às 6h. Vença as 4 missões do evento nesse prazo para ganhar o Druida antes de todo mundo. Na segunda, 14/12, às 6h ele chega à loja por 800 moedas.</p></div>`:''}
   <h4 style="margin:10px 0 4px;color:#c9b3ff;font-size:14px">🆕 Atualização 12</h4>
-  <div class="nw"><b>👥 VS Múltiplo</b><p>Novos modos: 3 jogadores, 4 todos contra todos e 4 em 2 times, contra bots.</p></div>
+  <div class="nw"><b>🌿 Druida</b><p>Nova carta com a <b>Conexão Animal</b>: animais da equipe (🐾) causam +1 de dano. Evento de 24 horas no lançamento (sábado 6h até domingo 6h) e, a partir de segunda, 14/12, às 6h, na loja por 800 moedas.</p></div>
+  <div class="nw"><b>🦆 Missões com Tim e Pato e Druida</b><p>7 missões principais novas, entre elas <b>Bixos do Tim</b>, com títulos e ícones exclusivos. Várias missões antigas tiveram a dificuldade reclassificada pelo novo balanceamento.</p></div>
+  <div class="nw"><b>🛒 Loja</b><p>Preços das cartas revistos: Guardi 1600, Leo 1500, Ella 1450, Princesa Tartaruga 1300, Tim e Pato 750, Atlas 650, Brobos 450, Edu 300 e Valentina 250.</p></div>
+  <div class="nw"><b>🎨 Novas skins</b><p>Doutor Tim e Pato o Ornitorrinco, Guerreiro Esqueleto Real e <b>Tobias, o Cachorro</b> (Edu, 250 moedas).</p></div>
+  <div class="nw"><b>🎁 Bônus de veterano</b><p>Quem já jogava recebe as recompensas da trilha de pontos e dos personagens pelo que já tinha, mais 400 moedas pelo novo valor das moedas.</p></div>
+  <div class="nw"><b>👥 VS Múltiplo</b><p>Novos modos: 3 jogadores, 4 todos contra todos e 4 em 2 times, contra bots. Os pontos dependem da colocação: o 1º ganha e os últimos perdem. Cartas veteranas ganham menos e perdem mais.</p></div>
   <div class="nw"><b>📈 Trilha de pontos e ranks</b><p>Cada personagem tem seus próprios pontos, com marcos, e a pontuação da conta é a soma deles. A trilha no menu mostra os ranks: Bronze, Prata (500), Ouro (1000), Platina (2000), Diamante (3000), Mestre (4000) e Lenda (5000). Derrotas tiram 1 ou 2 pontos.</p></div>
   <div class="nw"><b>🎁 Pacotes</b><p>Os Pacotes Cursed Fate são ganhos na trilha de pontos e também diariamente. Missões não dão mais pacote.</p></div>
   <div class="nw"><b>✨ Skins douradas e molduras</b><p>Skins douradas de todos os personagens, liberadas no marco de 100 pontos. Molduras detalhadas e distintas, à venda na loja.</p></div>
