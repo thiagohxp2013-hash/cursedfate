@@ -2078,11 +2078,16 @@ function render(){const _fx=document.getElementById('fx');if(_fx&&ST.screen!=='b
   syncMusic();
 }
 const NEWS_T=Date.UTC(2026,11,4,22,0,0);// 04/12/2026 19:00 (Brasília): entra a atualização 11.2
-const newsV=()=>'12b';
+const newsV=()=>'12c';
 function newsNew(){try{return localStorage.getItem('cf_news')!==newsV();}catch(e){return false;}}
 function newsHTML(){
   return `<div class="newsb"><h3>📰 Novidades</h3>
-  <div class="nw" style="border:1px solid #c9b3ff;border-radius:10px;padding:8px;margin:6px 0"><b>📅 Atualização 12 chega dia 12/12 às 6h</b><p>Horário de Brasília. 🌿 O <b>evento do Druida dura só 24 horas</b>, começando no lançamento: vença as 4 missões do evento nesse prazo para ganhar o Druida antes de todo mundo.</p></div>
+  <h4 style="margin:10px 0 4px;color:#c9b3ff;font-size:14px">🔷 Atualização 11.5 · Grand Attack</h4>
+  <div class="nw"><b>🔷 Evento Grand Attack</b><p>Evento temporário na aba Missões, com 15 missões em sequência: vença uma para liberar a próxima. São 3 capítulos de 5 missões, e cada um termina com uma skin exclusiva.<br><b>Abre quarta, 09/12, às 12h e fecha sábado, 12/12, à 00h</b> (horário de Brasília).</p></div>
+  <div class="nw"><b>🎨 3 skins exclusivas</b><p>Slime Espadachin, Coelho Zumbi e Gigantogalinho.</p></div>
+  <div class="nw"><b>🎁 Prêmios pelo caminho</b><p>Moedas, os ícones 🔷 Grande Ataque, 🐣 Galinho, 🐇 Coelho e 🦠 Bacterio, os títulos OG, Sopro do Tempo e Colecionador de Exclusivas, e a moldura Grande Ataque.</p></div>
+  <div class="nw"><b>🔢 Turnos por jogador</b><p>Agora cada jogador conta os próprios turnos: o seu primeiro turno e o primeiro turno do adversário.</p></div>
+    <div class="nw" style="border:1px solid #c9b3ff;border-radius:10px;padding:8px;margin:6px 0"><b>📅 Atualização 12 chega dia 12/12 às 6h</b><p>Horário de Brasília. 🌿 O <b>evento do Druida dura só 24 horas</b>, começando no lançamento: vença as 4 missões do evento nesse prazo para ganhar o Druida antes de todo mundo.</p></div>
   <h4 style="margin:10px 0 4px;color:#c9b3ff;font-size:14px">🆕 Atualização 12</h4>
   <div class="nw"><b>👥 VS Múltiplo</b><p>Novos modos: 3 jogadores, 4 todos contra todos e 4 em 2 times, contra bots.</p></div>
   <div class="nw"><b>📈 Trilha de pontos e ranks</b><p>Cada personagem tem seus próprios pontos, com marcos, e a pontuação da conta é a soma deles. A trilha no menu mostra os ranks: Bronze, Prata (500), Ouro (1000), Platina (2000), Diamante (3000), Mestre (4000) e Lenda (5000). Derrotas tiram 1 ou 2 pontos.</p></div>
