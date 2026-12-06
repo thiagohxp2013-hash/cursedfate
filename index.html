@@ -1615,11 +1615,16 @@ function render(){const _fx=document.getElementById('fx');if(_fx&&ST.screen!=='b
   syncMusic();
 }
 const NEWS_T=Date.UTC(2026,11,4,22,0,0);// 04/12/2026 19:00 (Brasília): entra a atualização 11.2
-const newsV=()=>Date.now()>=NEWS_T?'11.2':'11.1';
+const newsV=()=>Date.now()>=NEWS_T?'11.5':'11.1';
 function newsNew(){try{return localStorage.getItem('cf_news')!==newsV();}catch(e){return false;}}
 function newsHTML(){
   return `<div class="newsb"><h3>📰 Novidades</h3>
-  ${Date.now()>=NEWS_T?`<h4 style="margin:10px 0 4px;color:#c9b3ff;font-size:14px">🆕 Atualização 11.2</h4>
+  <h4 style="margin:10px 0 4px;color:#c9b3ff;font-size:14px">🔷 Atualização 11.5 · Grand Attack</h4>
+  <div class="nw"><b>🔷 Evento Grand Attack</b><p>Evento temporário na aba Missões, com 15 missões em sequência: vença uma para liberar a próxima. São 3 capítulos de 5 missões, e cada um termina com uma skin exclusiva.<br><b>Abre quarta, 09/12, às 12h e fecha sábado, 12/12, à 00h</b> (horário de Brasília).</p></div>
+  <div class="nw"><b>🎨 3 skins exclusivas</b><p>Slime Espadachin, Coelho Zumbi e Gigantogalinho.</p></div>
+  <div class="nw"><b>🎁 Prêmios pelo caminho</b><p>Moedas, os ícones 🔷 Grande Ataque, 🐣 Galinho, 🐇 Coelho e 🦠 Bacterio, os títulos OG, Sopro do Tempo e Colecionador de Exclusivas, e a moldura Grande Ataque.</p></div>
+  <div class="nw"><b>🔢 Turnos por jogador</b><p>Agora cada jogador conta os próprios turnos: o seu primeiro turno e o primeiro turno do adversário.</p></div>
+    ${Date.now()>=NEWS_T?`<h4 style="margin:10px 0 4px;color:#c9b3ff;font-size:14px">🆕 Atualização 11.2</h4>
   <div class="nw"><b>🎨 Skins corrigidas</b><p>Cada jogador vê só as próprias skins: elas não aparecem mais para quem não as tem, como no ranking. Nas partidas online, a sua skin aparece para o oponente e a dele para você.</p></div>
   <div class="nw"><b>🦆 Tim e Pato buffado</b><p>A Distância dele aumentou de 5 para 6.</p></div>
   <div class="nw"><b>⚡ Lag corrigido</b><p>O VS não demora mais para carregar e o modo online ficou mais estável com conexão ruim.</p></div>
