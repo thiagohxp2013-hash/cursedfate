@@ -428,7 +428,7 @@ const D=[
 ['mago','Mago',[15,2,2,9,4,4],'Bola de Fogo','Ativa','Uma vez por jogo, no seu turno e antes de atacar (sem gastar o turno), pode ativar: um inimigo à sua escolha recebe Queimadura.'],
 ['goblin','Goblin',[15,2,2,2,2,2],'Adaptabilidade','Passiva','Quando invocado, escolhe uma estatística desta carta (exceto ❤️) para subir em 6.'],
 ['salamandra','Salamandra Amaldiçoada',[17,0,4,4,10,8],'Aura Amaldiçoada','Passiva','Todos os seus personagens, exceto este, ganham +2 ☠️ Maldição enquanto esta carta estiver viva.'],
-['guerreiroe','Guerreiro Esqueleto',[12,7,0,0,7,8],'Fúria de Cortes','Ativa','No seu turno pode trocar 2 de ❤️ para atacar 2 vezes em um turno com esta carta.'],
+['guerreiroe','Guerreiro Esqueleto',[12,7,0,0,7,8],'Fúria de Cortes','Ativa','No seu turno, ao atacar, paga 2 de ❤️ e escolhe: atacar 2 vezes neste turno OU fazer 1 ataque que é Pequeno Crítico garantido (sem rolar dados).'],
 ['princesa','Princesa Tartaruga',[15,5,2,6,0,3],'Casco Real','Passiva','Recebe 3 de dano a menos de todos os ataques. Se receber Crítico ou Pequeno Crítico, perde esta habilidade pelo resto da partida.'],
 ['prime','Tartarugo Prime',[15,10,0,9,0,2],'Destino','Passiva','Se o personagem atacado tiver 8 ou mais de ☠️ Maldição, causa 2 de dano a mais nele.'],
 ['novato','Jovem Novato',[15,1,5,8,0,2],'Cura Mágica','Ativa','Uma vez por turno cura 1 de ❤️ de um dos seus personagens, exceto este.'],
@@ -439,7 +439,7 @@ const D=[
 ['leo','Leo, o Pássaro',[13,8,8,0,0,5],'Agilidade','Ativa','Uma vez por jogo, ao receber um ataque, pode ignorar o dano (não vale contra Crítico ou Pequeno Crítico). Não funciona se Leo estiver com algum status negativo (Queimado, Sangrando, Envenenado ou Paralisado).'],
 ['coelho','Coelho Maldito',[14,0,0,0,8,6],'Golpe Profundo','Ativa','Duas vezes por jogo, ao atacar, pode ativar: o personagem atacado neste turno recebe Sangramento.'],
 ['futuro','Jovem Futuro',[15,0,5,10,0,3],'Último Suporte','Ativa','Uma vez por jogo pode pular seu turno e usar: pelos próximos 3 turnos (contando este), todos os seus personagens recebem 2 de dano a menos.'],
-['arqueiroe','Arqueiro Esqueleto',[12,0,7,0,8,8],'Golpe Envenenado','Passiva','Quando ataca com 🏹 Distância, o personagem atingido recebe Envenenamento.'],
+['arqueiroe','Arqueiro Esqueleto',[12,0,7,0,8,8],'Última Flechada','Passiva e Ativa','Passiva: quando ataca com 🏹 Distância, o personagem atingido recebe Envenenamento. Ativa (1x por jogo): ao atacar com 🏹, o ataque é Pequeno Crítico garantido (sem rolar dados) e envenena, mas o Arqueiro se sacrifica depois.'],
 ['brobos','Brobos, o Sapo',[14,1,0,10,5,5],'Heterocromia','Passiva','Quando ataca usando ☠️ Maldição causa Pequeno Crítico (sem rolar os dados: não erra nem tira Crítico).'],
 ['atlas','Atlas',[14,1,8,3,7,9],'Coleta Cósmica','Passiva','Quando algum personagem morre, escolhe um dos seus personagens (exceto este) para receber 1 ponto de ⚔️, 🏹 ou ✨.'],
 ['gigantoave','Gigantoave',[14,9,2,3,1,0],'Montaria de Guerra','Ativa','Uma vez por partida, escolhe um dos seus personagens (exceto este) para ganhar 2 pontos de ⚔️.'],
@@ -449,12 +449,12 @@ const D=[
 ['slime','Slime Alfa',[17,1,1,9,8,4],'Crescer','Passiva','Sempre que esta carta mata outra do oponente, ganha 3 ❤️.'],
 ['morte','Morte',[16,1,7,8,0,9],'Segunda Chance','Ativa','Uma vez por jogo, escolhe uma carta morta com 0 de ☠️ Maldição (também do oponente) e a coloca no seu campo com apenas 1 ❤️.'],
 ['anjo','Anjo da Luz',[17,3,3,3,3,3],'Proteção Angelical','Ativa','Quando outra carta for receber um ataque, pode redirecionar o dano para esta carta, recalculando a resistência. Não vale contra Crítico ou Pequeno Crítico.'],
-['minhoca','Minhoca Bipolar',[13,0,8,2,0,4],'Dualidade','Ativa','Uma vez por turno pode trocar uma das estatísticas desta carta por outra desta carta, exceto ❤️. Uma vez por jogo, ao ser atacada, pode trocar 🛡️ por outra estatística só durante aquele ataque.'],
+['minhoca','Minhoca Bipolar',[13,0,8,1,0,4],'Dualidade','Ativa','Uma vez por turno pode trocar uma das estatísticas desta carta por outra desta carta, exceto ❤️. Uma vez por jogo, ao ser atacada, pode trocar 🛡️ por outra estatística só durante aquele ataque.'],
 ['jane','Jane, a Gata',[13,2,9,2,0,3],'Arremeço Felino','Ativa','Se algum aliado for derrotado, pode ativar: causa 4 de dano a mais usando 🏹 por um turno. Só reativa quando outro aliado for derrotado.'],
 ['mineiro','Mineiro',[15,8,10,1,1,1],'Picareta Aerodinâmica','Ativa','Uma vez por jogo, escolhe um personagem: ele ganha Sangramento. Passa o turno em seguida. Esta carta não pode mais atacar com 🏹 Distância.'],
 ['guardi','Guardi Pedras',[17,0,7,9,8,9],'Aura Mística','Passiva','Quando esta carta ficar com 4 ou menos de ❤️ (inclusive se for derrubada), escolhe uma carta e ela fica Envenenada.'],
-['magoe','Mago Esqueleto',[12,0,0,7,7,8],'Explosão de Sacrifício','Ativa','No seu turno pode sacrificar todo o ❤️ restante desta carta; todos os personagens dos oponentes recebem 3 de dano.'],
-['gobe','Goblin Esqueleto',[12,0,0,0,7,8],'Próximo no Legado','Passiva','Quando um aliado for derrotado, escolhe um atributo dele (exceto ❤️). Esta carta passa a ter esse valor nesse atributo, se for maior que o atual.'],
+['magoe','Mago Esqueleto',[12,0,0,7,7,8],'Explosão de Sacrifício','Ativa','No seu turno pode sacrificar todo o ❤️ restante desta carta; todos os personagens dos oponentes recebem 1 de dano e ficam Queimados Levemente.'],
+['gobe','Goblin Esqueleto',[12,0,0,0,7,8],'Próximo no Legado','Passiva','Quando um aliado for derrotado, escolhe um atributo dele (exceto ❤️). Esta carta passa a ter esse valor nesse atributo, se for maior que o atual. Além disso, uma vez por jogo, pode redirecionar para si um ataque normal (que não seja Crítico nem Pequeno Crítico) feito contra um aliado.'],
 ['alves','Alves, o Vendedor Mágico',[14,0,2,8,5,2],'Equipamento Encantado','Ativa','Uma vez por turno, escolhe 1 dos seus personagens com 1 ou mais de 🛡️: ele perde 1 de 🛡️ e o próximo ataque do seu time causa 2 de dano a mais.'],
 ['cresciboca','Cresciboca',[15,1,4,8,9,1],'Aumento de Massa','Passiva','Sempre que algum dos seus personagens mata outra carta, escolhe 1 dos seus personagens para ganhar 2 ❤️.'],
 ['ella','Ella, a Dragõa',[15,7,0,9,2,7],'Guarda Flamejante','Ativa','Uma vez por jogo, quando outra carta for receber um ataque, pode diminuir o dano em 3 e o atacante é Queimado Levemente. Não vale contra Crítico ou Pequeno Crítico.'],
@@ -462,6 +462,7 @@ const D=[
 ['tim','Tim e Pato',[16,6,5,2,2,2],'Obrigado em Dobro','Passiva','Se você atacar com essa carta, ataque novamente usando um atributo diferente em um oponente diferente.'],
 ['druida','Druida',[17,1,5,8,1,8],'Conexão Animal','Passiva','Personagens que são animais na sua equipe causam 1 de dano a mais com qualquer ataque.']
 ];
+const SKELS={guerreiroe:'atq',arqueiroe:'dist',magoe:'mag',gobe:'mald'};
 const ANIMALS=['salamandra','princesa','hipo','leo','coelho','brobos','gigantoave','edu','minhoca','jane','alves','cresciboca'];
 const DATA={}, IDS=[];
 D.forEach((r,i)=>{DATA[r[0]]={id:r[0],name:r[1],v:r[2],ab:r[3],ty:r[4],tx:r[5],img:String(i+1).padStart(2,'0')+'.webp'};IDS.push(r[0]);});
@@ -530,6 +531,7 @@ class Game{
   else if(n==='jane'&&a.armed&&!a.noArm&&attr==='dist') buff+=4;
   if(ANIMALS.includes(a.id)&&this.has(a.owner,'druida')) buff+=1;
   buff+=this.alves[a.owner];
+  if(a.ultB&&attr==='dist')buff+=4;
   let t=base+buff;
   if(cls==='norm') t=Math.max(0,t-this.reduction(d,attr));
   return t;
@@ -554,7 +556,7 @@ class Game{
  }
  preview(a,attr,t,mods){
   mods=mods||{};
-  const bomb=!!mods.bomb,luck=!!mods.luck;
+  const bomb=!!mods.bomb,luck=!!mods.luck||!!mods.ultima||!!mods.furiapc;
   let save;if(bomb){save=a.arqUntil;a.arqUntil=this.round();}
   const probs=this.classProbs(a,attr,bomb,luck);
   const r={norm:this.dmg(a,t,attr,'norm'),pc:this.dmg(a,t,attr,'pc'),crit:this.dmg(a,t,attr,'crit'),probs,
@@ -576,6 +578,7 @@ class Game{
   switch(req.k){
    case 'redirect': return req.dAnjo<req.d-1&&req.anjo.hp>req.dAnjo;
    case 'leo': return req.d>=5||req.d>=req.card.hp;
+   case 'gredir': return req.d-req.dG>=3&&req.card.hp>req.dG;
    case 'minhocaR':{const o=req.options[0];return (req.d-o.d2>=2)?o.ki+'|'+o.kj:null;}
    case 'ella': return req.d>=4;
    case 'edu': return true;
@@ -609,6 +612,7 @@ class Game{
  *die(c){
   c.alive=false;c.hp=Math.min(c.hp,0);this.dead.push(c);const p=c.owner;
   this.msg(`💀 ${this.nm(c)} foi derrotado!`,{uid:c.uid,kind:'die'});
+  if(SKELS[c.id])for(const x of this.alive(p)){if(x!==c&&SKELS[x.id]){x.s[SKELS[x.id]]+=1;this.msg(`🦴 ${this.nm(x)} ganha +1 ${ICON[SKELS[x.id]]}`,{uid:x.uid,kind:'buff',txt:'+1'+ICON[SKELS[x.id]]});}}
   if(c.id==='hipo'){this.msg(`💥 Auto Destruição: todos os inimigos recebem 3 de dano!`);for(const f of this.foesOf(p)){f.hp-=3;if(this.rec)this.msg('',{uid:f.uid,kind:'dmg',val:3});}}
   for(const q of this.seats){
    const at=this.has(q,'atlas');
@@ -658,7 +662,7 @@ class Game{
   const mg=this.has(p,'mago');
   if(mg&&mg.used<1&&foes.some(x=>x.burn===0)) out.push({t:'bola',label:'Bola de Fogo',desc:'Um inimigo recebe Queimadura (1x por jogo)',card:mg});
   const m2=this.has(p,'magoe');
-  if(m2&&foes.length) out.push({t:'explode',label:'Explosão de Sacrifício',desc:'Mago Esq. morre e todos os inimigos recebem 3 de dano',card:m2});
+  if(m2&&foes.length) out.push({t:'explode',label:'Explosão de Sacrifício',desc:'Mago Esq. morre; todos os inimigos recebem 1 de dano e Queimadura leve',card:m2});
   return out;
  }
  passOptions(p){
@@ -674,7 +678,8 @@ class Game{
   if(c.id==='arqueiro'&&attr==='dist'&&c.used<1) out.push({key:'bomb',label:'💣 Bomba Surpresa',desc:'+3 🏹 por uma rodada; 2, 3 ou 4 nos dados é falha crítica'});
   if(c.id==='coelho'&&c.used<2) out.push({key:'coelho',label:'🩸 Golpe Profundo',desc:'Alvo recebe Sangramento'});
   if(c.id==='valentina'&&c.used<1) out.push({key:'valentina',label:'⚡ Lâmina Elétrica',desc:'Alvo fica Paralisado por 2 turnos'});
-  if(c.id==='guerreiroe'&&c.hp>2) out.push({key:'furia',label:'🗡️ Fúria de Cortes',desc:'Paga 2 ❤️ e ataca 2 vezes'});
+  if(c.id==='guerreiroe'&&c.hp>2){out.push({key:'furia',label:'🗡️ Fúria: 2 ataques',desc:'Paga 2 ❤️ e ataca 2 vezes'});out.push({key:'furiapc',label:'⭐ Fúria: Pequeno Crítico',desc:'Paga 2 ❤️; 1 ataque que é Pequeno Crítico garantido (sem rolar dados)'});}
+  if(c.id==='arqueiroe'&&attr==='dist'&&c.used<1) out.push({key:'ultima',label:'🏹 Última Flechada',desc:'Pequeno Crítico garantido + veneno, mas o Arqueiro se sacrifica (1x por jogo)'});
   return out;
  }
  *useFree(p,a,arg){
@@ -693,8 +698,8 @@ class Game{
   }
   else if(a.t==='minhoca'){const t=arg;const v=a.card.s[t[0]];a.card.s[t[0]]=a.card.s[t[1]];a.card.s[t[1]]=v;f.minhoca=true;this.msg(`🪱 Minhoca troca ${ICON[t[0]]} e ${ICON[t[1]]}`,{uid:a.card.uid,kind:'buff',txt:'⇄'});}
   else if(a.t==='explode'){
-   const c=a.card;const foes=this.foesOf(p);c.hp=0;this.msg(`💥 ${this.nm(c)} se sacrifica! Todos os inimigos recebem 3 de dano.`);
-   for(const x of foes){x.hp-=3;this.msg('',{uid:x.uid,kind:'dmg',val:3});}
+   const c=a.card;const foes=this.foesOf(p);c.hp=0;this.msg(`💥 ${this.nm(c)} se sacrifica! Todos os inimigos recebem 1 de dano e ficam Queimados Levemente.`);
+   for(const x of foes){x.hp-=1;if(x.burn<3||x.burnDmg<1){x.burn=3;x.burnDmg=Math.max(1,x.burnDmg||0);}this.msg('',{uid:x.uid,kind:'dmg',val:1});}
    yield* this.processDeaths();
   }
  }
@@ -714,15 +719,21 @@ class Game{
     if(attr==='dist'&&c.nodist)continue;
     const vars=[['',false,false]];
     if(c.id==='arqueiro'&&attr==='dist'&&c.used<1&&!this.nobomb)vars.push(['bomb',true,false]);
+    if(c.id==='guerreiroe'&&c.hp>=5)vars.push(['fpc',false,true]);
+    if(c.id==='arqueiroe'&&attr==='dist'&&c.used<1)vars.push(['ult',false,true]);
     for(const f of foes){
      for(const[tag,bomb,luck]of vars){
+      if(tag==='ult')c.ultB=1;
       const[e,kill]=this.exp(c,attr,f,bomb,luck);
+      if(tag==='ult')c.ultB=0;
       let sc=e*(1+thr.get(f)/8)+5*kill;const mods={};
       const n=c.id;
       if(n==='coelho'&&c.used<2&&f.bleed<0&&f.hp>6){sc+=4;mods.coelho=true;}
       else if(n==='valentina'&&c.used<1&&f.para===0){const th=thr.get(f);sc+=Math.max(0,th-3);if(th>=3)mods.valentina=true;}
       else if(n==='arqueiroe'&&attr==='dist')sc+=(f.poison?-1:4);
       if(tag==='bomb'){const e0=this.exp(c,attr,f)[0];if(e-e0<1.8)continue;mods.bomb=true;}
+      if(tag==='fpc'){const e0=this.exp(c,attr,f)[0];if(e-e0<1.5)continue;sc-=2;mods.furiapc=true;}
+      if(tag==='ult'){const ex0=this.exp(c,attr,f);if(!(c.hp<=3))continue;sc+=(f.poison?0:4)-(c.hp>=8?8:(c.hp>=5?5:2));mods.ultima=true;}
       out.push({sc,c,attr,f,mods});
      }
     }
@@ -819,7 +830,7 @@ class Game{
    const x=o.x;yield* this.doAttack(p,x.c,x.attr,x.f,x.mods);
    if(this.winner!==null)return;
    const c=x.c;
-   if(c.id==='guerreiroe'&&c.alive&&c.hp>=6&&c.para===0&&!x.mods.furiaDone){
+   if(c.id==='guerreiroe'&&c.alive&&c.hp>=6&&c.para===0&&!x.mods.furiaDone&&!x.mods.furiapc){
     const foes=this.foesOf(p);
     if(foes.length){let b2=null;for(const a2 of ATT)for(const f2 of foes){const[e,k]=this.exp(c,a2,f2);const s2=e+5*k;if(!b2||s2>b2.s)b2={s:s2,a:a2,f:f2};}
      if(b2&&b2.s>=3.5){c.hp-=2;this.msg(`🗡️ Fúria de Cortes: ${this.nm(c)} paga 2 ❤️ e ataca de novo!`,{uid:c.uid,kind:'dmg',val:2});yield* this.processDeaths();if(this.winner===null&&c.alive)yield* this.doAttack(p,c,b2.a,b2.f,{});}}
@@ -881,13 +892,15 @@ class Game{
    const yes=yield* this.ask(p,{k:'edu',card:c});
    if(!yes)c.noArm=true;
   }
-  const forcePc=(this.sorte[p]&&attr!=='mald')||(n==='brobos'&&attr==='mald');   // Pequeno Crítico garantido: não rola dados
+  if(mods.ultima)c.ultB=1;
+  if(mods.furiapc){c.hp-=2;this.msg(`🗡️ Fúria de Cortes: ${this.nm(c)} paga 2 ❤️`,{uid:c.uid,kind:'dmg',val:2});}
+  const forcePc=(this.sorte[p]&&attr!=='mald')||(n==='brobos'&&attr==='mald')||!!mods.ultima||!!mods.furiapc;   // Pequeno Crítico garantido: não rola dados
   let r1=0,r2=0,r=0;
   if(!forcePc){
   r1=Math.floor(this.rng()*6)+1;r2=Math.floor(this.rng()*6)+1;r=r1+r2;
   if(this.diceHook){const fr=this.diceHook(p,c,attr,f,r);if(fr>=2&&fr<=12){r=fr;r1=Math.floor(r/2);r2=r-r1;}}
   }
-  if(forcePc){if(this.rec)this.msg(`${n==='brobos'&&attr==='mald'?'🎯':'🍀'} Pequeno Crítico garantido: ${this.nm(c)} não rola os dados`,{uid:c.uid,kind:'buff',txt:'⭐'});}
+  if(forcePc){if(this.rec)this.msg(`${mods.ultima?'🏹':(mods.furiapc?'🗡️':(n==='brobos'&&attr==='mald'?'🎯':'🍀'))} Pequeno Crítico garantido: ${this.nm(c)} não rola os dados`,{uid:c.uid,kind:'buff',txt:'⭐'});}
   else if(this.rec)this.emit({t:'roll',p,a:r1,b:r2,sum:r,u:c.uid,tu:f.uid,attr,txt:`🎲 ${this.nm(c)} rola ${r1}+${r2} = ${r}`});
   const bomb=n==='arqueiro'&&c.arqUntil>=this.round();
   let cls;
@@ -922,6 +935,12 @@ class Game{
       if(ans){const [ki,kj]=String(ans).split('|');if(S5.includes(ki)&&S5.includes(kj)&&target.s[ki]!==target.s[kj]){let t=target.s[ki];target.s[ki]=target.s[kj];target.s[kj]=t;target.dualU=1;d=this.dmg(c,target,attr,cls);t=target.s[ki];target.s[ki]=target.s[kj];target.s[kj]=t;this.msg(`🪱 Minhoca troca ${ICON[ki]} e ${ICON[kj]} só para aguentar este ataque: ${d} de dano`,{uid:target.uid,kind:'buff',txt:'⇄'});}}
      }
     }
+    const gb=this.has(target.owner,'gobe');
+    if(gb&&target!==gb&&!gb.redir&&gb.hp>0){
+     const dG=this.dmg(c,gb,attr,cls);
+     const yes=yield* this.ask(target.owner,{k:'gredir',attacker:c,target,attr,cls,d,dG,card:gb});
+     if(yes){gb.redir=1;target=gb;d=dG;this.msg(`💀 Goblin Esq. toma o ataque no lugar do aliado!`,{uid:gb.uid,kind:'buff',txt:'🛡'});}
+    }
     if(target.id==='leo'&&target.used<1&&!this.negStatus(target)){
      const yes=yield* this.ask(target.owner,{k:'leo',card:target,attacker:c,d});
      if(yes){target.used=1;d=0;this.msg(`🐦 Leo ignora o ataque!`,{uid:target.uid,kind:'buff',txt:'Esquiva!'});}
@@ -937,6 +956,7 @@ class Game{
    this.msg(`${lbl}${this.nm(c)} usa ${ICON[attr]} em ${this.nm(target)}: ${d} de dano`,{uid:target.uid,kind:'dmg',val:d,crit:cls==='crit'||cls==='pc',from:c.uid});
    if(target.id==='princesa'&&!target.cracked&&(cls==='crit'||cls==='pc')){target.cracked=true;this.msg(`💔 O Casco Real de ${this.nm(target)} se quebrou!`,{uid:target.uid,kind:'status',txt:'💔'});}
    if(n==='arqueiroe'&&attr==='dist'){target.poison=true;this.msg(`☠️ ${this.nm(target)} está Envenenado!`,{uid:target.uid,kind:'status',txt:'☠️'});}
+   if(mods.ultima){c.ultB=0;c.hp=0;c.used=1;this.msg(`🏹 ${this.nm(c)} se sacrifica na Última Flechada!`,{uid:c.uid,kind:'dmg',val:0});}
   }
   if(this.alves[p]>0)this.alves[p]=0;
   if((n==='edu'||n==='jane')&&c.armed&&!c.noArm&&((n==='edu'&&attr==='atq')||(n==='jane'&&attr==='dist')))c.armed=false;
@@ -981,7 +1001,7 @@ class Game{
     if(mods.furia){c.hp-=2;this.msg(`🗡️ Fúria de Cortes: ${this.nm(c)} paga 2 ❤️`,{uid:c.uid,kind:'dmg',val:2});yield* this.processDeaths();}
     if(c.alive)yield* this.doAttack(p,c,act.attr,act.f,mods);
     if(this.winner!==null)return;
-    if(mods.furia&&c.alive&&c.para===0&&this.foesOf(p).length){
+    if(mods.furia&&!mods.furiapc&&c.alive&&c.para===0&&this.foesOf(p).length){
      const a2=yield {k:'attack2',p,c};
      if(a2)yield* this.doAttack(p,c,a2.attr,a2.f,a2.mods||{});
      if(this.winner!==null)return;
@@ -1071,7 +1091,7 @@ function draftChoose(t0,t1,pool,k,depth,rng){
  const pick=near[Math.floor((rng?rng():Math.random())*near.length)];
  return{card:pick[1],ranking:res};
 }
-return{DATA,IDS,ANIMALS,ICON,LBL,STATUS_TXT,S5,ATT,Game,mkRng,run,LOOK,setModel,setVariety,draftChoose,dmLogit,WAYS};
+return{DATA,IDS,ANIMALS,SKELS,ICON,LBL,STATUS_TXT,S5,ATT,Game,mkRng,run,LOOK,setModel,setVariety,draftChoose,dmLogit,WAYS};
 })();
 if(typeof module!=='undefined')module.exports=CF;
 </script>
@@ -1964,7 +1984,7 @@ function cardDetail(id,snapCard){
     if(snapCard.para>0)st+=`<p class="stt">⚡ ${STATUS_TXT.para} (restam ${snapCard.para})</p>`;
     if(snapCard.used>0)st+=`<p class="stt">Habilidade já usada: ${snapCard.used}x</p>`;
   }
-  return `<div class="detail"><img src="${img(id,snapCard?snapCard.owner:undefined)}" alt=""><h3>${esc(d.name)}${CF.ANIMALS.includes(id)?' <span class="animal" title="Animal — recebe o bônus do Druida">🐾</span>':''}</h3>
+  return `<div class="detail"><img src="${img(id,snapCard?snapCard.owner:undefined)}" alt=""><h3>${esc(d.name)}${CF.ANIMALS.includes(id)?' <span class="animal" title="Animal — recebe o bônus do Druida">🐾</span>':''}${CF.SKELS[id]?' <span class="animal" title="Esqueleto — quando um Esqueleto aliado morre, os outros ganham +1 no atributo principal">🦴</span>':''}</h3>
    <div class="grid6"><div>❤️<b>${hp}</b><small>Vida</small></div><div>⚔️<b>${s.atq}</b><small>Ataque</small></div><div>🏹<b>${s.dist}</b><small>Distância</small></div><div>✨<b>${s.mag}</b><small>Magia</small></div><div>☠️<b>${s.mald}</b><small>Maldição</small></div><div>🛡️<b>${s.res}</b><small>Resist.</small></div></div>
    <div class="abil"><b>${esc(d.ab)}</b> <em>${d.ty}</em><p>${esc(d.tx)}</p></div>${st}${skinPick(id)}</div>`;
 }
@@ -2523,6 +2543,7 @@ async function handleReqLocal(g,req){
     return v;}
    case 'leo':return await askChoice({title:'🐦 Leo pode se esquivar',text:`${nm(req.attacker.id)} vai causar ${req.d} de dano em Leo. Ignorar este ataque (1x por jogo)?`,options:[{label:'Ignorar o dano',value:true},{label:'Receber o dano',value:false}]});
    case 'minhocaR':return await askChoice({title:'🪱 Minhoca — Dualidade',text:`${nm(req.attacker.id)} vai causar ${req.d} de dano na Minhoca com ${ICON[req.attr]}. Trocar 🛡️ por outra estatística só durante este ataque (1x por jogo)?`,options:req.options.slice(0,6).map(o=>({label:`${ICON[o.ki]} ${req.card.s[o.ki]} ⇄ ${ICON[o.kj]} ${req.card.s[o.kj]}`,sub:`dano ${o.d2}`,value:o.ki+'|'+o.kj})).concat([{label:'Não trocar',sub:`dano ${req.d}`,value:null}])});
+   case 'gredir':return await askChoice({title:'💀 Goblin Esq. pode proteger',text:`${nm(req.attacker.id)} ataca ${nm(req.target.id)} com ${ICON[req.attr]}: ${req.d} de dano. Se o Goblin Esq. recebe o ataque: ${req.dG} de dano (Vida: ${req.card.hp}). 1x por jogo.`,options:[{label:'Redirecionar para o Goblin Esq.',sub:`${req.dG} de dano nele`,value:true},{label:'Não redirecionar',sub:`${req.d} de dano em ${nm(req.target.id)}`,value:false}]});
    case 'ella':return await askChoice({title:'🐉 Guarda Flamejante',text:`${nm(req.attacker.id)} vai causar ${req.d} de dano em ${nm(req.target.id)}. Reduzir em 3 e queimar levemente o atacante (1x por jogo)?`,options:[{label:'Usar habilidade',sub:`dano ${Math.max(0,req.d-3)}`,value:true},{label:'Não usar',value:false}]});
    case 'edu':return await askChoice({title:`🐾 ${nm(req.card.id)}`,text:'Ativar Lealdade: +4 de dano neste ataque?',options:[{label:'Ativar +4 de dano',value:true},{label:'Não ativar',value:false}]});
    case 'atlas':{
@@ -2573,7 +2594,7 @@ async function abilitiesMenu(){
   else if(a.t==='minhoca'){
     const k1=await askChoice({title:'Dualidade — 1ª estatística',options:S5.map(k=>({label:`${ICON[k]} ${LBL[k]}`,sub:`atual ${a.card.s[k]}`,value:k})),cancel:'Cancelar'});if(!k1)return;
     const k2=await askChoice({title:`Trocar ${LBL[k1]} (${a.card.s[k1]}) por…`,options:S5.filter(k=>k!==k1).map(k=>({label:`${ICON[k]} ${LBL[k]}`,sub:`atual ${a.card.s[k]}`,value:k})),cancel:'Cancelar'});if(!k2)return;arg=[k1,k2];}
-  else if(a.t==='explode'){const v=await askChoice({title:'💥 Explosão de Sacrifício',text:`${nm(a.card.id)} morre e todos os inimigos recebem 3 de dano. Depois você ainda pode atacar com outra carta.`,options:[{label:'Sacrificar',value:true}],cancel:'Cancelar'});if(!v)return;}
+  else if(a.t==='explode'){const v=await askChoice({title:'💥 Explosão de Sacrifício',text:`${nm(a.card.id)} morre e todos os inimigos recebem 1 de dano e ficam Queimados Levemente. Depois você ainda pode atacar com outra carta.`,options:[{label:'Sacrificar',value:true}],cancel:'Cancelar'});if(!v)return;}
   else if(a.t==='futuro'){const v=await askChoice({title:'🛡️ Último Suporte',text:'Você pula este turno; por 3 turnos seus personagens recebem −2 de dano.',options:[{label:'Usar e passar o turno',value:true}],cancel:'Cancelar'});if(!v)return;}
   else if(a.t==='impacto'){arg=await pickCard('Quem ganha +2 ✨?',me.filter(x=>x!==a.card),c=>`✨${c.s.mag}`);if(!arg)return;}
   else if(a.t==='mineiro'){arg=await pickCard('Quem recebe Sangramento?',foes.filter(x=>x.bleed<0));if(!arg)return;}
@@ -3469,7 +3490,7 @@ document.addEventListener('click',async e=>{
     // remove mods que não valem para este atributo
     const valid=g.attackMods(T.c,a).map(m=>m.key);for(const k of Object.keys(T.mods))if(!valid.includes(k))delete T.mods[k];
     T.stage='target';renderSnap(g.snap());return;}
-  if(act==='mod'&&T){const k=el.dataset.key;T.mods[k]=!T.mods[k];renderSnap(g.snap());return;}
+  if(act==='mod'&&T){const k=el.dataset.key;T.mods[k]=!T.mods[k];if(T.mods[k]&&k==='furia')delete T.mods.furiapc;if(T.mods[k]&&k==='furiapc')delete T.mods.furia;renderSnap(g.snap());return;}
   if(act==='back'&&T){if(T.only){finishTurn(null);return;}T.stage='pick';T.c=null;T.attr=null;T.mods={};renderSnap(g.snap());return;}
   if(act==='backAttr'&&T){T.stage='attr';renderSnap(g.snap());return;}
   if(act==='abilities'&&T&&T.stage==='pick'){if(!tutAllow('abilities'))return;abilitiesMenu();return;}
