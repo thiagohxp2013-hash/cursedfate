@@ -636,7 +636,7 @@ const D=[
 ['mineiro','Mineiro',[15,8,10,1,1,1],'Picareta Aerodinâmica','Ativa','Uma vez por jogo, escolhe um personagem: ele ganha Sangramento. Passa o turno em seguida. Esta carta não pode mais atacar com 🏹 Distância.'],
 ['guardi','Guardi Pedras',[17,0,7,9,8,9],'Aura Mística','Passiva','Quando esta carta ficar com 4 ou menos de ❤️ (inclusive se for derrubada), escolhe uma carta e ela fica Envenenada.'],
 ['magoe','Mago Esqueleto',[12,0,0,9,7,8],'Explosão de Sacrifício','Ativa','No seu turno pode sacrificar todo o ❤️ restante desta carta; todos os personagens dos oponentes recebem 2 de dano e ficam Queimados Levemente.'],
-['gobe','Goblin Esqueleto',[12,0,0,0,9,8],'Próximo no Legado','Passiva','Quando um aliado for derrotado, escolhe um atributo dele (exceto ❤️). Esta carta passa a ter esse valor nesse atributo, se for maior que o atual. Além disso, uma vez por jogo, pode redirecionar para si um ataque normal (que não seja Crítico nem Pequeno Crítico) feito contra um aliado.'],
+['gobe','Goblin Esqueleto',[12,0,0,0,9,8],'Passar o Legado','Passiva','Quando é derrotado, escolhe um aliado para ganhar +3 ☠️ Maldição. Além disso, uma vez por jogo, pode redirecionar para si um ataque normal (que não seja Crítico nem Pequeno Crítico) feito contra um aliado.'],
 ['alves','Alves, o Vendedor Mágico',[14,0,2,8,5,2],'Equipamento Encantado','Ativa','Uma vez por turno, escolhe 1 dos seus personagens com 1 ou mais de 🛡️: ele perde 1 de 🛡️ e o próximo ataque do seu time causa 2 de dano a mais.'],
 ['cresciboca','Cresciboca',[15,1,4,8,9,1],'Aumento de Massa','Passiva','Sempre que algum dos seus personagens mata outra carta, escolhe 1 dos seus personagens para ganhar 2 ❤️.'],
 ['ella','Ella, a Dragõa',[15,7,0,9,2,7],'Guarda Flamejante','Ativa','Uma vez por jogo, quando outra carta for receber um ataque, pode diminuir o dano em 3 e o atacante é Queimado Levemente. Não vale contra Crítico ou Pequeno Crítico.'],
@@ -768,7 +768,7 @@ class Game{
    case 'ella': return req.d>=4;
    case 'edu': return true;
    case 'atlas':{let best=null;for(const x of this.alive(p)){if(x===req.atlas)continue;const k=['atq','dist','mag'].reduce((a,b)=>x.s[a]>=x.s[b]?a:b);const v=Math.max(x.s.atq,x.s.dist,x.s.mag);if(!best||v>best.v)best={x,k,v};}return best?{ally:best.x,attr:best.k}:null;}
-   case 'gobe':{let b=null,bd=0;for(const k of S5){const df=req.dead.s[k]-req.card.s[k];if(df>bd){bd=df;b=k;}}return b;}
+   case 'gobe':{let best=null;const foes=this.foesOf(p);for(const x of req.options){const old=x.s.mald;x.s.mald=old+3;let v=0;for(const f of foes){let m=-1;for(const a2 of ATT)m=Math.max(m,this.dmg(x,f,a2,'norm'));v+=m;}x.s.mald=old;if(!best||v>best.v)best={x,v};}return best?best.x:null;}
    case 'cresci':{let b=null;for(const x of this.alive(p)) if(!b||x.hp<b.hp)b=x;return b;}
    case 'guardi':{let b=null,bv=-1;for(const f of req.options){const v=this.threat(f,p);if(v>bv){bv=v;b=f;}}return b;}
    case 'goblin':{let best=null;const foes=this.foesOf(p);for(const a of ATT){const old=req.card.s[a];req.card.s[a]=old+6;let v=0;for(const f of foes){let m=-1;for(const a2 of ATT)m=Math.max(m,this.dmg(req.card,f,a2,'norm'));v+=m;}req.card.s[a]=old;if(!best||v>best.v)best={v,a};}return best.a;}
@@ -798,6 +798,7 @@ class Game{
   c.alive=false;c.hp=Math.min(c.hp,0);this.dead.push(c);const p=c.owner;
   this.msg(`💀 ${this.nm(c)} foi derrotado!`,{uid:c.uid,kind:'die'});
   if(SKELS[c.id])for(const x of this.alive(p)){if(x!==c&&SKELS[x.id]){x.s[SKELS[x.id]]+=1;this.msg(`🦴 ${this.nm(x)} ganha +1 ${ICON[SKELS[x.id]]}`,{uid:x.uid,kind:'buff',txt:'+1'+ICON[SKELS[x.id]]});}}
+  if(c.id==='gobe'){const al=this.alive(p).filter(x=>x!==c);if(al.length){const x=yield* this.ask(p,{k:'gobe',card:c,options:al});if(x){x.s.mald+=3;this.msg(`💀 Passar o Legado: ${this.nm(x)} ganha +3 ${ICON.mald}`,{uid:x.uid,kind:'buff',txt:'+3'+ICON.mald});}}}
   if(c.id==='hipo'){this.msg(`💥 Auto Destruição: todos os inimigos recebem 3 de dano!`);for(const f of this.foesOf(p)){f.hp-=3;if(this.rec)this.msg('',{uid:f.uid,kind:'dmg',val:3});}}
   for(const q of this.seats){
    const at=this.has(q,'atlas');
@@ -807,14 +808,6 @@ class Game{
      const r=yield* this.ask(q,{k:'atlas',atlas:at,allies:al,dead:c});
      if(r&&r.ally){r.ally.s[r.attr]+=1;this.msg(`Atlas: ${this.nm(r.ally)} ganha +1 ${ICON[r.attr]}`,{uid:r.ally.uid,kind:'buff',txt:'+1'+ICON[r.attr]});}
     }
-   }
-  }
-  const ge=this.has(p,'gobe');
-  if(ge&&ge!==c){
-   const opts=S5.filter(k=>c.s[k]>ge.s[k]);
-   if(opts.length){
-    const k=yield* this.ask(p,{k:'gobe',card:ge,dead:c,options:opts});
-    if(k){ge.s[k]=c.s[k];this.msg(`Goblin Esq. herda ${ICON[k]} ${c.s[k]} de ${this.nm(c)}`,{uid:ge.uid,kind:'buff',txt:ICON[k]+c.s[k]});}
    }
   }
   for(const x of this.alive(p)) if(x!==c&&(x.id==='edu'||x.id==='jane')){x.armed=true;this.msg(`${this.nm(x)} está pronto para a Lealdade!`,{uid:x.uid,kind:'buff',txt:'🐾'});}
@@ -2845,7 +2838,7 @@ async function handleReqLocal(g,req){
     if(!ally)return null;
     const a=await askChoice({title:`Atributo para ${nm(ally.id)}`,options:['atq','dist','mag'].map(k=>({label:`${ICON[k]} ${LBL[k]}`,sub:`atual: ${ally.s[k]}`,value:k})),cancel:'Cancelar'});
     return a?{ally,attr:a}:null;}
-   case 'gobe':{const k=await askChoice({title:'💀 Goblin Esq. — Próximo no Legado',text:`${nm(req.dead.id)} foi derrotado. Escolha um atributo para herdar (se for maior).`,options:req.options.map(k=>({label:`${ICON[k]} ${LBL[k]}`,sub:`${req.dead.s[k]} (atual ${req.card.s[k]})`,value:k})),cancel:'Nenhum'});return k||null;}
+   case 'gobe':return await askChoice({title:'💀 Goblin Esq. — Passar o Legado',text:`${nm(req.card.id)} foi derrotado. Escolha um aliado para ganhar +3 ${ICON.mald}.`,options:cardOpts(req.options)});
    case 'cresci':return await askChoice({title:'🟪 Cresciboca — Aumento de Massa',text:'Escolha um personagem para ganhar 2 ❤️.',options:cardOpts(req.options)});
    case 'guardi':return await askChoice({title:'🪨 Guardi Pedras — Aura Mística',text:'Escolha uma carta inimiga para envenenar.',options:cardOpts(req.options)});
    case 'goblin':return await askChoice({title:'🟢 Goblin — Adaptabilidade',text:'Escolha uma estatística para subir em 6.',options:S5.map(k=>({label:`${ICON[k]} ${LBL[k]}`,sub:`atual ${req.card.s[k]}`,value:k}))});
