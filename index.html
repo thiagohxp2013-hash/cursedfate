@@ -1595,11 +1595,13 @@ function pkOpen(p,tier){
  if(!res){const n=T.c[0]+Math.floor(Math.random()*(T.c[1]-T.c[0]+1));p.coins+=n;res={kind:'coins',n};}
  p.packs--;p.pkn=(p.pkn||0)+1;p.upd=Date.now();res.tier=tier;return res;
 }
+// limite diário de moedas COMPARTILHADO: VS, VS múltiplo, Temático e Online (vitória >15 do dia: só 10 moedas; derrota >10 do dia: 0)
+function coinCap(p,won){const d=daily(p);if(won){d.wins=(d.wins||0)+1;return d.wins>15;}d.loss=(d.loss||0)+1;return d.loss>10;}
 function awardWin(p,level,team){
  const before=rankOf(p.points).idx;
  p.streak++;p.best=Math.max(p.best,p.streak);p.wins++;p.games++;
  const bonus=0;const gain=p._g||0;p._g=0;
- const d=daily(p);d.wins=(d.wins||0)+1;const coins=d.wins>15?10:40;p.coins+=coins;
+ const coins=coinCap(p,true)?10:40;p.coins+=coins;
  const items=checkTrack(p);p.upd=Date.now();
  return{gain,bonus,coins,items,streak:p.streak,rankUp:rankOf(p.points).idx>before?rankOf(p.points):null};
 }
@@ -1618,7 +1620,7 @@ function awardFFA(p,team,place,cfg){
  for(const id of ids){if(place===1)p.mast[id]=(p.mast[id]||0)+1;
   let dl=ffaDelta(p,id,place,n,tm);if(dl<0)dl=-Math.min(-dl,cpOf(p,id));
   gain+=dl;if(dl){p.cp[id]=cpOf(p,id)+dl;if(dl>0)for(const m of claimMarks(p,id))marks.push(m);}}
- const d=daily(p);d.ffa=(d.ffa||0)+1;if(d.ffa>8)coins=0;
+ if(coinCap(p,place===1))coins=place===1?Math.min(coins,10):0;
  syncPts(p);p.coins+=coins;const items=checkTrack(p);p.upd=Date.now();
  return{place,gain,coins,items,marks,ids,rankUp:rankOf(p.points).idx>before?rankOf(p.points):null};
 }
@@ -1633,12 +1635,12 @@ function vsLevel(pts){
 function streakBonus(p){return 0;}
 function awardLoss(p,team){let lost=0;
  if(team&&team.length){if(!p.cp)p.cp={};for(const id of new Set(team)){const d=Math.min(lossPer(p,id),cpOf(p,id));p.cp[id]=cpOf(p,id)-d;lost+=d;}}
- syncPts(p);p.streak=0;p.losses++;p.games++;const d=daily(p);d.loss=(d.loss||0)+1;const coins=d.loss>10?0:10;p.coins+=coins;p.upd=Date.now();return{coins,lost};}
+ syncPts(p);p.streak=0;p.losses++;p.games++;const coins=coinCap(p,false)?0:10;p.coins+=coins;p.upd=Date.now();return{coins,lost};}
 function awardTheme(p,won,team){let lost=0,marks=[];const lostBy={};
  if(won)marks=addMastery(p,team,2);
  else if(team&&team.length){if(!p.cp)p.cp={};for(const id of new Set(team)){const d=Math.min(lossPer(p,id),cpOf(p,id));p.cp[id]=cpOf(p,id)-d;lost+=d;lostBy[id]=d;}syncPts(p);}
- const coins=won?40:10;p.coins+=coins;p.upd=Date.now();return{coins,lost,lostBy,marks};}
-function awardOnline(p,won,turns){if(turns<6)return 0;const d=daily(p);d.on=(d.on||0)+1;if(d.on>10)return 0;const c=won?40:10;p.coins+=c;p.upd=Date.now();return c;}
+ const coins=coinCap(p,won)?(won?10:0):(won?40:10);p.coins+=coins;p.upd=Date.now();return{coins,lost,lostBy,marks};}
+function awardOnline(p,won,turns){if(turns<6)return 0;const cp=coinCap(p,won);const c=won?(cp?10:40):(cp?0:10);p.coins+=c;p.upd=Date.now();return c;}
 function completeMission(p,m){
  const first=!(p.missions[m.id]&&p.missions[m.id].done);
  const rec=p.missions[m.id]||(p.missions[m.id]={done:false,wins:0});
@@ -3384,7 +3386,7 @@ function thPool(t){return IDS.filter(t.f);}
 function themeHTML(){
   const row=x=>`<button class="cshop throw" data-act="themePlay" data-id="${x.id}"><div><b>${x.i} ${esc(x.n)}</b><small>${esc(x.d)} · ${thPool(x).length} cartas</small></div><span class="cdone">Jogar</span></button>`;
   return `<div class="draft camp"><div class="hdr"><button class="ghost sm" data-act="home">‹ Menu</button><b>🎯 Temático</b><span class="coins s">🎡</span></div>
-  <div class="cloc">Roleta de temas</div><div class="cbox"><p class="ctl">🎡 ${THEMES.length} temas</p><p class="cs">A roleta sorteia um tema. Você e a IA montam o time só com as cartas do tema, mesmo as que você ainda não tem.</p><p class="cs">🏆 Vitória: <b>+40 🪙</b> e <b>+2 pontos</b> em cada personagem do seu time (menos para quem já tem muitos pontos).<br>💀 Derrota: <b>+10 🪙</b>, sem ganho de pontos, e cada personagem perde pontos (mais quanto mais pontos tiver).</p><div class="crow"><button class="big" data-act="themeSpin">🎡 Girar a roleta e jogar</button></div></div>
+  <div class="cloc">Roleta de temas</div><div class="cbox"><p class="ctl">🎡 ${THEMES.length} temas</p><p class="cs">A roleta sorteia um tema. Você e a IA montam o time só com as cartas do tema, mesmo as que você ainda não tem.</p><p class="cs">🏆 Vitória: <b>+40 🪙</b> (limite diário compartilhado com VS, VS Múltiplo e Online) e <b>+2 pontos</b> em cada personagem do seu time (menos para quem já tem muitos pontos).<br>💀 Derrota: <b>+10 🪙</b>, sem ganho de pontos, e cada personagem perde pontos (mais quanto mais pontos tiver).</p><div class="crow"><button class="big" data-act="themeSpin">🎡 Girar a roleta e jogar</button></div></div>
   <div class="cloc">Todos os temas (toque para jogar direto, teste)</div><div class="cbox">${THEMES.map(row).join('')}</div></div>`;
 }
 async function themeSpin(){
@@ -3408,7 +3410,7 @@ function themeEnd(g){
   const won=g.winner===ST.seat,t=THEMES.find(x=>x.id===ST.theme)||{i:'🎯',n:''};
   let extra='';
   if(!ST.recorded&&g.winner!==null){ST.recorded=true;const tm=ST.lastTeams[ST.seat];const r=PF.awardTheme(ST.me,won,tm);PF.save();
-    extra='<div class="reward"><div class="coinbox">+'+r.coins+' 🪙</div>'+(won?mastHTML(tm,r.marks):[...new Set(tm)].map(id=>`<small>${esc(nm(id))}: −${(r.lostBy&&r.lostBy[id])||0} → <b>${PF.cpOf(ST.me,id)}</b> pts</small>`).join('<br>'))+'</div>';}
+    extra='<div class="reward">'+(r.coins?'<div class="coinbox">+'+r.coins+' 🪙</div>':'<small>Limite diário de moedas atingido.</small>')+(won?mastHTML(tm,r.marks):[...new Set(tm)].map(id=>`<small>${esc(nm(id))}: −${(r.lostBy&&r.lostBy[id])||0} → <b>${PF.cpOf(ST.me,id)}</b> pts</small>`).join('<br>'))+'</div>';}
   const title=g.winner===null?'Empate':(won?'🏆 Vitória!':'💀 Derrota');
   const m=$('#modal');m.className='on';
   m.innerHTML=`<div class="sheet end ${won?'win':'lose'}"><h2>${title}</h2><p class="mt">${t.i} ${esc(t.n)} · ${g.round()+1} turnos</p>${extra}
