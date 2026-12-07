@@ -1287,7 +1287,9 @@ function trkReward(n){
 const RANKS=[[0,'Bronze','🥉'],[500,'Prata','🥈'],[1000,'Ouro','🥇'],[2000,'Platina','💠'],[3000,'Diamante','💎'],[4000,'Mestre','🔮'],[5000,'Lenda','👑']];
 const GAIN={easy:12,adv:12,master:12};
 const STARTERS=['velho','prime','vrar','mineiro','guerreiro','fazendeiro','slime','mago','anjo','jane','impacto','gigantoave','curildo','cresciboca','arqueiro','arqueiroe','coelho','hipo','guerreiroe','goblin','alves','minhoca','novato'];
-const SHOP_CARDS={guardi:1600,leo:1500,ella:1450,princesa:1300,tim:750,atlas:650,brobos:450,edu:300,valentina:250};
+// cartas liberadas por pontos da conta (trilha): Tim e Pato com 1000, Morte com 2000
+const CARD_PTS={tim:1000,morte:2000};
+const SHOP_CARDS={guardi:1600,leo:1500,ella:1450,princesa:1300,atlas:650,brobos:450,edu:300,valentina:250};
 // preço previsto do Druida quando chegar à loja (ainda só pelo evento): entrar em SHOP_CARDS no lançamento
 const DRUIDA_SHOP=800;
 const DRUIDA_SHOP_T0=Date.UTC(2026,11,14,9,0,0); // chega à loja segunda 14/12 às 6h (Brasília)
@@ -1505,7 +1507,7 @@ function fix(p){
  if(!p.mig3&&p.cpm){p.mig3=1;for(const g of GOLD)if((p.cpm[g[0]]||0)>=5&&!p.skins.includes('sk_g_'+g[0]))p.skins.push('sk_g_'+g[0]);p.upd=Date.now();}
  return p;
 }
-function hasCard(p,id){return !p||p.guest||!Array.isArray(p.cards)||p.cards.includes(id);}
+function hasCard(p,id){return !p||p.guest||!Array.isArray(p.cards)||p.cards.includes(id)||!!(CARD_PTS[id]&&(p.points||0)>=CARD_PTS[id]);}
 function earlyLeft(p){if(!p||p.guest)return 0;const n=Date.now();if(n<EARLY_T0)return 0;return Math.max(0,EARLY_T0+EARLY_MS-n);}
 function earlyDone(p){return EARLY.filter(i=>p.missions&&p.missions[i]&&p.missions[i].done).length;}
 
@@ -1671,6 +1673,7 @@ async function inboxPoll(){const u=DB(),p=me();if(!u||!p||!p.id||p.guest)return[
 function addPlayMin(){const p=me();if(!p||p.guest)return;p.tp=(p.tp||0)+1;saveLocal();}
 function fmtTime(m){m=Math.floor(+m||0);return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min';}
 function cardHow(id){
+ if(CARD_PTS[id])return 'Alcance '+CARD_PTS[id]+' pontos';
  if(SHOP_CARDS[id])return 'Loja: '+SHOP_CARDS[id]+' moedas';
  if(id==='druida')return Date.now()<EARLY_T0+EARLY_MS?'Evento do Druida: vença as 4 missões em 24h':'Chega à loja em 14/12, às 6h';
  for(const k in CAMPAIGN)if(CAMPAIGN[k]===id){const m=MISSIONS.find(x=>x.id===k);return 'Campanha: missão '+(m?m.name:k);}
@@ -1924,7 +1927,7 @@ function itemChip(id,img){
  if(id.startsWith('f_'))return `<div class="avatar ${id}" style="--s:34px"><span>🙂</span></div><span>Moldura ${esc(it.name)}</span>`;
  return `<span class="ttl">🏷️ ${esc(it.name)}</span>`;
 }
-return{GA_START,GA_END,gaOpen,gaLeft,gaList,gaDone,gaUnlocked,RANKS,MARK_COINS,frOf,frList,searchPlayers,inboxSend,friendRequest,friendAccept,friendRemove,setHide,pingOnline,fetchOnline,inboxPoll,addPlayMin,fmtTime,misDone,skinFor,skinMap,isAdm,admApply,admSend,admPoll,vsLevel,streakBonus,codeMake,codeRead,codeInfo,redeemCode,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,skinShop,skinShopLeft,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,fetchBoard,pubQueue,MAXM,MARKS,CP_WIN,CP_LOSS,CP_LOSS2,CP_T2,cpOf,lossPer,MAXT,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,awardFFA,trkReward,takeTrk,winPer,syncPts,CP_WIN3,CP_T4,CP_LOSS3,CP_T3,dailyPack,pkOpen,PK_NEED,PK_EVO,PK_TAB,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
+return{GA_START,GA_END,gaOpen,gaLeft,gaList,gaDone,gaUnlocked,RANKS,MARK_COINS,frOf,frList,searchPlayers,inboxSend,friendRequest,friendAccept,friendRemove,setHide,pingOnline,fetchOnline,inboxPoll,addPlayMin,fmtTime,misDone,skinFor,skinMap,isAdm,admApply,admSend,admPoll,vsLevel,streakBonus,codeMake,codeRead,codeInfo,redeemCode,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,skinShop,skinShopLeft,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CARD_PTS,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,fetchBoard,pubQueue,MAXM,MARKS,CP_WIN,CP_LOSS,CP_LOSS2,CP_T2,cpOf,lossPer,MAXT,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,awardFFA,trkReward,takeTrk,winPer,syncPts,CP_WIN3,CP_T4,CP_LOSS3,CP_T3,dailyPack,pkOpen,PK_NEED,PK_EVO,PK_TAB,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
 })();
 if(typeof module!=='undefined')module.exports=PF;
 </script>
@@ -2007,7 +2010,7 @@ function tileHTML(snap,c,o){
 }
 function allCards(){return ST.mode==='aivai'||ST.kind==='custom';}
 // cartas ainda não liberadas: a IA não as escolhe (Tim antes da loja; Druida até o evento)
-function hiddenIdx(){const h=PF.SHOP_CARDS.druida>0?[]:[IDS.indexOf('druida')];if(!(PF.SHOP_CARDS.tim>0))h.push(IDS.indexOf('tim'));return h.filter(i=>i>=0);}
+function hiddenIdx(){const h=PF.SHOP_CARDS.druida>0?[]:[IDS.indexOf('druida')];return h.filter(i=>i>=0);}
 function ownIdx(){return IDS.map((_,i)=>i).filter(i=>allCards()||PF.hasCard(ST.me,IDS[i]));}
 function isOwn(id){return allCards()||PF.hasCard(ST.me,id);}
 function libTile(id,o){
@@ -2929,8 +2932,8 @@ function shopHTML(){
   let body='';
   if(tab==='cards'){
     const ids=Object.keys(PF.SHOP_CARDS).filter(k=>PF.SHOP_CARDS[k]).sort((a,b)=>PF.SHOP_CARDS[a]-PF.SHOP_CARDS[b]);
-    body=`<p class="hint">Cartas bloqueadas só entram nos seus drafts depois de liberadas. As de campanha vêm de missões.</p><div class="grid">`+ids.concat(Object.values(PF.CAMPAIGN)).map(id=>{const own=PF.hasCard(p,id),pr=PF.SHOP_CARDS[id];
-      return libTile(id,{act:(own||!pr)?'openCard':'buyCard',cls:own?'taken':(pr?'':'locked'),tag:own?'✔ Sua':(pr?'🪙 '+pr:'🔒 Campanha'),tagc:own?'me':''});}).join('')+`</div>`;
+    body=`<p class="hint">Cartas bloqueadas só entram nos seus drafts depois de liberadas. As de campanha vêm de missões.</p><div class="grid">`+[...new Set(ids.concat(Object.keys(PF.CARD_PTS),Object.values(PF.CAMPAIGN)))].map(id=>{const own=PF.hasCard(p,id),pr=PF.SHOP_CARDS[id];
+      return libTile(id,{act:(own||!pr)?'openCard':'buyCard',cls:own?'taken':(pr?'':'locked'),tag:own?'✔ Sua':(pr?'🪙 '+pr:PF.CARD_PTS[id]?'🏆 '+PF.CARD_PTS[id]+' pts':'🔒 Campanha'),tagc:own?'me':''});}).join('')+`</div>`;
   }else if(tab==='skin'){
     const sh=PF.skinShop(),lf=PF.skinShopLeft(),hh=Math.floor(lf/3600000),mm=Math.floor(lf%3600000/60000);
     const tile=s=>{const own=p.skins.includes(s.id);const ms=s.mission?PF.MISSIONS.find(m=>m.id===s.mission):null;
