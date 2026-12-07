@@ -567,6 +567,12 @@ input{background:#fff;color:#000;border:3px solid #000;border-radius:12px}
 .cchip.dead{opacity:.35;filter:grayscale(1);cursor:default}
 .mode .mi2.art{padding:0;overflow:hidden}
 .mode .mi2.art img{width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.mo2{flex-direction:column;justify-content:center;text-align:center;gap:4px;min-height:112px;padding:12px 8px;border-width:4px;border-radius:22px;box-shadow:0 4px 0 #000;position:relative}
+.mo2:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
+.mo2 .ic{font-size:46px;line-height:1}
+.mo2 b{flex:none;font-size:17px}
+.mo2 .cnt{position:absolute;top:8px;right:10px}
+.mo2 small{font-size:13px}
 </style></head>
 <body><script src="js/neutralino.js"></script><div id="app"></div><div id="modal"></div>
 <script>// Cursed Fate — motor do jogo (geradores: o mesmo código roda para IA, simulação e jogador humano)
@@ -2318,11 +2324,6 @@ function homeHTML(){
     <button class="artcard" data-act="startVS"><img src="${ART.vs}" alt=""><div><b>VS</b><small>1 contra 1, local ou online</small>${mp.streak>0?`<span class="cnt">🔥 ${mp.streak} ${mp.streak===1?'vitória':'vitórias'} seguidas</span>`:''}</div></button>
     <button class="artcard" data-act="startFFA"><img src="${ART.vs_multiplo}" alt=""><div><b>VS Múltiplo</b><small>3 ou 4 jogadores, times ou todos contra todos</small></div></button>
    </div>
-   <div class="sech"><span>Novos modos</span><i></i></div>
-   <button class="mode" disabled aria-disabled="true"><span class="mi2 art"><img src="${ART.roguelike}" alt=""></span><span class="mt2"><b>Roguelike <em>EM BREVE</em></b><small>Vença em sequência e melhore o time. Sem cura. Salva a run e mostra seu recorde.</small></span></button>
-   <button class="mode" disabled aria-disabled="true"><span class="mi2"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg></span><span class="mt2"><b>Temático <em>EM BREVE</em></b><small>Um tema por dia: o draft só aceita cartas que seguem o tema.</small></span></button>
-   <button class="mode" disabled aria-disabled="true"><span class="mi2"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V9a7 7 0 0114 0v11l-3-2-2 2-2-2-2 2-2-2z"></path><circle cx="9.5" cy="10" r="1.2"></circle><circle cx="14.5" cy="10" r="1.2"></circle></svg></span><span class="mt2"><b>Chefão <em>EM BREVE</em></b><small>Monte seu time contra o chefão do dia, uma carta bem mais forte.</small></span></button>
-   <button class="mode" disabled aria-disabled="true"><span class="mi2"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13C17 4 14 4.5 12 6z"></path><path d="M12 6v13"></path></svg></span><span class="mt2"><b>Campanha <em>EM BREVE</em></b><small>As missões de progressão, agora com diálogos e uma história.</small></span></button>
    <div class="sech"><span>Mais opções</span><i></i></div>
    <div class="mgrid">
     ${mo('packs','📦','Pacotes',`<span class="cnt">${mp.packs||0}</span>`)}${mo('track','📈','Trilha de pontos')}
