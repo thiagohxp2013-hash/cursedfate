@@ -3130,22 +3130,21 @@ function startMission(id){
 
 // ---------- campanha: Destino Amaldiçoado
 const CF_FIGHTS={
- estrada:{n:'Bichos da estrada',d:'Luta 1 · a estrada até a Dungeon',foe:['minhoca','jane','brobos'],r:3,next:'fogueira',loc:'Estrada'},
- guardi:{n:'Guardi Pedras',d:'Luta 2 · entrada da Dungeon',foe:['guardi','coelho','novato'],r:4,next:'hub',loc:'Entrada da Dungeon'},
- goblin:{n:'Goblin',d:'Luta opcional · dá para recrutá-lo depois',foe:['goblin','coelho','jane'],r:3,next:'gobwin',loc:'Entrada da Dungeon'},
+ estrada:{n:'Bichos da estrada',d:'Luta 1 · a estrada até a Dungeon',foe:['jane','brobos','novato'],r:3,next:'fogueira',loc:'Estrada'},
+ guardi:{n:'Guardi Pedras',d:'Luta 2 · entrada da Dungeon',foe:['guardi','guardi'],r:4,next:'hub',loc:'Entrada da Dungeon'},
+ goblin:{n:'Goblin',d:'Luta opcional · dá para recrutá-lo depois',foe:['goblin'],r:3,next:'gobwin',loc:'Dentro da Dungeon'},
  duelo:{n:'Duelo com o Guerreiro',d:'Loja do Fazendeiro · Guerreiro com 10 🗡️',foe:['guerreiro','coelho','jane'],fovr:{guerreiro:{atq:10}},r:6,next:'loja',loc:'Loja do Fazendeiro'}
 };
-const CF_PRICE={duelo:3,bomba:4,bola:4,faz:5,gob:2};
+const CF_PRICE={duelo:3,bomba:4,bola:4,faz:8,gob:2};
 const CF_SC={
  pro0:{w:'História',t:'Guerreiro, Arqueiro e Mago são irmãos. De uns tempos para cá, os três começaram a se sentir cada vez mais fracos.',o:[['Continuar','pro1']],p:5},
  pro1:{w:'História',t:'Nenhum curandeiro soube explicar a fraqueza. Depois de dias de busca, descobriram a Dungeon: talvez a cura esteja lá dentro.',o:[['Continuar','pro2']],p:8},
  pro2:{w:'História',t:'Os irmãos arrumam as mochilas e seguem em frente. O caminho passa por uma pequena vila.',o:[['Entrar na vila','vila']],p:12},
  vila:{w:'Fazendeiro',i:'fazendeiro',t:'Eita, viajantes! Vocês parecem cansados. Por aqui as coisas andam estranhas, e a estrada até a Dungeon não é nada segura.',o:[['Procuramos uma cura para a nossa fraqueza.','vila2'],['Só estamos de passagem. Quem é você?','vila2']],p:18},
  vila2:{w:'Fazendeiro',i:'fazendeiro',t:'Se arrumarem moedas pelo caminho, voltem aqui: tenho coisas legais para vender. E se quiserem, eu mesmo empunho a enxada ao lado de vocês.',o:[['Ver a loja','loja:estrada'],['Seguir pela estrada','f:estrada']],p:22},
- fogueira:{w:'Mago',i:'mago',t:'A fraqueza piorou hoje. Minhas mãos tremeram na hora de conjurar.',o:[['Arqueiro: “Então não podemos perder tempo.”','fog2']],p:55},
- fog2:{w:'Viajante misterioso',q:1,t:'Vocês também carregam a marca, não é? A Dungeon cobra um preço de quem entra... e de quem espera.',o:[['Que marca? Explique!','fog3'],['Ignorar e dormir','fog3']],p:60},
- fog3:{w:'Guerreiro',i:'guerreiro',t:'De manhã o estranho tinha sumido. Restou só o caminho até a entrada da Dungeon.',o:[['Seguir até a entrada','f:guardi']],p:64},
- gobwin:{w:'Goblin',i:'goblin',t:'Tá bom, tá bom, vocês venceram! Por 2 moedas eu luto do lado de vocês.',o:[['Recrutar o Goblin (2 moedas)','buy:gob'],['Deixar o Goblin ir','hub']],p:82}
+ fogueira:{w:'Mago',i:'mago',t:'A fraqueza piorou hoje. Minhas mãos tremeram na hora de conjurar.',o:[['Continuar','fog2']],p:55},
+ fog2:{w:'Arqueiro',i:'arqueiro',t:'Então não podemos perder tempo. Amanhã cedo seguimos direto para a entrada da Dungeon.',o:[['Seguir até a entrada','f:guardi']],p:64},
+ gobwin:{w:'Goblin',i:'goblin',t:'Tá bom, tá bom, vocês venceram! Por 2 moedas eu luto do lado de vocês.',o:[['Recrutar o Goblin (2 moedas)','buy:gob'],['Deixar o Goblin ir','dentro']],p:82}
 };
 function cCamp(){const p=ST.me;if(!p.camp)p.camp={sc:'pro0',coins:2,bomba:0,bola:0,rec:{fazendeiro:false,goblin:false},team:['guerreiro','arqueiro','mago'],ret:'estrada',goblinDone:false,duelDone:false,guardi:false,msg:''};return p.camp;}
 function cSave(){PF.save();}
@@ -3154,12 +3153,13 @@ function campHTML(){
   const c=cCamp(),sc=c.sc;let body='',loc='Vila',pr=10;
   const hd=`<div class="hdr"><button class="ghost sm" data-act="home">‹ Menu</button><b>📖 Destino Amaldiçoado</b><span class="coins s">💰 ${c.coins}</span></div>`;
   const msg=c.msg?`<p class="cerr">${esc(c.msg)}</p>`:'';
-  if(CF_SC[sc]){const s=CF_SC[sc];pr=s.p;loc=sc.indexOf('pro')===0?'Prólogo':(['fogueira','fog2','fog3'].includes(sc)?'Acampamento':(sc==='gobwin'?'Entrada da Dungeon':'Vila'));
+  if(CF_SC[sc]){const s=CF_SC[sc];pr=s.p;loc=sc.indexOf('pro')===0?'Prólogo':(['fogueira','fog2'].includes(sc)?'Acampamento':(sc==='gobwin'?'Dentro da Dungeon':'Vila'));
     const por=s.i?`<img class="cpor" src="${img(s.i)}" alt="">`:(s.q?`<div class="cpor cq">?</div>`:'');
     body=`<div class="cdlg">${por}<div><p class="cwho">${esc(s.w)}</p><p class="ctxt">${esc(s.t)}</p></div></div>${msg}<div class="crow">${s.o.map(([l,n])=>`<button class="big alt" data-act="campGo" data-sc="${n}">${esc(l)}</button>`).join('')}</div>`;}
   else if(sc==='loja'){loc='Loja do Fazendeiro';pr=30;body=lojaHTMLc(c,msg);}
-  else if(sc==='hub'){loc='Entrada da Dungeon';pr=c.guardi?85:70;body=`<p class="ctl">Entrada da Dungeon</p><p class="cs">O Guardi Pedras caiu. O que fazer antes de entrar?</p>${msg}<div class="crow">${c.goblinDone?'':'<button class="big alt" data-act="campGo" data-sc="f:goblin">Enfrentar o Goblin (opcional)</button>'}<button class="big alt" data-act="campGo" data-sc="loja:hub">Voltar à loja do Fazendeiro</button><button class="big" data-act="campGo" data-sc="fim">Entrar na Dungeon</button></div>`;}
-  else if(sc==='fim'){loc='Fim da Parte 1';pr=100;body=`<p class="ctl">Fim da Parte 1</p><p class="cs">Os irmãos cruzam os portões da Dungeon. A Parte 2 virá em breve.</p><div class="crow"><button class="big alt" data-act="campGo" data-sc="hub">Voltar à entrada</button><button class="ghost" data-act="campReset">Recomeçar a campanha</button></div>`;}
+  else if(sc==='hub'){loc='Entrada da Dungeon';pr=c.guardi?75:70;body=`<p class="ctl">Entrada da Dungeon</p><p class="cs">Os dois Guardi Pedras caíram. O que fazer antes de entrar?</p>${msg}<div class="crow"><button class="big alt" data-act="campGo" data-sc="loja:hub">Voltar à loja do Fazendeiro</button><button class="big" data-act="campGo" data-sc="dentro">Entrar na Dungeon</button></div>`;}
+  else if(sc==='dentro'){loc='Dentro da Dungeon';pr=82;body=`<p class="ctl">Dentro da Dungeon</p><p class="cs">${c.goblinDone?'O corredor está silencioso. Há uma passagem adiante.':'Um Goblin surge das sombras e bloqueia o corredor.'}</p>${msg}<div class="crow">${c.goblinDone?'':'<button class="big alt" data-act="campGo" data-sc="f:goblin">Enfrentar o Goblin</button>'}<button class="big alt" data-act="campGo" data-sc="hub">Voltar à entrada</button><button class="big" data-act="campGo" data-sc="fim">Seguir adiante</button></div>`;}
+  else if(sc==='fim'){loc='Fim da Parte 1';pr=100;body=`<p class="ctl">Fim da Parte 1</p><p class="cs">Os irmãos seguem Dungeon adentro. A Parte 2 virá em breve.</p><div class="crow"><button class="big alt" data-act="campGo" data-sc="dentro">Voltar</button><button class="ghost" data-act="campReset">Recomeçar a campanha</button></div>`;}
   else if(sc.indexOf('f:')===0){const f=CF_FIGHTS[sc.slice(2)];loc=f.loc;pr=sc==='f:estrada'?40:(sc==='f:guardi'?72:(sc==='f:goblin'?78:35));body=prepHTML(c,f,sc.slice(2),msg);}
   return `<div class="draft camp">${hd}<div class="cloc">${esc(loc)}</div><div class="cbar"><i style="width:${pr}%"></i></div><div class="cbox">${body}</div></div>`;
 }
