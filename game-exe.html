@@ -573,6 +573,17 @@ input{background:#fff;color:#000;border:3px solid #000;border-radius:12px}
 .mo2 b{flex:none;font-size:17px}
 .mo2 .cnt{position:absolute;top:8px;right:10px}
 .mo2 small{font-size:13px}
+.artcard.rgcard{grid-column:1/-1}
+.artcard.rgcard img{height:130px;object-position:50% 22%}
+.trkbar{background:var(--pan);border:3px solid #000;border-radius:16px;padding:8px 12px 10px;margin:0 0 12px;cursor:pointer;color:#fff}
+.trkbar .tl{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-bottom:6px}
+.trkbar .tl span{font-size:12px;color:var(--amar);font-weight:600}
+.trkbar .tb{height:12px;background:#0007;border:2px solid #000;border-radius:8px;overflow:hidden}
+.trkbar .tb i{display:block;height:100%;background:var(--amar)}
+.tdots{display:flex;gap:6px;justify-content:center;margin:10px 0}
+.tdot{width:9px;height:9px;border-radius:50%;background:#fff4;display:inline-block}
+.tdot.on{background:var(--amar)}
+@media (min-width:1000px){.trkbar{grid-column:span 2}}
 </style></head>
 <body><script src="js/neutralino.js"></script><div id="app"></div><div id="modal"></div>
 <script>// Cursed Fate — motor do jogo (geradores: o mesmo código roda para IA, simulação e jogador humano)
@@ -2247,6 +2258,7 @@ function render(){const _fx=document.getElementById('fx');if(_fx&&ST.screen!=='b
   else if(ST.screen==='pack')a.innerHTML=packHTML();
   else if(ST.screen==='track')a.innerHTML=trackHTML();
   else if(ST.screen==='camp')a.innerHTML=campHTML();
+  else if(ST.screen==='rogue')a.innerHTML=rogueHTML();
   else if(ST.screen==='versus')a.innerHTML=versusHTML();
   else if(ST.screen==='battle')renderBattle();
   if(pv===ST.screen&&ST.screen!=='battle')window.scrollTo(0,sy);
@@ -2320,13 +2332,15 @@ function homeHTML(){
    <button class="rb" data-act="news" aria-label="Novidades">📰${newsNew()?'<i class="dot"></i>':''}</button><button class="rb" data-act="cfg" aria-label="Configurações">⚙️</button>
    <button class="avb" data-act="profile" aria-label="Perfil">${PF.avatarHTML(mp,40,img)}</button></div></div>
   <div class="menu">
+   <div class="trkbar" data-act="track"><div class="tl"><b>📈 Trilha de pontos</b><span>${mp.points||0} pts${Math.floor((mp.points||0)/100)>(mp.trkn||0)?' · prêmio disponível!':''}</span></div><div class="tb"><i style="width:${(mp.points||0)%100}%"></i></div></div>
    <div class="artrow">
     <button class="artcard" data-act="startVS"><img src="${ART.vs}" alt=""><div><b>VS</b><small>1 contra 1, local ou online</small>${mp.streak>0?`<span class="cnt">🔥 ${mp.streak} ${mp.streak===1?'vitória':'vitórias'} seguidas</span>`:''}</div></button>
     <button class="artcard" data-act="startFFA"><img src="${ART.vs_multiplo}" alt=""><div><b>VS Múltiplo</b><small>3 ou 4 jogadores, times ou todos contra todos</small></div></button>
+    <button class="artcard rgcard" data-act="rogue"><img src="${ART.roguelike}" alt=""><div><b>Roguelike</b><small>${mp.rogue&&mp.rogue.run&&mp.rogue.run.phase!=='over'?'Run em andamento: rodada '+mp.rogue.run.round+' · '+mp.rogue.run.score+' pts':'Vença em sequência, sem cura. Recorde: '+((mp.rogue&&mp.rogue.best)||0)+' pts'}</small></div></button>
    </div>
    <div class="sech"><span>Mais opções</span><i></i></div>
    <div class="mgrid">
-    ${mo('packs','📦','Pacotes',`<span class="cnt">${mp.packs||0}</span>`)}${mo('track','📈','Trilha de pontos')}
+    ${mo('packs','📦','Pacotes',`<span class="cnt">${mp.packs||0}</span>`)}
     ${mo('startCustom','🧪','Personalizado')}${mo('startAIvAI','🤖','IA vs IA')}
     ${mo('startLocal','👥','Local')}${mo('online','🌐','Online')}
     ${mo('friends','🤝','Amigos',fin?`<span class="cnt">${fin}</span>`:'')}${mo('lib','📚','Cartas',`<small>${mp.cards.length}/37</small>`)}
@@ -2568,7 +2582,7 @@ function showErr(m){try{let e=document.getElementById('errb');if(!e){e=document.
 window.addEventListener('error',ev=>{if(typeof ST!=='undefined'&&ST.mode==='online')showErr((ev.message||'')+' '+(ev.filename||'').split('/').pop()+':'+(ev.lineno||''));});
 window.addEventListener('unhandledrejection',ev=>{if(typeof ST!=='undefined'&&ST.mode==='online'){const r=ev.reason;showErr(String(r&&r.stack||r).slice(0,300));}});
 async function startBattle(t0,t1,seat){
-  CF.setCamp(ST.kind==='camp'?ST.campCfg:null);const df=DIFFS[(ST.kind==='mission'||ST.kind==='camp')?'adv':ST.diff];CF.LOOK.K=df.K;CF.LOOK.M=df.M;CF.LOOK.D=df.D;
+  CF.setCamp((ST.kind==='camp'||ST.kind==='rogue')?ST.campCfg:null);const df=DIFFS[(ST.kind==='mission'||ST.kind==='camp'||ST.kind==='rogue')?'adv':ST.diff];CF.LOOK.K=df.K;CF.LOOK.M=df.M;CF.LOOK.D=df.D;
   ST.seat=seat;ST.teams=[t0,t1];ST.lastTeams=[t0,t1];ST.tok++;ST.recorded=false;const tok0=ST.tok;
   ST.versus={t:ST.multi?ST.teams4:[t0,t1]};ST.game=null;closeModal();if(ST.kind!=='tutorial'){ST.screen='versus';render();}
   await new Promise(r=>{ST.versusRes=r;if(ST.kind==='tutorial')setTimeout(r,10);if(ST.mode==='aivai')setTimeout(()=>{if(ST.versusRes===r)r();},5500);});
@@ -2885,7 +2899,7 @@ function endScreen(g){
     m.innerHTML=`<div class="sheet end ${won?'win':'lose'}"><div class="tutchar"><img src="${img('velho')}" alt=""><div class="tutnm">🐢 Tartarugo Velho</div></div><h2>${won?'Muito bem, jovem!':'Quase!'}</h2><p class="mt">${won?'Você venceu o treino! Agora você já sabe escolher carta, atributo e alvo, e conhece dados, críticos e habilidades. Explore os modos no menu e use <b>📖 Regras</b> para rever este tutorial quando quiser.':'Não foi desta vez, mas treino é treino. Quer tentar de novo?'}</p>
      <button class="big" data-act="${won?'tutDone':'tutRetry'}"><b>${won?'Ir para o menu':'Tentar de novo'}</b></button>${won?'':'<button class="ghost" data-act="tutDone">Ir para o menu</button>'}</div>`;return;}
   if(ST.multi){endScreenFFA(g);return;}
-  if(ST.kind==='camp'&&ST.mode==='ai'){campEnd(g);return;}
+  if((ST.kind==='camp'||ST.kind==='rogue')&&ST.mode==='ai'){if(ST.kind==='rogue')rogueEnd(g);else campEnd(g);return;}
   ST.over=true;ST.T=null;updateBanner();
   const won=solo()?g.winner===ST.seat:g.winner!==null;
   const title=g.winner===null?'Empate':(solo()?(won?'🏆 Vitória!':'💀 Derrota'):`🏆 ${nameOf(g.winner)} venceu!`);
@@ -3129,7 +3143,7 @@ function versusHTML(){
     const p=ST.prof[seat]||PF.guest(seat+1);
     return `<div class="vside">${PF.profCard(p,img,{size:68,cls:'lg'})}<div class="vteam">${t[seat].map(id=>`<div><img src="${img(id,seat)}" alt=""><small>${esc(nm(id))}</small></div>`).join('')}</div>${seat===0?'<div class="vfirst">⚔️ Ataca primeiro</div>':''}</div>`;
   };
-  const lvl=ST.mode==='online'?'🌐 Partida online':ST.mode==='aivai'?'🤖 IA vs IA':(ST.mode==='local'?'👥 Partida local':(ST.kind==='camp'?'📖 Campanha':ST.kind==='mission'?'🎯 '+esc(ST.mission.name):(ST.kind==='draft'?'⚔️ VS':'IA')));
+  const lvl=ST.mode==='online'?'🌐 Partida online':ST.mode==='aivai'?'🤖 IA vs IA':(ST.mode==='local'?'👥 Partida local':(ST.kind==='rogue'?'🎲 Roguelike':ST.kind==='camp'?'📖 Campanha':ST.kind==='mission'?'🎯 '+esc(ST.mission.name):(ST.kind==='draft'?'⚔️ VS':'IA')));
   return `<div class="versus"><div class="vtitle">${lvl}</div>${side(topSeat)}<div class="vvs">VS</div>${side(botSeat)}${ST.mode==='ai'&&ST.kind==='draft'&&ST.me.streak>0?`<div class="vfirst" style="text-align:center;margin:8px 0">🔥 Sequência: ${ST.me.streak}</div>`:''}
    <div class="cta static"><button class="big" data-act="goVs"><b>${ST.mode==='aivai'?'Começar (auto em 5s)':'⚔️ Lutar!'}</b></button></div></div>`;
 }
@@ -3240,6 +3254,93 @@ function campEnd(g){
     const hpl=f.dun?'<p class="mt">'+g.team[0].map(x=>esc(nm(x.id))+': '+(x.alive?'❤️ '+Math.max(1,x.hp):'caiu')).join(' · ')+'</p>':'';
     h=`<div class="sheet end win"><h2>🏆 Vitória!</h2><p class="mt">${esc(f.n)} foi derrotado (${g.round()+1} turnos).</p>${f.r?`<div class="coinbox">+${f.r} 💰 <small>moedas da campanha</small></div>`:''}${hpl}<button class="big" data-act="campNext">Continuar</button></div>`;}
   else h=`<div class="sheet end lose"><h2>💀 Derrota</h2><p class="mt">Seus irmãos caíram. Ajuste a equipe e tente de novo${f.dun?' (a vida volta ao estado de antes desta sala)':''}.</p><button class="big" data-act="campRetry">Tentar de novo</button><button class="ghost" data-act="campNext">Voltar à campanha</button></div>`;
+  const m=$('#modal');m.className='on';m.innerHTML=h;
+}
+
+// ---------- roguelike
+const RG_ATT={atq:'🗡️ Ataque',dist:'🏹 Distância',mag:'✨ Magia',mald:'☠️ Maldição',res:'🛡️ Resistência'};
+const RG_TUT=[
+ {t:'🎲 Bem-vindo ao Roguelike',x:'Uma <b>run</b> é uma sequência de batalhas. Você monta um time e vai vencendo rodadas o mais longe que conseguir.'},
+ {t:'1. Monte o time',x:'No começo você recebe <b>6 cartas</b> sorteadas das que você tem e escolhe <b>3</b>. É com elas que você vai até o fim.'},
+ {t:'2. Sem cura!',x:'A vida das suas cartas <b>passa de uma batalha para a outra</b>. Quem cai <b>não volta</b>. Se as 3 caírem, a run acaba.'},
+ {t:'3. Melhore o time',x:'Depois de cada vitória você escolhe <b>1 entre 3 bônus</b>: +1 em um atributo, +3 de vida ou um <b>reforço</b> que ocupa o lugar de uma carta caída.'},
+ {t:'4. Pontos e recorde',x:'Cada vitória rende pontos (mais nas rodadas altas e por cartas vivas). Os inimigos ficam mais fortes a cada 3 rodadas. Dá para <b>sair e continuar</b> a run depois; seu recorde fica salvo.'}
+];
+function rgS(){const p=ST.me;if(!p.rogue)p.rogue={best:0,bestRound:0,run:null};return p.rogue;}
+function rgSave(){PF.save();}
+function rgOpen(){rgS();ST.rgv='home';ST.screen='rogue';render();rgTut(0);}
+function rgTut(i){
+  const s=RG_TUT[i],last=i===RG_TUT.length-1;
+  const dots=RG_TUT.map((_,k)=>`<i class="tdot ${k===i?'on':''}"></i>`).join('');
+  showModal(`<h3>${s.t}</h3><p class="mt">${s.x}</p><div class="tdots">${dots}</div><div class="opts">${last?'<button class="big" data-act="rgTutEnd">Entendi, vamos lá!</button>':`<button class="big" data-act="rgTut" data-i="${i+1}">Próximo</button>`}${i>0?`<button class="ghost" data-act="rgTut" data-i="${i-1}">Voltar</button>`:''}${last?'':'<button class="ghost" data-act="rgTutEnd">Pular tutorial</button>'}</div>`);
+}
+function rgHD(r){return `<div class="hdr"><button class="ghost sm" data-act="home">‹ Menu</button><b>🎲 Roguelike</b><span class="coins s">⭐ ${r?r.score:rgS().best}</span></div>`;}
+function rogueHTML(){
+  const g=rgS(),r=g.run;
+  if(!r||ST.rgv==='home'){
+    const run=r&&r.phase!=='over';
+    return `<div class="draft camp">${rgHD(null)}<div class="cbox" style="margin-top:12px"><p class="ctl">Roguelike</p><p class="cs">Recorde: <b>${g.best}</b> pontos · rodada <b>${g.bestRound}</b></p>${run?`<div class="crow"><button class="big" data-act="rgCont">▶ Continuar a run (rodada ${r.round} · ${r.score} pts)</button><button class="big alt" data-act="rgNew">Nova run</button><button class="ghost" data-act="rgAband">Abandonar a run</button></div>`:`<div class="crow"><button class="big" data-act="rgNew">Nova run</button></div>`}<div class="crow"><button class="ghost" data-act="rgHow">📖 Como jogar</button></div></div></div>`;}
+  let body='';
+  const chip=(k,on,dead,sub,act)=>`<button class="cchip ${on?'on':''} ${dead?'dead':''}" ${dead?'':`data-act="${act}" data-id="${k}"`}><img src="${img(k)}" alt=""><span>${esc(nm(k))}</span>${sub?`<em>${sub}</em>`:''}</button>`;
+  if(r.phase==='pick'){
+    body=`<p class="ctl">Escolha 3 cartas</p><p class="cs">Estas são as cartas desta run (${r.team.length}/3):</p><div class="cchips">${r.offers.map(k=>chip(k,r.team.includes(k),false,'','rgTog')).join('')}</div>${ST.rgm?`<p class="cerr">${esc(ST.rgm)}</p>`:''}<div class="crow"><button class="big" data-act="rgStart">Começar a run</button></div>`;
+  }else if(r.phase==='prep'){
+    const hpl=r.team.map(k=>{const mx=CF.DATA[k].v[0]+((r.bon[k]||{}).hp||0),dead=r.hp[k]===0,hp=r.hp[k]==null?mx:r.hp[k];return chip(k,!dead,dead,dead?'caiu':'❤️ '+hp+'/'+mx,'rgInfo');}).join('');
+    body=`<p class="ctl">Rodada ${r.round}</p><p class="cs">${r.round>3?'Inimigos reforçados: +'+Math.floor((r.round-1)/3)+' nos atributos.':'Os inimigos ficam mais fortes a cada 3 rodadas.'}</p><div class="cfoes">${r.foe.map(k=>`<img class="cfoe" src="${img(k)}" alt="" title="${esc(nm(k))}">`).join('')}</div><p class="cs">Seu time (sem cura):</p><div class="cchips">${hpl}</div><div class="crow"><button class="big" data-act="rgFight">⚔️ Lutar</button></div>`;
+  }else if(r.phase==='reward'){
+    body=`<p class="ctl">Vitória! Escolha um bônus</p><p class="cs">Rodada ${r.round-0} concluída · ${r.score} pontos</p><div class="crow">${r.offers.map((o,i)=>`<button class="big alt" data-act="rgPick" data-i="${i}">${rgOfferLbl(o)}</button>`).join('')}</div>`;
+  }else{
+    body=`<p class="ctl">Fim da run</p><p class="cs">Você chegou à rodada <b>${r.round}</b> com <b>${r.score}</b> pontos.${r.score>=g.best&&r.score>0?' 🏆 Novo recorde!':''}</p><div class="crow"><button class="big" data-act="rgNew">Nova run</button><button class="ghost" data-act="rgHome">Voltar ao início do modo</button></div>`;
+  }
+  return `<div class="draft camp">${rgHD(r)}<div class="cloc">Rodada ${r.round}${r.phase==='pick'?' · montagem':''}</div><div class="cbox">${body}</div></div>`;
+}
+function rgOfferLbl(o){
+  if(o.t==='stat')return `${esc(nm(o.id))}: +1 ${RG_ATT[o.attr]}`;
+  if(o.t==='hp')return `${esc(nm(o.id))}: +3 ❤️ de vida`;
+  return `Reforço: ${esc(nm(o.cid))} entra no lugar de ${esc(nm(o.dead))}`;
+}
+function rgNew(){
+  const pool=IDS.filter(isOwn).sort(()=>Math.random()-.5).slice(0,6);
+  rgS().run={round:1,score:0,phase:'pick',offers:pool,team:[],hp:{},bon:{},foe:[]};ST.rgv='run';ST.rgm='';rgSave();render();
+}
+function rgFoe(r){
+  const pool=IDS.filter(k=>!r.team.includes(k)).sort(()=>Math.random()-.5);r.foe=pool.slice(0,3);
+}
+function rgOffers(r){
+  const alive=r.team.filter(k=>r.hp[k]!==0),dead=r.team.filter(k=>r.hp[k]===0),pool=[];
+  alive.forEach(id=>{Object.keys(RG_ATT).forEach(a=>{if(CF.DATA[id].v[{atq:1,dist:2,mag:3,mald:4,res:5}[a]]>0||Math.random()<.3)pool.push({t:'stat',id,attr:a});});pool.push({t:'hp',id});});
+  const out=[];pool.sort(()=>Math.random()-.5);
+  if(dead.length){const own=IDS.filter(k=>isOwn(k)&&!r.team.includes(k)).sort(()=>Math.random()-.5);if(own.length)out.push({t:'card',cid:own[0],dead:dead[0]});}
+  for(const o of pool){if(out.length>=3)break;if(!out.some(x=>x.t===o.t&&x.id===o.id))out.push(o);}
+  return out.slice(0,3);
+}
+function rgApply(o){
+  const r=rgS().run;
+  if(o.t==='stat'){r.bon[o.id]=r.bon[o.id]||{};r.bon[o.id][o.attr]=(r.bon[o.id][o.attr]||0)+1;}
+  else if(o.t==='hp'){r.bon[o.id]=r.bon[o.id]||{};r.bon[o.id].hp=(r.bon[o.id].hp||0)+3;if(r.hp[o.id]!=null)r.hp[o.id]+=3;}
+  else{const i=r.team.indexOf(o.dead);if(i>=0){r.team[i]=o.cid;delete r.hp[o.cid];}}
+  r.round++;r.phase='prep';rgFoe(r);rgSave();
+}
+function startRogueFight(){
+  const r=rgS().run,alive=r.team.filter(k=>r.hp[k]!==0);if(!alive.length)return;
+  setMode('ai');ST.kind='rogue';ST.mission=null;ST.seat=0;ST.names=['Você','Rodada '+r.round];
+  ST.prof=[ST.me,PF.aiProfile('adv',null,'Rodada '+r.round)];
+  const k5=['atq','dist','mag','mald','res'],my={ovr:{},mhp:{},hp:Object.assign({},r.hp)},fo={ovr:{},mhp:{}};
+  r.team.forEach(id=>{const v=CF.DATA[id].v,b=r.bon[id]||{};my.ovr[id]={};k5.forEach((a,i)=>{my.ovr[id][a]=v[i+1]+(b[a]||0);});my.mhp[id]=v[0]+(b.hp||0);});
+  const eb=Math.floor((r.round-1)/3),eh=Math.floor((r.round-1)*1.5);
+  r.foe.forEach(id=>{const v=CF.DATA[id].v;fo.ovr[id]={};k5.forEach((a,i)=>{fo.ovr[id][a]=v[i+1]>0?v[i+1]+eb:0;});fo.mhp[id]=v[0]+eh;});
+  ST.campCfg={0:my,1:fo};
+  startBattle(alive.slice(),r.foe.slice(),0);
+}
+function rogueEnd(g){
+  ST.over=true;ST.T=null;updateBanner();
+  const G=rgS(),r=G.run,won=g.winner===ST.seat;let h;
+  r.team.forEach(id=>{const x=g.team[0].find(c=>c.id===id);if(x)r.hp[id]=x.alive?Math.max(1,x.hp):0;});
+  const alive=r.team.filter(k=>r.hp[k]!==0).length;
+  if(won){const pts=r.round*10+alive*5;r.score+=pts;if(r.score>G.best){G.best=r.score;}if(r.round>G.bestRound)G.bestRound=r.round;r.phase='reward';r.offers=rgOffers(r);rgSave();
+    h=`<div class="sheet end win"><h2>🏆 Rodada ${r.round} vencida!</h2><p class="mt">+${pts} pontos (total ${r.score}) · cartas vivas: ${alive}</p><button class="big" data-act="rgNext">Escolher bônus</button></div>`;}
+  else{if(r.score>G.best)G.best=r.score;if(r.round>G.bestRound)G.bestRound=r.round;r.phase='over';rgSave();
+    h=`<div class="sheet end lose"><h2>💀 Fim da run</h2><p class="mt">Você chegou à rodada ${r.round} com ${r.score} pontos. Recorde: ${G.best}.</p><button class="big" data-act="rgNext">Ver resultado</button></div>`;}
   const m=$('#modal');m.className='on';m.innerHTML=h;
 }
 
@@ -3736,6 +3837,20 @@ document.addEventListener('click',async e=>{
     if(v&&PF.buyItem(p,id)){PF.save();render();}
     return;}
   if(act==='mission'){startMission(el.dataset.id);return;}
+  if(act==='rogue'){rgOpen();return;}
+  if(act==='rgTut'){rgTut(+el.dataset.i);return;}
+  if(act==='rgTutEnd'){closeModal();return;}
+  if(act==='rgHow'){rgTut(0);return;}
+  if(act==='rgHome'){ST.rgv='home';render();return;}
+  if(act==='rgCont'){ST.rgv='run';render();return;}
+  if(act==='rgNew'){rgNew();return;}
+  if(act==='rgAband'){if(await askChoice({title:'Abandonar a run?',text:'Você perde o progresso desta run. O recorde fica salvo.',options:[{label:'Abandonar',value:'y'}],cancel:'Cancelar'})==='y'){rgS().run=null;rgSave();render();}return;}
+  if(act==='rgTog'){const r=rgS().run,i=r.team.indexOf(el.dataset.id);ST.rgm='';if(i>=0)r.team.splice(i,1);else if(r.team.length<3)r.team.push(el.dataset.id);else ST.rgm='Já são 3 cartas. Remova uma antes.';render();return;}
+  if(act==='rgStart'){const r=rgS().run;if(r.team.length!==3){ST.rgm='Escolha exatamente 3 cartas.';render();return;}ST.rgm='';r.phase='prep';rgFoe(r);rgSave();render();return;}
+  if(act==='rgFight'){startRogueFight();return;}
+  if(act==='rgPick'){const r=rgS().run;rgApply(r.offers[+el.dataset.i]);render();return;}
+  if(act==='rgNext'){closeModal();ST.tok++;ST.game=null;ST.screen='rogue';ST.rgv='run';render();return;}
+  if(act==='rgInfo'){return;}
   if(act==='campOpen'){campOpen();return;}
   if(act==='campGo'){campGo(el.dataset.sc);return;}
   if(act==='campBuy'){campBuy(el.dataset.w);return;}
