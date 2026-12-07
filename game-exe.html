@@ -1481,13 +1481,15 @@ function trkReward(n){
 const RANKS=[[0,'Bronze','🥉'],[500,'Prata','🥈'],[1000,'Ouro','🥇'],[2000,'Platina','💠'],[3000,'Diamante','💎'],[4000,'Mestre','🔮'],[5000,'Lenda','👑']];
 const GAIN={easy:12,adv:12,master:12};
 const STARTERS=['velho','prime','vrar','mineiro','guerreiro','fazendeiro','slime','mago','anjo','jane','impacto','gigantoave','curildo','cresciboca','arqueiro','arqueiroe','coelho','hipo','guerreiroe','goblin','alves','minhoca','novato'];
-const SHOP_CARDS={guardi:1600,leo:1500,ella:1450,princesa:1300,tim:750,atlas:650,brobos:450,edu:300,valentina:250};
+const SHOP_CARDS={guardi:1600,magoe:500,gobe:500,leo:1500,ella:1450,princesa:1300,tim:750,atlas:650,brobos:450,edu:300,valentina:250};
 // preço previsto do Druida quando chegar à loja (ainda só pelo evento): entrar em SHOP_CARDS no lançamento
 const DRUIDA_SHOP=800;
 const DRUIDA_SHOP_T0=Date.UTC(2026,11,14,9,0,0); // chega à loja segunda 14/12 às 6h (Brasília)
 Object.defineProperty(SHOP_CARDS,'druida',{enumerable:true,get(){return Date.now()>=DRUIDA_SHOP_T0?DRUIDA_SHOP:0;}});
 const MIG_COINS=400; // bônus único de veterano ao migrar para a v12
-const CAMPAIGN={m6:'morte',m7:'magoe',m8:'salamandra',m24:'futuro',m36:'gobe'};
+// missões de campanha DESATIVADAS (liberação a definir): cartas ficam sem forma de obter por enquanto. Mago/Goblin Esqueleto foram para a loja.
+const CAMPAIGN={m6:'morte',m8:'salamandra',m24:'futuro'};
+const CAMP_OFF=['m6','m7','m8','m24','m36'];
 const COIN={'Fácil':15,'Médio':30,'Difícil':50,'Lendária':150};
 const LEGACY={},SHOPITEMS=[];
 const SHOP_FRAMES={f_sakura:420,f_ghost:420,f_crystal:480,f_glitch:540,f_aurora:600,f_midas:720,f_storm:720,f_inferno:840,f_galaxy:840,f_dragon:960};
@@ -1495,6 +1497,7 @@ Object.keys(SHOP_FRAMES).forEach(k=>SHOPITEMS.push(k));
 // Evento do Druida: dura 24h a partir do lançamento da Atualização 12 (sáb 12/12/2026, 6h de Brasília = 09:00 UTC)
 const EARLY_T0=Date.UTC(2026,11,12,9,0,0),EARLY_MS=24*3600*1000,EARLY=['m77','m78','m79','m80'];
 MISSIONS.forEach(m=>{m.camp=CAMPAIGN[m.id]||null;m.coins=m.nocoin?0:((m.camp||m.skin)?60:(COIN[m.dif]||0));if(m.dif==='Fácil'&&m.reward.length>1){LEGACY[m.id]=m.reward.slice(1);m.reward=m.reward.slice(0,1);LEGACY[m.id].forEach(x=>SHOPITEMS.push(x));}});
+for(const id of CAMP_OFF){const k=MISSIONS.findIndex(m=>m.id===id);if(k>=0)MISSIONS.splice(k,1);}
 const PRICE={avatar:180,title:300,frame:600};
 function priceOf(id){return SHOP_FRAMES[id]||PRICE[kindOf(id)]||200;}
 
@@ -1873,7 +1876,7 @@ function fmtTime(m){m=Math.floor(+m||0);return m<60?m+' min':Math.floor(m/60)+' 
 function cardHow(id){
  if(SHOP_CARDS[id])return 'Loja: '+SHOP_CARDS[id]+' moedas';
  if(id==='druida')return Date.now()<EARLY_T0+EARLY_MS?'Evento do Druida: vença as 4 missões em 24h':'Chega à loja em 14/12, às 6h';
- for(const k in CAMPAIGN)if(CAMPAIGN[k]===id){const m=MISSIONS.find(x=>x.id===k);return 'Campanha: missão '+(m?m.name:k);}
+ for(const k in CAMPAIGN)if(CAMPAIGN[k]===id){const m=MISSIONS.find(x=>x.id===k);return 'Em breve (forma de liberar a definir)';}
  return '';
 }
 function pickMission(p,dif,exclude){
@@ -3139,8 +3142,8 @@ function shopHTML(){
   let body='';
   if(tab==='cards'){
     const ids=Object.keys(PF.SHOP_CARDS).filter(k=>PF.SHOP_CARDS[k]).sort((a,b)=>PF.SHOP_CARDS[a]-PF.SHOP_CARDS[b]);
-    body=`<p class="hint">Cartas bloqueadas só entram nos seus drafts depois de liberadas. As de campanha vêm de missões.</p><div class="grid">`+ids.concat(Object.values(PF.CAMPAIGN)).map(id=>{const own=PF.hasCard(p,id),pr=PF.SHOP_CARDS[id];
-      return libTile(id,{act:(own||!pr)?'openCard':'buyCard',cls:own?'taken':(pr?'':'locked'),tag:own?'✔ Sua':(pr?'🪙 '+pr:'🔒 Campanha'),tagc:own?'me':''});}).join('')+`</div>`;
+    body=`<p class="hint">Cartas bloqueadas só entram nos seus drafts depois de liberadas. As marcadas com 🔒 ainda não têm forma de liberar.</p><div class="grid">`+ids.concat(Object.values(PF.CAMPAIGN)).map(id=>{const own=PF.hasCard(p,id),pr=PF.SHOP_CARDS[id];
+      return libTile(id,{act:(own||!pr)?'openCard':'buyCard',cls:own?'taken':(pr?'':'locked'),tag:own?'✔ Sua':(pr?'🪙 '+pr:'🔒 Em breve'),tagc:own?'me':''});}).join('')+`</div>`;
   }else if(tab==='skin'){
     const sh=PF.skinShop(),lf=PF.skinShopLeft(),hh=Math.floor(lf/3600000),mm=Math.floor(lf%3600000/60000);
     const tile=s=>{const own=p.skins.includes(s.id);const ms=s.mission?PF.MISSIONS.find(m=>m.id===s.mission):null;
