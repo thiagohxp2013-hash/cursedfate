@@ -563,6 +563,8 @@ input{background:#fff;color:#000;border:3px solid #000;border-radius:12px}
 .cchip{display:flex;flex-direction:column;align-items:center;gap:2px;width:78px;padding:4px;border:3px solid #000;border-radius:12px;background:var(--pan2);color:#fff;font:inherit;font-size:11px;cursor:pointer}
 .cchip img{width:60px;height:72px;object-fit:cover;object-position:top;border-radius:8px}
 .cchip.on{background:var(--roxo);border-color:var(--amar)}
+.cchip em{font-style:normal;font-size:10px;color:var(--amar)}
+.cchip.dead{opacity:.35;filter:grayscale(1);cursor:default}
 </style></head>
 <body><div id="app"></div><div id="modal"></div>
 <script>// Cursed Fate — motor do jogo (geradores: o mesmo código roda para IA, simulação e jogador humano)
@@ -630,7 +632,7 @@ let UID=1;
 function mkRng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 let CAMP=null;
 function setCamp(c){CAMP=c||null;}
-function mk(id,owner){const v=DATA[id].v;const cf=CAMP&&CAMP[owner]||null;const o={uid:UID++,id,owner,hp:v[0],maxhp:v[0],s:{atq:v[1],dist:v[2],mag:v[3],mald:v[4],res:v[5]},cap:(cf&&cf.caps&&cf.caps[id])||1,alive:true,used:0,burn:0,burnDmg:0,bleed:-1,poison:false,cracked:false,para:0,armed:false,luck:false,arqUntil:-1,guardi:false,nodist:false,noArm:false};if(cf&&cf.ovr&&cf.ovr[id])Object.assign(o.s,cf.ovr[id]);return o;}
+function mk(id,owner){const v=DATA[id].v;const cf=CAMP&&CAMP[owner]||null;const o={uid:UID++,id,owner,hp:v[0],maxhp:v[0],s:{atq:v[1],dist:v[2],mag:v[3],mald:v[4],res:v[5]},cap:(cf&&cf.caps&&cf.caps[id])||1,alive:true,used:0,burn:0,burnDmg:0,bleed:-1,poison:false,cracked:false,para:0,armed:false,luck:false,arqUntil:-1,guardi:false,nodist:false,noArm:false};if(cf){if(cf.ovr&&cf.ovr[id])Object.assign(o.s,cf.ovr[id]);if(cf.mhp&&cf.mhp[id])o.maxhp=o.hp=cf.mhp[id];if(cf.hp&&cf.hp[id]!=null)o.hp=cf.hp[id];if(cf.aura&&cf.aura[id])o.aura=true;}return o;}
 function cc(c){const d=Object.assign({},c);d.s=Object.assign({},c.s);return d;}
 let LOOK={K:5,M:12,D:8};
 
@@ -658,7 +660,8 @@ class Game{
  nm(c){return DATA[c.id].name;}
  stat(c,attr){
   let v=c.s[attr];
-  if(attr==='mald'&&c.id!=='salamandra'&&this.has(c.owner,'salamandra')) v+=2;
+  if(attr==='mald'&&c.id!=='salamandra'){const sl=this.has(c.owner,'salamandra');if(sl&&!sl.aura)v+=2;}
+  if(attr==='res'&&CAMP){for(let p=0;p<this.N;p++)if(p!==c.owner){const sl=this.has(p,'salamandra');if(sl&&sl.aura)v=Math.max(0,v-2);}}
   if(attr==='dist'&&c.id==='arqueiro'&&c.arqUntil>=this.round()) v+=3;
   return v;
  }
@@ -3130,37 +3133,46 @@ function startMission(id){
 
 // ---------- campanha: Destino Amaldiçoado
 const CF_FIGHTS={
- estrada:{n:'Bichos da estrada',d:'Luta 1 · a estrada até a Dungeon',foe:['jane','brobos','novato'],r:3,next:'fogueira',loc:'Estrada'},
+ estrada:{n:'Bichos da estrada',d:'Luta 1 · a estrada até a Dungeon',foe:['jane','brobos','coelho'],r:3,next:'fogueira',loc:'Estrada'},
  guardi:{n:'Guardi Pedras',d:'Luta 2 · entrada da Dungeon',foe:['guardi','guardi'],r:4,next:'hub',loc:'Entrada da Dungeon'},
- goblin:{n:'Goblin',d:'Luta opcional · dá para recrutá-lo depois',foe:['goblin'],r:3,next:'gobwin',loc:'Dentro da Dungeon'},
- duelo:{n:'Duelo com o Guerreiro',d:'Loja do Fazendeiro · Guerreiro com 10 🗡️',foe:['guerreiro','coelho','jane'],fovr:{guerreiro:{atq:10}},r:6,next:'loja',loc:'Loja do Fazendeiro'}
+ duelo:{n:'Duelo com o Guerreiro',d:'Loja do Fazendeiro · Guerreiro com 10 🗡️',foe:['guerreiro','coelho','jane'],fovr:{guerreiro:{atq:10}},r:6,next:'loja',loc:'Loja do Fazendeiro'},
+ dr1:{n:'Sala 1: Guerreiro Esqueleto',d:'Dungeon · sala 1 de 4 · sem cura entre as salas',foe:['guerreiroe'],r:0,next:'f:dr2',loc:'Dungeon · sala 1',dun:1},
+ dr2:{n:'Sala 2: Arqueiro e Goblin Esqueletos',d:'Dungeon · sala 2 de 4 · sem cura entre as salas',foe:['arqueiroe','gobe'],r:0,next:'f:dr3',loc:'Dungeon · sala 2',dun:1},
+ dr3:{n:'Sala 3: Slime e Guerreiro Esqueleto',d:'Dungeon · sala 3 de 4 · sem cura entre as salas',foe:['slime','guerreiroe'],r:0,next:'bossin',loc:'Dungeon · sala 3',dun:1},
+ boss:{n:'Salamandra Amaldiçoada',d:'BOSS · a aura dela reduz −2 de Resistência à Maldição da sua equipe',foe:['salamandra'],fcfg:{mhp:{salamandra:26},aura:{salamandra:true}},r:0,next:'end1',loc:'Dungeon · sala do Boss',dun:1}
 };
-const CF_PRICE={duelo:3,bomba:4,bola:4,faz:8,gob:2};
+const CF_PRICE={duelo:3,bomba:4,bola:4,faz:8};
 const CF_SC={
  pro0:{w:'História',t:'Guerreiro, Arqueiro e Mago são irmãos. De uns tempos para cá, os três começaram a se sentir cada vez mais fracos.',o:[['Continuar','pro1']],p:5},
  pro1:{w:'História',t:'Nenhum curandeiro soube explicar a fraqueza. Depois de dias de busca, descobriram a Dungeon: talvez a cura esteja lá dentro.',o:[['Continuar','pro2']],p:8},
  pro2:{w:'História',t:'Os irmãos arrumam as mochilas e seguem em frente. O caminho passa por uma pequena vila.',o:[['Entrar na vila','vila']],p:12},
  vila:{w:'Fazendeiro',i:'fazendeiro',t:'Eita, viajantes! Vocês parecem cansados. Por aqui as coisas andam estranhas, e a estrada até a Dungeon não é nada segura.',o:[['Procuramos uma cura para a nossa fraqueza.','vila2'],['Só estamos de passagem. Quem é você?','vila2']],p:18},
  vila2:{w:'Fazendeiro',i:'fazendeiro',t:'Se arrumarem moedas pelo caminho, voltem aqui: tenho coisas legais para vender. E se quiserem, eu mesmo empunho a enxada ao lado de vocês.',o:[['Ver a loja','loja:estrada'],['Seguir pela estrada','f:estrada']],p:22},
- fogueira:{w:'Mago',i:'mago',t:'A fraqueza piorou hoje. Minhas mãos tremeram na hora de conjurar.',o:[['Continuar','fog2']],p:55},
+ fogueira:{w:'Mago',i:'mago',t:'A fraqueza piorou hoje. Minhas mãos tremeram na hora de conjurar.',o:[['Continuar','bicho']],p:50},
+ bicho:{w:'Bichinho',i:'salamandra',t:'Um pequeno bichinho parecido com uma salamandra comum aparece entre as pedras e fica olhando para vocês.',o:[['Tentar recrutá-lo','bicho2'],['Deixar o bichinho em paz','bicho2']],p:54},
+ bicho2:{w:'Mago',i:'mago',t:'Ele não quis vir com a gente. Parece que não dá para recrutar esse aí. Ele sumiu entre as pedras.',o:[['Continuar','fog2']],p:58},
  fog2:{w:'Arqueiro',i:'arqueiro',t:'Então não podemos perder tempo. Amanhã cedo seguimos direto para a entrada da Dungeon.',o:[['Seguir até a entrada','f:guardi']],p:64},
- gobwin:{w:'Goblin',i:'goblin',t:'Tá bom, tá bom, vocês venceram! Por 2 moedas eu luto do lado de vocês.',o:[['Recrutar o Goblin (2 moedas)','buy:gob'],['Deixar o Goblin ir','dentro']],p:82}
+ dun0:{w:'Goblin',i:'goblin',t:'Psiu! Eu moro aqui dentro e conheço as salas. Posso ir com vocês? Não cobro nada.',o:[['Recrutar o Goblin (grátis)','buy:gobfree'],['Agora não','dr1p']],p:76},
+ bossin:{w:'Arqueiro',i:'arqueiro',t:'Essa sala é diferente. Dá para sentir a maldição no ar. É a sala do Boss: a Salamandra Amaldiçoada.',o:[['Enfrentar a Salamandra','f:boss']],p:92},
+ end1:{w:'Mago',i:'mago',t:'Espera... esse olhar. A Salamandra é o mesmo bichinho que a gente tentou recrutar na estrada!',o:[['Continuar','end2']],p:97},
+ end2:{w:'Guerreiro',i:'guerreiro',t:'Ele nos seguiu o tempo todo. Mas a fraqueza ainda não passou. A resposta deve estar mais fundo na Dungeon.',o:[['Continuar','fim']],p:99}
 };
-function cCamp(){const p=ST.me;if(!p.camp)p.camp={sc:'pro0',coins:2,bomba:0,bola:0,rec:{fazendeiro:false,goblin:false},team:['guerreiro','arqueiro','mago'],ret:'estrada',goblinDone:false,duelDone:false,guardi:false,msg:''};return p.camp;}
+function cCamp(){const p=ST.me;if(!p.camp)p.camp={sc:'pro0',coins:2,bomba:0,bola:0,rec:{fazendeiro:false,goblin:false},team:['guerreiro','arqueiro','mago'],ret:'estrada',duelDone:false,hp:{},msg:''};const c=p.camp;if(!c.hp)c.hp={};return c;}
 function cSave(){PF.save();}
 function campOpen(){cCamp();ST.screen='camp';render();}
+function cRoster(c){return ['guerreiro','arqueiro','mago'].concat(c.rec.fazendeiro?['fazendeiro']:[]).concat(c.rec.goblin?['goblin']:[]);}
+function cAlive(c){return cRoster(c).filter(k=>c.hp[k]!==0);}
 function campHTML(){
   const c=cCamp(),sc=c.sc;let body='',loc='Vila',pr=10;
   const hd=`<div class="hdr"><button class="ghost sm" data-act="home">‹ Menu</button><b>📖 Destino Amaldiçoado</b><span class="coins s">💰 ${c.coins}</span></div>`;
   const msg=c.msg?`<p class="cerr">${esc(c.msg)}</p>`:'';
-  if(CF_SC[sc]){const s=CF_SC[sc];pr=s.p;loc=sc.indexOf('pro')===0?'Prólogo':(['fogueira','fog2'].includes(sc)?'Acampamento':(sc==='gobwin'?'Dentro da Dungeon':'Vila'));
-    const por=s.i?`<img class="cpor" src="${img(s.i)}" alt="">`:(s.q?`<div class="cpor cq">?</div>`:'');
+  if(CF_SC[sc]){const s=CF_SC[sc];pr=s.p;loc=sc.indexOf('pro')===0?'Prólogo':(['fogueira','bicho','bicho2','fog2'].includes(sc)?'Estrada':(['dun0','bossin','end1','end2'].includes(sc)?'Dungeon':'Vila'));
+    const por=s.i?`<img class="cpor" src="${img(s.i)}" alt="">`:'';
     body=`<div class="cdlg">${por}<div><p class="cwho">${esc(s.w)}</p><p class="ctxt">${esc(s.t)}</p></div></div>${msg}<div class="crow">${s.o.map(([l,n])=>`<button class="big alt" data-act="campGo" data-sc="${n}">${esc(l)}</button>`).join('')}</div>`;}
   else if(sc==='loja'){loc='Loja do Fazendeiro';pr=30;body=lojaHTMLc(c,msg);}
-  else if(sc==='hub'){loc='Entrada da Dungeon';pr=c.guardi?75:70;body=`<p class="ctl">Entrada da Dungeon</p><p class="cs">Os dois Guardi Pedras caíram. O que fazer antes de entrar?</p>${msg}<div class="crow"><button class="big alt" data-act="campGo" data-sc="loja:hub">Voltar à loja do Fazendeiro</button><button class="big" data-act="campGo" data-sc="dentro">Entrar na Dungeon</button></div>`;}
-  else if(sc==='dentro'){loc='Dentro da Dungeon';pr=82;body=`<p class="ctl">Dentro da Dungeon</p><p class="cs">${c.goblinDone?'O corredor está silencioso. Há uma passagem adiante.':'Um Goblin surge das sombras e bloqueia o corredor.'}</p>${msg}<div class="crow">${c.goblinDone?'':'<button class="big alt" data-act="campGo" data-sc="f:goblin">Enfrentar o Goblin</button>'}<button class="big alt" data-act="campGo" data-sc="hub">Voltar à entrada</button><button class="big" data-act="campGo" data-sc="fim">Seguir adiante</button></div>`;}
-  else if(sc==='fim'){loc='Fim da Parte 1';pr=100;body=`<p class="ctl">Fim da Parte 1</p><p class="cs">Os irmãos seguem Dungeon adentro. A Parte 2 virá em breve.</p><div class="crow"><button class="big alt" data-act="campGo" data-sc="dentro">Voltar</button><button class="ghost" data-act="campReset">Recomeçar a campanha</button></div>`;}
-  else if(sc.indexOf('f:')===0){const f=CF_FIGHTS[sc.slice(2)];loc=f.loc;pr=sc==='f:estrada'?40:(sc==='f:guardi'?72:(sc==='f:goblin'?78:35));body=prepHTML(c,f,sc.slice(2),msg);}
+  else if(sc==='hub'){loc='Entrada da Dungeon';pr=70;body=`<p class="ctl">Entrada da Dungeon</p><p class="cs">Os dois Guardi Pedras caíram. Dentro da Dungeon são 4 salas seguidas e a vida <b>não recupera</b> entre elas. Depois de entrar, não dá para voltar à loja.</p>${msg}<div class="crow"><button class="big alt" data-act="campGo" data-sc="loja:hub">Voltar à loja do Fazendeiro</button><button class="big" data-act="campGo" data-sc="dun0">Entrar na Dungeon</button></div>`;}
+  else if(sc==='fim'){loc='Fim da Parte 1';pr=100;body=`<p class="ctl">Fim da Parte 1</p><p class="cs">A Salamandra caiu, mas a Dungeon ainda esconde a cura. A Parte 2 virá em breve.</p><div class="crow"><button class="ghost" data-act="campReset">Recomeçar a campanha</button></div>`;}
+  else if(sc.indexOf('f:')===0){const id=sc.slice(2),f=CF_FIGHTS[id];loc=f.loc;pr={estrada:40,guardi:66,duelo:35,dr1:78,dr2:82,dr3:87,boss:95}[id]||50;body=prepHTML(c,f,id,msg);}
   return `<div class="draft camp">${hd}<div class="cloc">${esc(loc)}</div><div class="cbar"><i style="width:${pr}%"></i></div><div class="cbox">${body}</div></div>`;
 }
 function lojaHTMLc(c,msg){
@@ -3173,39 +3185,50 @@ function lojaHTMLc(c,msg){
    +`<p class="cs">Você tem: Bomba +${c.bomba} · Bola +${c.bola}</p>${msg}<div class="crow"><button class="big" data-act="campGo" data-sc="${c.ret==='hub'?'hub':'f:estrada'}">${c.ret==='hub'?'Voltar à entrada da Dungeon':'Seguir pela estrada'}</button></div>`;
 }
 function prepHTML(c,f,id,msg){
-  const roster=['guerreiro','arqueiro','mago'].concat(c.rec.fazendeiro?['fazendeiro']:[]).concat(c.rec.goblin?['goblin']:[]);
-  const chips=roster.map(k=>`<button class="cchip ${c.team.includes(k)?'on':''}" data-act="campTg" data-id="${k}"><img src="${img(k)}" alt=""><span>${esc(nm(k))}</span></button>`).join('');
+  const alive=cAlive(c),need=Math.min(3,alive.length);
+  c.team=c.team.filter(k=>alive.includes(k));
+  const chips=cRoster(c).map(k=>{const dead=c.hp[k]===0,mx=CF.DATA[k].v[0],hp=c.hp[k]==null?mx:c.hp[k];
+    return `<button class="cchip ${c.team.includes(k)?'on':''} ${dead?'dead':''}" ${dead?'':`data-act="campTg" data-id="${k}"`}><img src="${img(k)}" alt=""><span>${esc(nm(k))}</span>${f.dun?`<em>${dead?'caiu':'❤️ '+hp+'/'+mx}</em>`:''}</button>`;}).join('');
   const foes=f.foe.map(k=>`<img class="cfoe" src="${img(k)}" alt="" title="${esc(nm(k))}">`).join('');
   const bb=(c.bomba||c.bola)?`<p class="cs">Bônus: Bomba +${c.bomba} · Bola de Fogo +${c.bola}</p>`:'';
-  return `<p class="ctl">${esc(f.n)}</p><p class="cs">${esc(f.d)}</p><div class="cfoes">${foes}</div><p class="cs">Escolha 3 (${c.team.length}/3):</p><div class="cchips">${chips}</div>${bb}${msg}<div class="crow"><button class="big" data-act="campFight" data-id="${id}">⚔️ Lutar</button></div>`;
+  const gob=(f.dun&&!c.rec.goblin&&c.dun)?`<div class="cshop"><div><b>O Goblin está te seguindo</b><small>Ele quer ser recrutado. É de graça.</small></div><button class="big sm" data-act="campBuy" data-w="gobfree">Recrutar</button></div>`:'';
+  return `<p class="ctl">${esc(f.n)}</p><p class="cs">${esc(f.d)}</p><div class="cfoes">${foes}</div>${gob}<p class="cs">Escolha ${need} (${c.team.length}/${need}):</p><div class="cchips">${chips}</div>${bb}${msg}<div class="crow"><button class="big" data-act="campFight" data-id="${id}">⚔️ Lutar</button></div>`;
 }
 function campGo(sc){const c=cCamp();c.msg='';if(sc.indexOf('loja:')===0){c.ret=sc.slice(5);sc='loja';}
   if(sc.indexOf('buy:')===0){campBuy(sc.slice(4));return;}
+  if(sc==='dun0'){c.dun=1;c.hp={};}
+  if(sc==='dr1p')sc='f:dr1';
   c.sc=sc;cSave();render();}
 function campBuy(w){
-  const c=cCamp(),cost=CF_PRICE[w];
+  const c=cCamp();
+  if(w==='gobfree'){c.rec.goblin=true;c.msg='';if(c.sc==='dun0')c.sc='f:dr1';cSave();render();return;}
+  const cost=CF_PRICE[w];
   if(c.coins<cost){c.msg='Faltam '+(cost-c.coins)+' moedas.';render();return;}
   c.coins-=cost;c.msg='';
   if(w==='bomba')c.bomba++;else if(w==='bola')c.bola++;else if(w==='faz')c.rec.fazendeiro=true;
-  else if(w==='gob'){c.rec.goblin=true;c.sc='hub';}
   else if(w==='duelo'){c.duelDone=true;c.sc='f:duelo';}
   cSave();render();
 }
-function campTg(id){const c=cCamp(),i=c.team.indexOf(id);c.msg='';if(i>=0)c.team.splice(i,1);else if(c.team.length<3)c.team.push(id);else c.msg='A equipe já tem 3. Remova alguém antes.';cSave();render();}
+function campTg(id){const c=cCamp(),i=c.team.indexOf(id),need=Math.min(3,cAlive(c).length);c.msg='';if(i>=0)c.team.splice(i,1);else if(c.team.length<need)c.team.push(id);else c.msg='A equipe já tem '+need+'. Remova alguém antes.';cSave();render();}
 function startCampFight(id){
   const c=cCamp(),f=CF_FIGHTS[id];if(!f)return;
-  if(c.team.length!==3){c.msg='Escolha exatamente 3 personagens.';render();return;}
+  const need=Math.min(3,cAlive(c).length);
+  if(c.team.length!==need){c.msg='Escolha exatamente '+need+' personagens.';render();return;}
   setMode('ai');ST.kind='camp';ST.campFight=id;ST.mission=null;ST.seat=0;ST.names=['Você',f.n];
   ST.prof=[ST.me,PF.aiProfile('adv',null,f.n)];
-  ST.campCfg={0:{caps:{arqueiro:1+c.bomba,mago:1+c.bola},ovr:{fazendeiro:{atq:8}}},1:{ovr:f.fovr||{}}};
+  const my={caps:{arqueiro:1+c.bomba,mago:1+c.bola},ovr:{fazendeiro:{atq:8}}};if(f.dun)my.hp=Object.assign({},c.hp);
+  ST.campCfg={0:my,1:Object.assign({ovr:f.fovr||{}},f.fcfg||{})};
   startBattle(c.team.slice(),f.foe.slice(),0);
 }
 function campEnd(g){
   ST.over=true;ST.T=null;updateBanner();
   const c=cCamp(),id=ST.campFight,f=CF_FIGHTS[id],won=g.winner===ST.seat;let h;
-  if(won){c.coins+=f.r;if(id==='goblin')c.goblinDone=true;if(id==='guardi')c.guardi=true;c.sc=f.next==='loja'?'loja':f.next;c.msg='';cSave();
-    h=`<div class="sheet end win"><h2>🏆 Vitória!</h2><p class="mt">${esc(f.n)} foi derrotado (${g.round()+1} turnos).</p><div class="coinbox">+${f.r} 💰 <small>moedas da campanha</small></div><button class="big" data-act="campNext">Continuar</button></div>`;}
-  else h=`<div class="sheet end lose"><h2>💀 Derrota</h2><p class="mt">Seus irmãos caíram. Ajuste a equipe e tente de novo.</p><button class="big" data-act="campRetry">Tentar de novo</button><button class="ghost" data-act="campNext">Voltar à campanha</button></div>`;
+  if(won){c.coins+=f.r;
+    if(f.dun){for(const x of g.team[0])c.hp[x.id]=x.alive?Math.max(1,x.hp):0;}
+    c.sc=f.next;c.msg='';cSave();
+    const hpl=f.dun?'<p class="mt">'+g.team[0].map(x=>esc(nm(x.id))+': '+(x.alive?'❤️ '+Math.max(1,x.hp):'caiu')).join(' · ')+'</p>':'';
+    h=`<div class="sheet end win"><h2>🏆 Vitória!</h2><p class="mt">${esc(f.n)} foi derrotado (${g.round()+1} turnos).</p>${f.r?`<div class="coinbox">+${f.r} 💰 <small>moedas da campanha</small></div>`:''}${hpl}<button class="big" data-act="campNext">Continuar</button></div>`;}
+  else h=`<div class="sheet end lose"><h2>💀 Derrota</h2><p class="mt">Seus irmãos caíram. Ajuste a equipe e tente de novo${f.dun?' (a vida volta ao estado de antes desta sala)':''}.</p><button class="big" data-act="campRetry">Tentar de novo</button><button class="ghost" data-act="campNext">Voltar à campanha</button></div>`;
   const m=$('#modal');m.className='on';m.innerHTML=h;
 }
 
