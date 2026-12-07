@@ -536,6 +536,33 @@ input{background:#fff;color:#000;border:3px solid #000;border-radius:12px}
 }
 .ht h1{white-space:nowrap;font-size:25px}.ht span{white-space:nowrap;font-size:12px}
 .hr{gap:5px}.coinpill{padding:4px 9px;height:36px;font-size:13px}.rb{width:35px;height:35px;font-size:15px}.avb{width:40px;height:40px}
+
+/* campanha */
+.camp{padding-bottom:30px}
+.cloc{font-size:12px;color:var(--lil);margin:10px 4px 4px;font-weight:600}
+.cbar{height:6px;background:#0006;border:2px solid #000;border-radius:6px;margin:0 4px 12px;overflow:hidden}
+.cbar i{display:block;height:100%;background:var(--amar)}
+.cbox{background:var(--pan);border:3px solid #000;border-radius:18px;padding:14px;margin:0 4px}
+.cdlg{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px;min-height:96px}
+.cpor{width:72px;height:92px;object-fit:cover;object-position:top;border:3px solid #000;border-radius:12px;background:var(--pan2);flex:none}
+.cq{display:flex;align-items:center;justify-content:center;font-size:36px;color:var(--lil);font-weight:700}
+.cwho{margin:0 0 4px;font-size:13px;color:var(--amar);font-weight:600}
+.ctxt{margin:0;font-size:16px;line-height:1.5}
+.ctl{margin:0 0 2px;font-size:20px;font-weight:700}
+.cs{margin:0 0 10px;font-size:13px;color:var(--lil)}
+.crow{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.crow .big{text-align:left}
+.cerr{color:#ff8a8a;font-size:13px;margin:6px 0}
+.cshop{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--pan2);border:2px solid #000;border-radius:12px;padding:8px 10px;margin-bottom:8px}
+.cshop small{display:block;font-size:12px;color:var(--lil)}
+.cshop .big{width:auto;padding:6px 12px}
+.cdone{font-size:12px;color:var(--amar);font-weight:600}
+.cfoes{display:flex;gap:8px;margin:0 0 10px}
+.cfoe{width:56px;height:72px;object-fit:cover;object-position:top;border:3px solid #000;border-radius:10px;background:var(--pan2)}
+.cchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.cchip{display:flex;flex-direction:column;align-items:center;gap:2px;width:78px;padding:4px;border:3px solid #000;border-radius:12px;background:var(--pan2);color:#fff;font:inherit;font-size:11px;cursor:pointer}
+.cchip img{width:60px;height:72px;object-fit:cover;object-position:top;border-radius:8px}
+.cchip.on{background:var(--roxo);border-color:var(--amar)}
 </style></head>
 <body><script src="js/neutralino.js"></script><div id="app"></div><div id="modal"></div>
 <script>// Cursed Fate — motor do jogo (geradores: o mesmo código roda para IA, simulação e jogador humano)
@@ -601,7 +628,9 @@ const STATUS_TXT={
 const WAYS=[0,0,1,2,3,4,5,6,5,4,3,2,1];
 let UID=1;
 function mkRng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
-function mk(id,owner){const v=DATA[id].v;return{uid:UID++,id,owner,hp:v[0],maxhp:v[0],s:{atq:v[1],dist:v[2],mag:v[3],mald:v[4],res:v[5]},alive:true,used:0,burn:0,burnDmg:0,bleed:-1,poison:false,cracked:false,para:0,armed:false,luck:false,arqUntil:-1,guardi:false,nodist:false,noArm:false};}
+let CAMP=null;
+function setCamp(c){CAMP=c||null;}
+function mk(id,owner){const v=DATA[id].v;const cf=CAMP&&CAMP[owner]||null;const o={uid:UID++,id,owner,hp:v[0],maxhp:v[0],s:{atq:v[1],dist:v[2],mag:v[3],mald:v[4],res:v[5]},cap:(cf&&cf.caps&&cf.caps[id])||1,alive:true,used:0,burn:0,burnDmg:0,bleed:-1,poison:false,cracked:false,para:0,armed:false,luck:false,arqUntil:-1,guardi:false,nodist:false,noArm:false};if(cf&&cf.ovr&&cf.ovr[id])Object.assign(o.s,cf.ovr[id]);return o;}
 function cc(c){const d=Object.assign({},c);d.s=Object.assign({},c.s);return d;}
 let LOOK={K:5,M:12,D:8};
 
@@ -783,7 +812,7 @@ class Game{
   const cu=this.has(p,'curildo');
   if(cu&&cu.used<2&&!this.sorte[p]) out.push({t:'curildo',label:'Anjo da Sorte',desc:'O próximo ataque do seu time (de qualquer personagem, exceto ☠️) vira Pequeno Crítico garantido, sem rolar dados (2x por jogo)',card:cu});
   const mg=this.has(p,'mago');
-  if(mg&&mg.used<1&&foes.some(x=>x.burn===0)) out.push({t:'bola',label:'Bola de Fogo',desc:'Um inimigo recebe Queimadura (1x por jogo)',card:mg});
+  if(mg&&mg.used<mg.cap&&foes.some(x=>x.burn===0)) out.push({t:'bola',label:'Bola de Fogo',desc:'Um inimigo recebe Queimadura (1x por jogo)',card:mg});
   const m2=this.has(p,'magoe');
   if(m2&&foes.length) out.push({t:'explode',label:'Explosão de Sacrifício',desc:'Mago Esq. morre; todos os inimigos recebem 2 de dano e Queimadura leve',card:m2});
   return out;
@@ -798,7 +827,7 @@ class Game{
  }
  attackMods(c,attr){
   const out=[];
-  if(c.id==='arqueiro'&&attr==='dist'&&c.used<1) out.push({key:'bomb',label:'💣 Bomba Surpresa',desc:'+3 🏹 por uma rodada; 2, 3 ou 4 nos dados é falha crítica'});
+  if(c.id==='arqueiro'&&attr==='dist'&&c.used<c.cap) out.push({key:'bomb',label:'💣 Bomba Surpresa',desc:'+3 🏹 por uma rodada; 2, 3 ou 4 nos dados é falha crítica'});
   if(c.id==='coelho'&&c.used<2) out.push({key:'coelho',label:'🩸 Golpe Profundo',desc:'Alvo recebe Sangramento'});
   if(c.id==='valentina'&&c.used<1) out.push({key:'valentina',label:'⚡ Lâmina Elétrica',desc:'Alvo fica Paralisado por 2 turnos'});
   if(c.id==='guerreiroe'&&c.hp>2){out.push({key:'furia',label:'🗡️ Fúria: 2 ataques',desc:'Paga 2 ❤️ e ataca 2 vezes'});out.push({key:'furiapc',label:'⭐ Fúria: Pequeno Crítico',desc:'Paga 2 ❤️; 1 ataque que é Pequeno Crítico garantido (sem rolar dados)'});}
@@ -808,7 +837,7 @@ class Game{
  *useFree(p,a,arg){
   const f=this.flags[p];
   if(a.t==='novato'){arg.hp=Math.min(arg.maxhp,arg.hp+1);f.novato=true;this.msg(`💚 ${this.nm(a.card)} cura 1 ❤️ de ${this.nm(arg)}`,{uid:arg.uid,kind:'heal',val:1});}
-  else if(a.t==='bola'){arg.burn=3;arg.burnDmg=2;a.card.used=1;this.msg(`🔥 ${this.nm(a.card)} lança Bola de Fogo: ${this.nm(arg)} está Queimado!`,{uid:arg.uid,kind:'status',txt:'🔥'});}
+  else if(a.t==='bola'){arg.burn=3;arg.burnDmg=2;a.card.used++;this.msg(`🔥 ${this.nm(a.card)} lança Bola de Fogo: ${this.nm(arg)} está Queimado!`,{uid:arg.uid,kind:'status',txt:'🔥'});}
   else if(a.t==='curildo'){this.sorte[p]=true;a.card.used+=1;this.msg(`🍀 ${this.nm(a.card)} ativa Anjo da Sorte: o próximo ataque do time é Pequeno Crítico!`,{uid:a.card.uid,kind:'buff',txt:'🍀'});}
   else if(a.t==='alves'){arg.s.res-=1;this.alves[p]=2;f.alves=true;this.msg(`✨ Alves: ${this.nm(arg)} perde 1 🛡️; próximo ataque do time causa +2`,{uid:arg.uid,kind:'buff',txt:'-1🛡️'});}
   else if(a.t==='impacto'){arg.s.mag+=2;a.card.used=1;this.msg(`⚡ Supercarga: ${this.nm(arg)} ganha +2 ✨`,{uid:arg.uid,kind:'buff',txt:'+2✨'});}
@@ -841,7 +870,7 @@ class Game{
    for(const attr of ATT){
     if(attr==='dist'&&c.nodist)continue;
     const vars=[['',false,false]];
-    if(c.id==='arqueiro'&&attr==='dist'&&c.used<1&&!this.nobomb)vars.push(['bomb',true,false]);
+    if(c.id==='arqueiro'&&attr==='dist'&&c.used<c.cap&&!this.nobomb)vars.push(['bomb',true,false]);
     if(c.id==='guerreiroe'&&c.hp>=5)vars.push(['fpc',false,true]);
     if(c.id==='arqueiroe'&&attr==='dist'&&c.used<1)vars.push(['ult',false,true]);
     for(const f of foes){
@@ -875,7 +904,7 @@ class Game{
    if(cand.length){const x=cand.reduce((a,b)=>a.s.res>=b.s.res?a:b);if(x.s.res>=3||!foes.some(e=>e.s.mald>=5))yield* this.useFree(p,{t:'alves',card:av},x);}
   }
   const mg=this.has(p,'mago');
-  if(mg&&mg.used<1){const tg=foes.filter(x=>x.burn===0&&x.hp>6).sort((a,b)=>b.hp-a.hp)[0];if(tg)yield* this.useFree(p,{t:'bola',card:mg},tg);}
+  if(mg&&mg.used<mg.cap){const tg=foes.filter(x=>x.burn===0&&x.hp>6).sort((a,b)=>b.hp-a.hp)[0];if(tg)yield* this.useFree(p,{t:'bola',card:mg},tg);}
   const cu=this.has(p,'curildo');
   if(cu&&cu.used<2&&!this.sorte[p]&&foes.length){
    let best=0;
@@ -1007,8 +1036,8 @@ class Game{
  *doAttack(p,c,attr,f,mods){
   mods=mods||{};const n=c.id;
   this.lastAtk={uid:c.uid,attr};
-  if(mods.bomb){c.arqUntil=this.round();c.used=1;this.msg(`💣 ${this.nm(c)} ativa Bomba Surpresa! +3 🏹`,{uid:c.uid,kind:'buff',txt:'+3🏹'});}
-  if(mods.bola){f.burn=3;f.burnDmg=2;c.used=1;this.msg(`🔥 ${this.nm(f)} está Queimado!`,{uid:f.uid,kind:'status',txt:'🔥'});}
+  if(mods.bomb){c.arqUntil=this.round();c.used++;this.msg(`💣 ${this.nm(c)} ativa Bomba Surpresa! +3 🏹`,{uid:c.uid,kind:'buff',txt:'+3🏹'});}
+  if(mods.bola){f.burn=3;f.burnDmg=2;c.used++;this.msg(`🔥 ${this.nm(f)} está Queimado!`,{uid:f.uid,kind:'status',txt:'🔥'});}
   if(mods.coelho){if(f.bleed<0)f.bleed=0;c.used+=1;this.msg(`🩸 ${this.nm(f)} está Sangrando!`,{uid:f.uid,kind:'status',txt:'🩸'});}
   if(mods.valentina){f.para=2;c.used=1;this.msg(`⚡ ${this.nm(f)} está Paralisado por 2 turnos!`,{uid:f.uid,kind:'status',txt:'⚡'});}
   if((n==='edu'&&attr==='atq'||n==='jane'&&attr==='dist')&&c.armed){
@@ -1214,7 +1243,7 @@ function draftChoose(t0,t1,pool,k,depth,rng){
  const pick=near[Math.floor((rng?rng():Math.random())*near.length)];
  return{card:pick[1],ranking:res};
 }
-return{DATA,IDS,ANIMALS,SKELS,ICON,LBL,STATUS_TXT,S5,ATT,Game,mkRng,run,LOOK,setModel,setVariety,draftChoose,dmLogit,WAYS};
+return{setCamp,DATA,IDS,ANIMALS,SKELS,ICON,LBL,STATUS_TXT,S5,ATT,Game,mkRng,run,LOOK,setModel,setVariety,draftChoose,dmLogit,WAYS};
 })();
 if(typeof module!=='undefined')module.exports=CF;
 </script>
@@ -2206,6 +2235,7 @@ function render(){const _fx=document.getElementById('fx');if(_fx&&ST.screen!=='b
   else if(ST.screen==='shop')a.innerHTML=shopHTML();
   else if(ST.screen==='pack')a.innerHTML=packHTML();
   else if(ST.screen==='track')a.innerHTML=trackHTML();
+  else if(ST.screen==='camp')a.innerHTML=campHTML();
   else if(ST.screen==='versus')a.innerHTML=versusHTML();
   else if(ST.screen==='battle')renderBattle();
   if(pv===ST.screen&&ST.screen!=='battle')window.scrollTo(0,sy);
@@ -2287,7 +2317,7 @@ function homeHTML(){
    <button class="mode" disabled aria-disabled="true"><span class="mi2"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h4v-4h4v-4h4V9h4V5"></path><path d="M17 3l2 2-2 2"></path></svg></span><span class="mt2"><b>Roguelike <em>EM BREVE</em></b><small>Vença em sequência e melhore o time. Sem cura. Salva a run e mostra seu recorde.</small></span></button>
    <button class="mode" disabled aria-disabled="true"><span class="mi2"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg></span><span class="mt2"><b>Temático <em>EM BREVE</em></b><small>Um tema por dia: o draft só aceita cartas que seguem o tema.</small></span></button>
    <button class="mode" disabled aria-disabled="true"><span class="mi2"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V9a7 7 0 0114 0v11l-3-2-2 2-2-2-2 2-2-2z"></path><circle cx="9.5" cy="10" r="1.2"></circle><circle cx="14.5" cy="10" r="1.2"></circle></svg></span><span class="mt2"><b>Chefão <em>EM BREVE</em></b><small>Monte seu time contra o chefão do dia, uma carta bem mais forte.</small></span></button>
-   <button class="mode" disabled aria-disabled="true"><span class="mi2"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13C17 4 14 4.5 12 6z"></path><path d="M12 6v13"></path></svg></span><span class="mt2"><b>Campanha <em>EM BREVE</em></b><small>As missões de progressão, agora com diálogos e uma história.</small></span></button>
+   <button class="mode" data-act="campOpen"><span class="mi2"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13C17 4 14 4.5 12 6z"></path><path d="M12 6v13"></path></svg></span><span class="mt2"><b>Campanha</b><small>As missões de progressão, agora com diálogos e uma história.</small></span></button>
    <div class="sech"><span>Mais opções</span><i></i></div>
    <div class="mgrid">
     ${mo('packs','📦','Pacotes',`<span class="cnt">${mp.packs||0}</span>`)}${mo('track','📈','Trilha de pontos')}
@@ -2532,7 +2562,7 @@ function showErr(m){try{let e=document.getElementById('errb');if(!e){e=document.
 window.addEventListener('error',ev=>{if(typeof ST!=='undefined'&&ST.mode==='online')showErr((ev.message||'')+' '+(ev.filename||'').split('/').pop()+':'+(ev.lineno||''));});
 window.addEventListener('unhandledrejection',ev=>{if(typeof ST!=='undefined'&&ST.mode==='online'){const r=ev.reason;showErr(String(r&&r.stack||r).slice(0,300));}});
 async function startBattle(t0,t1,seat){
-  const df=DIFFS[ST.kind==='mission'?'adv':ST.diff];CF.LOOK.K=df.K;CF.LOOK.M=df.M;CF.LOOK.D=df.D;
+  CF.setCamp(ST.kind==='camp'?ST.campCfg:null);const df=DIFFS[(ST.kind==='mission'||ST.kind==='camp')?'adv':ST.diff];CF.LOOK.K=df.K;CF.LOOK.M=df.M;CF.LOOK.D=df.D;
   ST.seat=seat;ST.teams=[t0,t1];ST.lastTeams=[t0,t1];ST.tok++;ST.recorded=false;const tok0=ST.tok;
   ST.versus={t:ST.multi?ST.teams4:[t0,t1]};ST.game=null;closeModal();if(ST.kind!=='tutorial'){ST.screen='versus';render();}
   await new Promise(r=>{ST.versusRes=r;if(ST.kind==='tutorial')setTimeout(r,10);if(ST.mode==='aivai')setTimeout(()=>{if(ST.versusRes===r)r();},5500);});
@@ -2849,6 +2879,7 @@ function endScreen(g){
     m.innerHTML=`<div class="sheet end ${won?'win':'lose'}"><div class="tutchar"><img src="${img('velho')}" alt=""><div class="tutnm">🐢 Tartarugo Velho</div></div><h2>${won?'Muito bem, jovem!':'Quase!'}</h2><p class="mt">${won?'Você venceu o treino! Agora você já sabe escolher carta, atributo e alvo, e conhece dados, críticos e habilidades. Explore os modos no menu e use <b>📖 Regras</b> para rever este tutorial quando quiser.':'Não foi desta vez, mas treino é treino. Quer tentar de novo?'}</p>
      <button class="big" data-act="${won?'tutDone':'tutRetry'}"><b>${won?'Ir para o menu':'Tentar de novo'}</b></button>${won?'':'<button class="ghost" data-act="tutDone">Ir para o menu</button>'}</div>`;return;}
   if(ST.multi){endScreenFFA(g);return;}
+  if(ST.kind==='camp'&&ST.mode==='ai'){campEnd(g);return;}
   ST.over=true;ST.T=null;updateBanner();
   const won=solo()?g.winner===ST.seat:g.winner!==null;
   const title=g.winner===null?'Empate':(solo()?(won?'🏆 Vitória!':'💀 Derrota'):`🏆 ${nameOf(g.winner)} venceu!`);
@@ -3092,7 +3123,7 @@ function versusHTML(){
     const p=ST.prof[seat]||PF.guest(seat+1);
     return `<div class="vside">${PF.profCard(p,img,{size:68,cls:'lg'})}<div class="vteam">${t[seat].map(id=>`<div><img src="${img(id,seat)}" alt=""><small>${esc(nm(id))}</small></div>`).join('')}</div>${seat===0?'<div class="vfirst">⚔️ Ataca primeiro</div>':''}</div>`;
   };
-  const lvl=ST.mode==='online'?'🌐 Partida online':ST.mode==='aivai'?'🤖 IA vs IA':(ST.mode==='local'?'👥 Partida local':(ST.kind==='mission'?'🎯 '+esc(ST.mission.name):(ST.kind==='draft'?'⚔️ VS':'IA')));
+  const lvl=ST.mode==='online'?'🌐 Partida online':ST.mode==='aivai'?'🤖 IA vs IA':(ST.mode==='local'?'👥 Partida local':(ST.kind==='camp'?'📖 Campanha':ST.kind==='mission'?'🎯 '+esc(ST.mission.name):(ST.kind==='draft'?'⚔️ VS':'IA')));
   return `<div class="versus"><div class="vtitle">${lvl}</div>${side(topSeat)}<div class="vvs">VS</div>${side(botSeat)}${ST.mode==='ai'&&ST.kind==='draft'&&ST.me.streak>0?`<div class="vfirst" style="text-align:center;margin:8px 0">🔥 Sequência: ${ST.me.streak}</div>`:''}
    <div class="cta static"><button class="big" data-act="goVs"><b>${ST.mode==='aivai'?'Começar (auto em 5s)':'⚔️ Lutar!'}</b></button></div></div>`;
 }
@@ -3103,6 +3134,87 @@ function startMission(id){
   const ap=PF.aiProfile('adv',null,m.foeName);ST.prof=[null,null];ST.prof[seat]=ST.me;ST.prof[1-seat]=ap;
   const t=[[],[]];t[seat]=m.me.slice();t[1-seat]=m.foe.slice();
   startBattle(t[0],t[1],seat);
+}
+
+// ---------- campanha: Destino Amaldiçoado
+const CF_FIGHTS={
+ estrada:{n:'Bichos da estrada',d:'Luta 1 · a estrada até a Dungeon',foe:['minhoca','jane','brobos'],r:3,next:'fogueira',loc:'Estrada'},
+ guardi:{n:'Guardi Pedras',d:'Luta 2 · entrada da Dungeon',foe:['guardi','coelho','novato'],r:4,next:'hub',loc:'Entrada da Dungeon'},
+ goblin:{n:'Goblin',d:'Luta opcional · dá para recrutá-lo depois',foe:['goblin','coelho','jane'],r:3,next:'gobwin',loc:'Entrada da Dungeon'},
+ duelo:{n:'Duelo com o Guerreiro',d:'Loja do Fazendeiro · Guerreiro com 10 🗡️',foe:['guerreiro','coelho','jane'],fovr:{guerreiro:{atq:10}},r:6,next:'loja',loc:'Loja do Fazendeiro'}
+};
+const CF_PRICE={duelo:3,bomba:4,bola:4,faz:5,gob:2};
+const CF_SC={
+ pro0:{w:'História',t:'Guerreiro, Arqueiro e Mago são irmãos. De uns tempos para cá, os três começaram a se sentir cada vez mais fracos.',o:[['Continuar','pro1']],p:5},
+ pro1:{w:'História',t:'Nenhum curandeiro soube explicar a fraqueza. Depois de dias de busca, descobriram a Dungeon: talvez a cura esteja lá dentro.',o:[['Continuar','pro2']],p:8},
+ pro2:{w:'História',t:'Os irmãos arrumam as mochilas e seguem em frente. O caminho passa por uma pequena vila.',o:[['Entrar na vila','vila']],p:12},
+ vila:{w:'Fazendeiro',i:'fazendeiro',t:'Eita, viajantes! Vocês parecem cansados. Por aqui as coisas andam estranhas, e a estrada até a Dungeon não é nada segura.',o:[['Procuramos uma cura para a nossa fraqueza.','vila2'],['Só estamos de passagem. Quem é você?','vila2']],p:18},
+ vila2:{w:'Fazendeiro',i:'fazendeiro',t:'Se arrumarem moedas pelo caminho, voltem aqui: tenho coisas legais para vender. E se quiserem, eu mesmo empunho a enxada ao lado de vocês.',o:[['Ver a loja','loja:estrada'],['Seguir pela estrada','f:estrada']],p:22},
+ fogueira:{w:'Mago',i:'mago',t:'A fraqueza piorou hoje. Minhas mãos tremeram na hora de conjurar.',o:[['Arqueiro: “Então não podemos perder tempo.”','fog2']],p:55},
+ fog2:{w:'Viajante misterioso',q:1,t:'Vocês também carregam a marca, não é? A Dungeon cobra um preço de quem entra... e de quem espera.',o:[['Que marca? Explique!','fog3'],['Ignorar e dormir','fog3']],p:60},
+ fog3:{w:'Guerreiro',i:'guerreiro',t:'De manhã o estranho tinha sumido. Restou só o caminho até a entrada da Dungeon.',o:[['Seguir até a entrada','f:guardi']],p:64},
+ gobwin:{w:'Goblin',i:'goblin',t:'Tá bom, tá bom, vocês venceram! Por 2 moedas eu luto do lado de vocês.',o:[['Recrutar o Goblin (2 moedas)','buy:gob'],['Deixar o Goblin ir','hub']],p:82}
+};
+function cCamp(){const p=ST.me;if(!p.camp)p.camp={sc:'pro0',coins:2,bomba:0,bola:0,rec:{fazendeiro:false,goblin:false},team:['guerreiro','arqueiro','mago'],ret:'estrada',goblinDone:false,duelDone:false,guardi:false,msg:''};return p.camp;}
+function cSave(){PF.save();}
+function campOpen(){cCamp();ST.screen='camp';render();}
+function campHTML(){
+  const c=cCamp(),sc=c.sc;let body='',loc='Vila',pr=10;
+  const hd=`<div class="hdr"><button class="ghost sm" data-act="home">‹ Menu</button><b>📖 Destino Amaldiçoado</b><span class="coins s">💰 ${c.coins}</span></div>`;
+  const msg=c.msg?`<p class="cerr">${esc(c.msg)}</p>`:'';
+  if(CF_SC[sc]){const s=CF_SC[sc];pr=s.p;loc=sc.indexOf('pro')===0?'Prólogo':(['fogueira','fog2','fog3'].includes(sc)?'Acampamento':(sc==='gobwin'?'Entrada da Dungeon':'Vila'));
+    const por=s.i?`<img class="cpor" src="${img(s.i)}" alt="">`:(s.q?`<div class="cpor cq">?</div>`:'');
+    body=`<div class="cdlg">${por}<div><p class="cwho">${esc(s.w)}</p><p class="ctxt">${esc(s.t)}</p></div></div>${msg}<div class="crow">${s.o.map(([l,n])=>`<button class="big alt" data-act="campGo" data-sc="${n}">${esc(l)}</button>`).join('')}</div>`;}
+  else if(sc==='loja'){loc='Loja do Fazendeiro';pr=30;body=lojaHTMLc(c,msg);}
+  else if(sc==='hub'){loc='Entrada da Dungeon';pr=c.guardi?85:70;body=`<p class="ctl">Entrada da Dungeon</p><p class="cs">O Guardi Pedras caiu. O que fazer antes de entrar?</p>${msg}<div class="crow">${c.goblinDone?'':'<button class="big alt" data-act="campGo" data-sc="f:goblin">Enfrentar o Goblin (opcional)</button>'}<button class="big alt" data-act="campGo" data-sc="loja:hub">Voltar à loja do Fazendeiro</button><button class="big" data-act="campGo" data-sc="fim">Entrar na Dungeon</button></div>`;}
+  else if(sc==='fim'){loc='Fim da Parte 1';pr=100;body=`<p class="ctl">Fim da Parte 1</p><p class="cs">Os irmãos cruzam os portões da Dungeon. A Parte 2 virá em breve.</p><div class="crow"><button class="big alt" data-act="campGo" data-sc="hub">Voltar à entrada</button><button class="ghost" data-act="campReset">Recomeçar a campanha</button></div>`;}
+  else if(sc.indexOf('f:')===0){const f=CF_FIGHTS[sc.slice(2)];loc=f.loc;pr=sc==='f:estrada'?40:(sc==='f:guardi'?72:(sc==='f:goblin'?78:35));body=prepHTML(c,f,sc.slice(2),msg);}
+  return `<div class="draft camp">${hd}<div class="cloc">${esc(loc)}</div><div class="cbar"><i style="width:${pr}%"></i></div><div class="cbox">${body}</div></div>`;
+}
+function lojaHTMLc(c,msg){
+  const row=(n,d,k,done)=>`<div class="cshop"><div><b>${n}</b><small>${d}</small></div>${done?'<span class="cdone">Feito</span>':`<button class="big sm" data-act="campBuy" data-w="${k}">${CF_PRICE[k]} 💰</button>`}</div>`;
+  return `<p class="ctl">Loja do Fazendeiro</p><p class="cs">Só aceita moedas da campanha.</p>`
+   +row('Duelo: Guerreiro com 10 🗡️','Uma luta extra. Custa 3, rende 6.','duelo',c.duelDone)
+   +row('Bomba Surpresa +1 uso','O Arqueiro pode usar a bomba mais uma vez.','bomba',false)
+   +row('Bola de Fogo +1 uso','O Mago pode lançar a bola mais uma vez.','bola',false)
+   +row('Recrutar o Fazendeiro','8 🗡️ só na campanha. Entra no lugar de um irmão.','faz',c.rec.fazendeiro)
+   +`<p class="cs">Você tem: Bomba +${c.bomba} · Bola +${c.bola}</p>${msg}<div class="crow"><button class="big" data-act="campGo" data-sc="${c.ret==='hub'?'hub':'f:estrada'}">${c.ret==='hub'?'Voltar à entrada da Dungeon':'Seguir pela estrada'}</button></div>`;
+}
+function prepHTML(c,f,id,msg){
+  const roster=['guerreiro','arqueiro','mago'].concat(c.rec.fazendeiro?['fazendeiro']:[]).concat(c.rec.goblin?['goblin']:[]);
+  const chips=roster.map(k=>`<button class="cchip ${c.team.includes(k)?'on':''}" data-act="campTg" data-id="${k}"><img src="${img(k)}" alt=""><span>${esc(nm(k))}</span></button>`).join('');
+  const foes=f.foe.map(k=>`<img class="cfoe" src="${img(k)}" alt="" title="${esc(nm(k))}">`).join('');
+  const bb=(c.bomba||c.bola)?`<p class="cs">Bônus: Bomba +${c.bomba} · Bola de Fogo +${c.bola}</p>`:'';
+  return `<p class="ctl">${esc(f.n)}</p><p class="cs">${esc(f.d)}</p><div class="cfoes">${foes}</div><p class="cs">Escolha 3 (${c.team.length}/3):</p><div class="cchips">${chips}</div>${bb}${msg}<div class="crow"><button class="big" data-act="campFight" data-id="${id}">⚔️ Lutar</button></div>`;
+}
+function campGo(sc){const c=cCamp();c.msg='';if(sc.indexOf('loja:')===0){c.ret=sc.slice(5);sc='loja';}
+  if(sc.indexOf('buy:')===0){campBuy(sc.slice(4));return;}
+  c.sc=sc;cSave();render();}
+function campBuy(w){
+  const c=cCamp(),cost=CF_PRICE[w];
+  if(c.coins<cost){c.msg='Faltam '+(cost-c.coins)+' moedas.';render();return;}
+  c.coins-=cost;c.msg='';
+  if(w==='bomba')c.bomba++;else if(w==='bola')c.bola++;else if(w==='faz')c.rec.fazendeiro=true;
+  else if(w==='gob'){c.rec.goblin=true;c.sc='hub';}
+  else if(w==='duelo'){c.duelDone=true;c.sc='f:duelo';}
+  cSave();render();
+}
+function campTg(id){const c=cCamp(),i=c.team.indexOf(id);c.msg='';if(i>=0)c.team.splice(i,1);else if(c.team.length<3)c.team.push(id);else c.msg='A equipe já tem 3. Remova alguém antes.';cSave();render();}
+function startCampFight(id){
+  const c=cCamp(),f=CF_FIGHTS[id];if(!f)return;
+  if(c.team.length!==3){c.msg='Escolha exatamente 3 personagens.';render();return;}
+  setMode('ai');ST.kind='camp';ST.campFight=id;ST.mission=null;ST.seat=0;ST.names=['Você',f.n];
+  ST.prof=[ST.me,PF.aiProfile('adv',null,f.n)];
+  ST.campCfg={0:{caps:{arqueiro:1+c.bomba,mago:1+c.bola},ovr:{fazendeiro:{atq:8}}},1:{ovr:f.fovr||{}}};
+  startBattle(c.team.slice(),f.foe.slice(),0);
+}
+function campEnd(g){
+  ST.over=true;ST.T=null;updateBanner();
+  const c=cCamp(),id=ST.campFight,f=CF_FIGHTS[id],won=g.winner===ST.seat;let h;
+  if(won){c.coins+=f.r;if(id==='goblin')c.goblinDone=true;if(id==='guardi')c.guardi=true;c.sc=f.next==='loja'?'loja':f.next;c.msg='';cSave();
+    h=`<div class="sheet end win"><h2>🏆 Vitória!</h2><p class="mt">${esc(f.n)} foi derrotado (${g.round()+1} turnos).</p><div class="coinbox">+${f.r} 💰 <small>moedas da campanha</small></div><button class="big" data-act="campNext">Continuar</button></div>`;}
+  else h=`<div class="sheet end lose"><h2>💀 Derrota</h2><p class="mt">Seus irmãos caíram. Ajuste a equipe e tente de novo.</p><button class="big" data-act="campRetry">Tentar de novo</button><button class="ghost" data-act="campNext">Voltar à campanha</button></div>`;
+  const m=$('#modal');m.className='on';m.innerHTML=h;
 }
 
 // ---------- tutorial (Tartarugo Velho)
@@ -3598,6 +3710,14 @@ document.addEventListener('click',async e=>{
     if(v&&PF.buyItem(p,id)){PF.save();render();}
     return;}
   if(act==='mission'){startMission(el.dataset.id);return;}
+  if(act==='campOpen'){campOpen();return;}
+  if(act==='campGo'){campGo(el.dataset.sc);return;}
+  if(act==='campBuy'){campBuy(el.dataset.w);return;}
+  if(act==='campTg'){campTg(el.dataset.id);return;}
+  if(act==='campFight'){startCampFight(el.dataset.id);return;}
+  if(act==='campRetry'){closeModal();startCampFight(ST.campFight);return;}
+  if(act==='campNext'){closeModal();ST.tok++;ST.game=null;ST.screen='camp';render();return;}
+  if(act==='campReset'){if(await askChoice({title:'Recomeçar a campanha?',text:'Você perde as moedas, bônus e recrutas desta campanha.',options:[{label:'Recomeçar',value:'y'}],cancel:'Cancelar'})==='y'){delete ST.me.camp;cSave();render();}return;}
   if(act==='goVs'){if(ST.versusRes){const r=ST.versusRes;ST.versusRes=null;r();}return;}
   if(act==='ptab'){ST.ptab=el.dataset.v;render();return;}
   if(act==='equip'){const id=el.dataset.id;ST.me[PF.kindOf(id)==='avatar'?'avatar':(PF.kindOf(id)==='frame'?'frame':'title')]=id;PF.save();render();return;}
