@@ -588,6 +588,13 @@ input{background:#fff;color:#000;border:3px solid #000;border-radius:12px}
 .tpool{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .tpool img{width:46px;height:58px;object-fit:cover;object-position:top;border:2px solid #000;border-radius:8px;background:var(--pan2)}
 .throw{width:100%;text-align:left;color:#fff;font:inherit;cursor:pointer}
+.rol{position:relative;overflow:hidden;border:4px solid #000;border-radius:16px;background:var(--roxo,#6b3fc8);height:128px;margin:10px 0}
+.rolst{display:flex;will-change:transform}
+.rolit{flex:0 0 108px;height:128px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-right:3px solid #000;background:#2b1757;color:#fff}
+.rolit:nth-child(even){background:#3d2080}
+.rolit span{font-size:44px;line-height:1}
+.rolit b{font-size:12px;text-align:center;padding:0 4px}
+.rolmk{position:absolute;left:50%;top:0;bottom:0;width:6px;margin-left:-3px;background:#ffe14a;border:2px solid #000;z-index:2;border-radius:3px;box-shadow:0 0 12px #ffe14a}
 </style></head>
 <body><script src="js/neutralino.js"></script><div id="app"></div><div id="modal"></div>
 <script>// Cursed Fate — motor do jogo (geradores: o mesmo código roda para IA, simulação e jogador humano)
@@ -1635,6 +1642,10 @@ function streakBonus(p){return 0;}
 function awardLoss(p,team){let lost=0;
  if(team&&team.length){if(!p.cp)p.cp={};for(const id of new Set(team)){const d=Math.min(lossPer(p,id),cpOf(p,id));p.cp[id]=cpOf(p,id)-d;lost+=d;}}
  syncPts(p);p.streak=0;p.losses++;p.games++;const d=daily(p);d.loss=(d.loss||0)+1;const coins=d.loss>10?0:10;p.coins+=coins;p.upd=Date.now();return{coins,lost};}
+function awardTheme(p,won,team){let lost=0,marks=[];const lostBy={};
+ if(won)marks=addMastery(p,team,2);
+ else if(team&&team.length){if(!p.cp)p.cp={};for(const id of new Set(team)){const d=Math.min(lossPer(p,id),cpOf(p,id));p.cp[id]=cpOf(p,id)-d;lost+=d;lostBy[id]=d;}syncPts(p);}
+ const coins=won?40:10;p.coins+=coins;p.upd=Date.now();return{coins,lost,lostBy,marks};}
 function awardOnline(p,won,turns){if(turns<6)return 0;const d=daily(p);d.on=(d.on||0)+1;if(d.on>10)return 0;const c=won?40:10;p.coins+=c;p.upd=Date.now();return c;}
 function completeMission(p,m){
  const first=!(p.missions[m.id]&&p.missions[m.id].done);
@@ -1952,10 +1963,10 @@ function claimMarks(p,id){
  p.cpm[id]=n;return out;
 }
 function mastOf(p,id){return (p.mast&&p.mast[id])||0;}
-function addMastery(p,ids){
+function addMastery(p,ids,base){
  if(!p.mast)p.mast={};if(!p.cp)p.cp={};const marks=[];const gd={};let tot=0;
  for(const id of [...new Set(ids)]){
-  const w=winPer(p,id);p.mast[id]=(p.mast[id]||0)+1;p.cp[id]=(p.cp[id]||0)+w;gd[id]=w;tot+=w;
+  const w=base?(cpOf(p,id)>=CP_T4?Math.max(1,base-1):base):winPer(p,id);p.mast[id]=(p.mast[id]||0)+1;p.cp[id]=(p.cp[id]||0)+w;gd[id]=w;tot+=w;
   for(const m of claimMarks(p,id))marks.push(m);
  }
  p._g=tot;p._gd=gd;syncPts(p);p.upd=Date.now();return marks;
@@ -2111,7 +2122,7 @@ function itemChip(id,img){
  if(id.startsWith('f_'))return `<div class="avatar ${id}" style="--s:34px"><span>🙂</span></div><span>Moldura ${esc(it.name)}</span>`;
  return `<span class="ttl">🏷️ ${esc(it.name)}</span>`;
 }
-return{GA_START,GA_END,gaOpen,gaLeft,gaList,gaDone,gaUnlocked,RANKS,MARK_COINS,frOf,frList,searchPlayers,inboxSend,friendRequest,friendAccept,friendRemove,setHide,pingOnline,fetchOnline,inboxPoll,addPlayMin,fmtTime,misDone,skinFor,skinMap,isAdm,admApply,admSend,admPoll,vsLevel,streakBonus,codeMake,codeRead,codeInfo,redeemCode,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,skinShop,skinShopLeft,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,fetchBoard,pubQueue,MAXM,MARKS,CP_WIN,CP_LOSS,CP_LOSS2,CP_T2,cpOf,lossPer,MAXT,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,awardFFA,trkReward,takeTrk,winPer,syncPts,CP_WIN3,CP_T4,CP_LOSS3,CP_T3,dailyPack,pkOpen,PK_NEED,PK_EVO,PK_TAB,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
+return{GA_START,GA_END,gaOpen,gaLeft,gaList,gaDone,gaUnlocked,RANKS,MARK_COINS,frOf,frList,searchPlayers,inboxSend,friendRequest,friendAccept,friendRemove,setHide,pingOnline,fetchOnline,inboxPoll,addPlayMin,fmtTime,misDone,skinFor,skinMap,isAdm,admApply,admSend,admPoll,vsLevel,streakBonus,codeMake,codeRead,codeInfo,redeemCode,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,skinShop,skinShopLeft,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,awardTheme,fetchBoard,pubQueue,MAXM,MARKS,CP_WIN,CP_LOSS,CP_LOSS2,CP_T2,cpOf,lossPer,MAXT,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,awardFFA,trkReward,takeTrk,winPer,syncPts,CP_WIN3,CP_T4,CP_LOSS3,CP_T3,dailyPack,pkOpen,PK_NEED,PK_EVO,PK_TAB,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
 })();
 if(typeof module!=='undefined')module.exports=PF;
 </script>
@@ -2341,7 +2352,7 @@ function homeHTML(){
    <div class="artrow">
     <button class="artcard" data-act="startVS"><img src="${ART.vs}" alt=""><div><b>VS</b><small>1 contra 1, local ou online</small>${mp.streak>0?`<span class="cnt">🔥 ${mp.streak} ${mp.streak===1?'vitória':'vitórias'} seguidas</span>`:''}</div></button>
     <button class="artcard" data-act="startFFA"><img src="${ART.vs_multiplo}" alt=""><div><b>VS Múltiplo</b><small>3 ou 4 jogadores, times ou todos contra todos</small></div></button>
-    <button class="artcard thcard" data-act="theme"><div class="arth">${thToday().i}</div><div><b>Temático</b><small>Hoje: ${esc(thToday().n)}</small></div></button>
+    <button class="artcard thcard" data-act="theme"><div class="arth">🎡</div><div><b>Temático</b><small>Roleta de temas</small></div></button>
     <button class="artcard rgcard" data-act="rogue"><img src="${ART.roguelike}" alt=""><div><b>Roguelike</b><small>${mp.rogue&&mp.rogue.run&&mp.rogue.run.phase!=='over'?'Run em andamento: rodada '+mp.rogue.run.round+' · '+mp.rogue.run.score+' pts':'Vença em sequência, sem cura. Recorde: '+((mp.rogue&&mp.rogue.best)||0)+' pts'}</small></div></button>
    </div>
    <div class="sech"><span>Mais opções</span><i></i></div>
@@ -2907,6 +2918,7 @@ function endScreen(g){
     m.innerHTML=`<div class="sheet end ${won?'win':'lose'}"><div class="tutchar"><img src="${img('velho')}" alt=""><div class="tutnm">🐢 Tartarugo Velho</div></div><h2>${won?'Muito bem, jovem!':'Quase!'}</h2><p class="mt">${won?'Você venceu o treino! Agora você já sabe escolher carta, atributo e alvo, e conhece dados, críticos e habilidades. Explore os modos no menu e use <b>📖 Regras</b> para rever este tutorial quando quiser.':'Não foi desta vez, mas treino é treino. Quer tentar de novo?'}</p>
      <button class="big" data-act="${won?'tutDone':'tutRetry'}"><b>${won?'Ir para o menu':'Tentar de novo'}</b></button>${won?'':'<button class="ghost" data-act="tutDone">Ir para o menu</button>'}</div>`;return;}
   if(ST.multi){endScreenFFA(g);return;}
+  if(ST.kind==='theme'&&ST.mode==='ai'){themeEnd(g);return;}
   if((ST.kind==='camp'||ST.kind==='rogue')&&ST.mode==='ai'){if(ST.kind==='rogue')rogueEnd(g);else campEnd(g);return;}
   ST.over=true;ST.T=null;updateBanner();
   const won=solo()?g.winner===ST.seat:g.winner!==null;
@@ -3355,7 +3367,7 @@ function rogueEnd(g){
 }
 
 // ---------- temático
-const TH_HUM=['guerreiro','arqueiro','mago','novato','futuro','fazendeiro','valentina','mineiro','alves','tim','druida'];
+const TH_HUM=['guerreiro','arqueiro','mago','novato','futuro','fazendeiro','valentina','mineiro','tim','druida'];
 const TH_COS=['valentina','ella','edu','atlas','slime','gigantoave','brobos','anjo','cresciboca'];
 const THEMES=[
  {id:'mald0',n:'0 Maldição',i:'🚫',d:'Só cartas com 0 de ☠️ Maldição.',f:id=>CF.DATA[id].v[4]===0},
@@ -3366,19 +3378,50 @@ const THEMES=[
  {id:'amald',n:'Amaldiçoados',i:'☠️',d:'Só cartas com 8 ou mais de ☠️ Maldição.',f:id=>CF.DATA[id].v[4]>=8},
  {id:'magia',n:'Magia pura',i:'✨',d:'Só cartas com 8 ou mais de ✨ Magia.',f:id=>CF.DATA[id].v[3]>=8},
  {id:'atira',n:'Atiradores',i:'🏹',d:'Só cartas com 8 ou mais de 🏹 Distância.',f:id=>CF.DATA[id].v[2]>=8},
- {id:'brutos',n:'Brutos',i:'🗡️',d:'Só cartas com 9 ou mais de 🗡️ Ataque.',f:id=>CF.DATA[id].v[1]>=9},
- {id:'muralha',n:'Muralhas',i:'🛡️',d:'Só cartas com 7 ou mais de 🛡️ Resistência.',f:id=>CF.DATA[id].v[5]>=7}
+ {id:'brutos',n:'Brutos',i:'🗡️',d:'Só cartas com 8 ou mais de 🗡️ Ataque.',f:id=>CF.DATA[id].v[1]>=8},
+ {id:'muralha',n:'Muralhas',i:'🛡️',d:'Só cartas com 7 ou mais de 🛡️ Resistência.',f:id=>CF.DATA[id].v[5]>=7},
+ {id:'gigante',n:'Gigantes',i:'🦣',d:'Só cartas com 16 ou mais de ❤️ de vida.',f:id=>CF.DATA[id].v[0]>=16},
+ {id:'pacif',n:'Pacifistas',i:'🕊️',d:'Só cartas com 1 ou menos de 🗡️ Ataque.',f:id=>CF.DATA[id].v[1]<=1},
+ {id:'semmag',n:'Sem magia',i:'🚷',d:'Só cartas com 2 ou menos de ✨ Magia.',f:id=>CF.DATA[id].v[3]<=2},
+ {id:'fragil',n:'Sem armadura',i:'🩹',d:'Só cartas com 2 ou menos de 🛡️ Resistência.',f:id=>CF.DATA[id].v[5]<=2},
+ {id:'semdist',n:'Sem distância',i:'🤺',d:'Só cartas com 1 ou menos de 🏹 Distância.',f:id=>CF.DATA[id].v[2]<=1},
+ {id:'passiva',n:'Passivas',i:'🧿',d:'Só cartas com habilidade passiva.',f:id=>/Passiva/.test(CF.DATA[id].ty)},
+ {id:'ativa',n:'Ativas',i:'⚡',d:'Só cartas com habilidade ativa.',f:id=>/Ativa/.test(CF.DATA[id].ty)}
 ];
 function thPool(t){return IDS.filter(t.f);}
-function thToday(){const d=new Date();const n=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,0,1))/864e5);return THEMES[((n%THEMES.length)+THEMES.length)%THEMES.length];}
 function themeHTML(){
-  const t=thToday(),pool=thPool(t);
   const row=x=>`<button class="cshop throw" data-act="themePlay" data-id="${x.id}"><div><b>${x.i} ${esc(x.n)}</b><small>${esc(x.d)} · ${thPool(x).length} cartas</small></div><span class="cdone">Jogar</span></button>`;
-  return `<div class="draft camp"><div class="hdr"><button class="ghost sm" data-act="home">‹ Menu</button><b>🎯 Temático</b><span class="coins s">${t.i}</span></div>
-  <div class="cloc">Tema de hoje</div><div class="cbox"><p class="ctl">${t.i} ${esc(t.n)}</p><p class="cs">${esc(t.d)} Você e a IA montam o time só com estas ${pool.length} cartas, mesmo as que você ainda não tem.</p><div class="tpool">${pool.map(k=>`<img src="${img(k)}" alt="" title="${esc(nm(k))}">`).join('')}</div><div class="crow"><button class="big" data-act="themePlay" data-id="${t.id}">⚔️ Jogar o tema de hoje</button></div></div>
-  <div class="cloc">Todos os temas (para testar)</div><div class="cbox">${THEMES.map(row).join('')}</div></div>`;
+  return `<div class="draft camp"><div class="hdr"><button class="ghost sm" data-act="home">‹ Menu</button><b>🎯 Temático</b><span class="coins s">🎡</span></div>
+  <div class="cloc">Roleta de temas</div><div class="cbox"><p class="ctl">🎡 ${THEMES.length} temas</p><p class="cs">A roleta sorteia um tema. Você e a IA montam o time só com as cartas do tema, mesmo as que você ainda não tem.</p><p class="cs">🏆 Vitória: <b>+40 🪙</b> e <b>+2 pontos</b> em cada personagem do seu time (menos para quem já tem muitos pontos).<br>💀 Derrota: <b>+10 🪙</b>, sem ganho de pontos, e cada personagem perde pontos (mais quanto mais pontos tiver).</p><div class="crow"><button class="big" data-act="themeSpin">🎡 Girar a roleta e jogar</button></div></div>
+  <div class="cloc">Todos os temas (toque para jogar direto, teste)</div><div class="cbox">${THEMES.map(row).join('')}</div></div>`;
+}
+async function themeSpin(){
+  const rnd=()=>THEMES[Math.floor(Math.random()*THEMES.length)];
+  const tgt=rnd(),N=44,TI=38,W=108,seq=[];
+  for(let i=0;i<N;i++){let t=i===TI?tgt:rnd();if(i!==TI&&i>0&&seq[i-1]===t)t=THEMES[(THEMES.indexOf(t)+1)%THEMES.length];seq.push(t);}
+  showModal(`<h3>🎡 Sorteando o tema…</h3><div class="rol"><div class="rolmk"></div><div class="rolst" id="rolst">${seq.map(t=>`<div class="rolit"><span>${t.i}</span><b>${esc(t.n)}</b></div>`).join('')}</div></div><p class="mt" id="rolr">&nbsp;</p>`);
+  const st=$('#rolst'),win=st.parentElement;
+  const off=TI*W+W/2-win.clientWidth/2+(Math.random()*40-20);
+  void st.offsetWidth;
+  st.style.transition='transform 4.6s cubic-bezier(.12,.62,.1,1)';
+  st.style.transform=`translateX(${-off}px)`;
+  await new Promise(r=>setTimeout(r,4900));
+  const r=$('#rolr');if(r)r.innerHTML=`<b>${tgt.i} ${esc(tgt.n)}</b><br><small>${esc(tgt.d)} · ${thPool(tgt).length} cartas</small>`;
+  await new Promise(r=>setTimeout(r,1500));
+  closeModal();startVS('ai',tgt.id);
 }
 
+function themeEnd(g){
+  ST.over=true;ST.T=null;updateBanner();
+  const won=g.winner===ST.seat,t=THEMES.find(x=>x.id===ST.theme)||{i:'🎯',n:''};
+  let extra='';
+  if(!ST.recorded&&g.winner!==null){ST.recorded=true;const tm=ST.lastTeams[ST.seat];const r=PF.awardTheme(ST.me,won,tm);PF.save();
+    extra='<div class="reward"><div class="coinbox">+'+r.coins+' 🪙</div>'+(won?mastHTML(tm,r.marks):[...new Set(tm)].map(id=>`<small>${esc(nm(id))}: −${(r.lostBy&&r.lostBy[id])||0} → <b>${PF.cpOf(ST.me,id)}</b> pts</small>`).join('<br>'))+'</div>';}
+  const title=g.winner===null?'Empate':(won?'🏆 Vitória!':'💀 Derrota');
+  const m=$('#modal');m.className='on';
+  m.innerHTML=`<div class="sheet end ${won?'win':'lose'}"><h2>${title}</h2><p class="mt">${t.i} ${esc(t.n)} · ${g.round()+1} turnos</p>${extra}
+   <button class="big" data-act="themeSpin"><b>🎡 Girar de novo</b></button><button class="big alt" data-act="rematch">Revanche (mesmo tema)</button><button class="ghost" data-act="home">Menu</button></div>`;
+}
 // ---------- tutorial (Tartarugo Velho)
 const TUT=[{t:'Bem-vindo ao Coliseu!',x:'Olá, jovem! Eu sou o <b>Tartarugo Velho</b>. Em vez de só explicar, vou te levar para uma <b>partida de treino</b> e te dizer o que fazer a cada passo. Cada jogador tem <b>3 cartas</b> e vence quem deixar o adversário <b>sem cartas vivas</b>.'}];
 function tutOpen(i){
@@ -3874,6 +3917,7 @@ document.addEventListener('click',async e=>{
   if(act==='mission'){startMission(el.dataset.id);return;}
   if(act==='theme'){ST.screen='theme';render();return;}
   if(act==='themePlay'){startVS('ai',el.dataset.id);return;}
+  if(act==='themeSpin'){themeSpin();return;}
   if(act==='rogue'){rgOpen();return;}
   if(act==='rgTut'){rgTut(+el.dataset.i);return;}
   if(act==='rgTutEnd'){closeModal();return;}
