@@ -1469,6 +1469,31 @@ function completeMission(p,m){
 }
 // ---------- economia, loja e missões do dia
 function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+// limpeza única (v12): remove cosméticos que o jogador não cumpriu o requisito. Itens de loja não têm registro de compra e ficam.
+function purgeItems(p){
+ if(!p||p.guest||!Array.isArray(p.unlocked))return;
+ const done=id=>!!(p.missions&&p.missions[id]&&p.missions[id].done);
+ const trk=Math.max(p.trkn||0,Math.floor((p.points||0)/100));
+ const mk=(cid,n)=>((p.cpm&&p.cpm[cid])||0)>=n||cpOf(p,cid)>=MARKS[n-1][0];
+ const keep=id=>{
+  if(FREE.includes(id)||SHOPITEMS.includes(id)||SHOP_FRAMES[id])return true;
+  let src=false;
+  const ms=MISSIONS.filter(m=>m.reward.includes(id));
+  if(ms.length){src=true;if(ms.some(m=>done(m.id)))return true;}
+  const t=TRACK.find(x=>x[1]===id);
+  if(t){src=true;if(trk>=t[0]/100)return true;}
+  const mm=/^(a_c_|m_|f_c_|tx_)(.+)$/.exec(id);
+  if(mm&&IDS.includes(mm[2])){src=true;const n={'a_c_':2,'m_':3,'f_c_':4,'tx_':6}[mm[1]];if(mk(mm[2],n))return true;}
+  return !src;
+ };
+ const gone=p.unlocked.filter(id=>!keep(id));
+ if(!gone.length)return;
+ p.unlocked=p.unlocked.filter(id=>!gone.includes(id));
+ if(gone.includes(p.avatar))p.avatar='a_smile';
+ if(gone.includes(p.frame))p.frame='f_none';
+ if(gone.includes(p.title))p.title='t_novato';
+ p.purged=gone;p.upd=Date.now();
+}
 function fix(p){
  if(!p||p.guest)return p;
  if(!Array.isArray(p.cards))p.cards=STARTERS.slice();
@@ -1505,6 +1530,7 @@ function fix(p){
  if(typeof p.trkn!=='number'&&Array.isArray(p.unlocked)){p.trkn=0;checkTrack(p);p.upd=Date.now();}
  if(!p.mig5){p.mig5=1;if((p.games||0)>0||(p.wins||0)>0||(p.points||0)>0){p.coins+=MIG_COINS;p.migc=MIG_COINS;p.upd=Date.now();}}
  if(!p.mig3&&p.cpm){p.mig3=1;for(const g of GOLD)if((p.cpm[g[0]]||0)>=5&&!p.skins.includes('sk_g_'+g[0]))p.skins.push('sk_g_'+g[0]);p.upd=Date.now();}
+ if(!p.purge12){p.purge12=1;purgeItems(p);}
  return p;
 }
 function hasCard(p,id){return !p||p.guest||!Array.isArray(p.cards)||p.cards.includes(id)||!!(CARD_PTS[id]&&(p.points||0)>=CARD_PTS[id]);}
@@ -1927,7 +1953,7 @@ function itemChip(id,img){
  if(id.startsWith('f_'))return `<div class="avatar ${id}" style="--s:34px"><span>🙂</span></div><span>Moldura ${esc(it.name)}</span>`;
  return `<span class="ttl">🏷️ ${esc(it.name)}</span>`;
 }
-return{GA_START,GA_END,gaOpen,gaLeft,gaList,gaDone,gaUnlocked,RANKS,MARK_COINS,frOf,frList,searchPlayers,inboxSend,friendRequest,friendAccept,friendRemove,setHide,pingOnline,fetchOnline,inboxPoll,addPlayMin,fmtTime,misDone,skinFor,skinMap,isAdm,admApply,admSend,admPoll,vsLevel,streakBonus,codeMake,codeRead,codeInfo,redeemCode,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,skinShop,skinShopLeft,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CARD_PTS,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,fetchBoard,pubQueue,MAXM,MARKS,CP_WIN,CP_LOSS,CP_LOSS2,CP_T2,cpOf,lossPer,MAXT,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,awardFFA,trkReward,takeTrk,winPer,syncPts,CP_WIN3,CP_T4,CP_LOSS3,CP_T3,dailyPack,pkOpen,PK_NEED,PK_EVO,PK_TAB,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
+return{GA_START,GA_END,gaOpen,gaLeft,gaList,gaDone,gaUnlocked,RANKS,MARK_COINS,frOf,frList,searchPlayers,inboxSend,friendRequest,friendAccept,friendRemove,setHide,pingOnline,fetchOnline,inboxPoll,addPlayMin,fmtTime,misDone,skinFor,skinMap,isAdm,admApply,admSend,admPoll,vsLevel,streakBonus,codeMake,codeRead,codeInfo,redeemCode,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,skinShop,skinShopLeft,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CARD_PTS,purgeItems,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,fetchBoard,pubQueue,MAXM,MARKS,CP_WIN,CP_LOSS,CP_LOSS2,CP_T2,cpOf,lossPer,MAXT,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,awardFFA,trkReward,takeTrk,winPer,syncPts,CP_WIN3,CP_T4,CP_LOSS3,CP_T3,dailyPack,pkOpen,PK_NEED,PK_EVO,PK_TAB,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
 })();
 if(typeof module!=='undefined')module.exports=PF;
 </script>
