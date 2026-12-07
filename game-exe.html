@@ -3268,7 +3268,7 @@ const RG_TUT=[
 ];
 function rgS(){const p=ST.me;if(!p.rogue)p.rogue={best:0,bestRound:0,run:null};return p.rogue;}
 function rgSave(){PF.save();}
-function rgOpen(){rgS();ST.rgv='home';ST.screen='rogue';render();rgTut(0);}
+function rgOpen(){const g=rgS();ST.rgv='home';ST.screen='rogue';render();if(!g.seen){g.seen=true;rgSave();rgTut(0);}}
 function rgTut(i){
   const s=RG_TUT[i],last=i===RG_TUT.length-1;
   const dots=RG_TUT.map((_,k)=>`<i class="tdot ${k===i?'on':''}"></i>`).join('');
