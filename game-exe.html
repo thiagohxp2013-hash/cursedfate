@@ -1401,6 +1401,7 @@ function checkTrack(p){const out=[];syncPts(p);if(typeof p.trkn!=='number')p.trk
   if(r.coins)p.coins+=r.coins;if(r.packs)p.packs=(p.packs||0)+r.packs;
   if(!Array.isArray(p.trkNew))p.trkNew=[];p.trkNew.push({pts:r.pts,item:r.item||'',coins:r.coins||0,packs:r.packs||0,big:!!r.big});}
  if(p.trkNew&&p.trkNew.length>80)p.trkNew=p.trkNew.slice(-80);
+ for(const g of TRACK)if((p.points||0)>=g[0])grant(p,g[1]);
  return out;}
 function dailyPack(p){const t=today();if(!p||p.guest||p.pkDay===t)return false;p.pkDay=t;p.packs=(p.packs||0)+1;p.upd=Date.now();return true;}
 function takeTrk(p){const a=Array.isArray(p.trkNew)?p.trkNew:[];p.trkNew=[];return a;}
@@ -1481,8 +1482,8 @@ function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+
 function purgeItems(p){
  if(!p||p.guest||!Array.isArray(p.unlocked))return;
  const done=id=>!!(p.missions&&p.missions[id]&&p.missions[id].done);
- const trk=Math.max(p.trkn||0,Math.floor((p.points||0)/100));
- const mk=(cid,n)=>((p.cpm&&p.cpm[cid])||0)>=n||cpOf(p,cid)>=MARKS[n-1][0];
+ const trk=Math.floor((p.points||0)/100);
+ const mk=(cid,n)=>cpOf(p,cid)>=MARKS[n-1][0];
  const keep=id=>{
   if(FREE.includes(id)||SHOPITEMS.includes(id)||SHOP_FRAMES[id])return true;
   let src=false;
@@ -1801,7 +1802,10 @@ function DATA_AB(id){const t=TITLES.find(x=>x.id==='m_'+id);return t?t.name:'';}
 function claimMarks(p,id){
  if(!p.cpm)p.cpm={};const out=[];let n=p.cpm[id]||0;const c=cpOf(p,id);
  while(n<MARKS.length&&c>=MARKS[n][0]){out.push({id,k:n,pts:MARKS[n][0],kind:MARKS[n][1],txt:markReward(p,id,n)});n++;}
- p.cpm[id]=n;return out;
+ p.cpm[id]=n;
+ // reentrega silenciosa dos itens dos marcos já alcançados (quem perdeu o item numa limpeza e voltou a ter os pontos)
+ for(let k=0;k<MARKS.length&&c>=MARKS[k][0];k++){const kd=MARKS[k][1];if(kd==='icon')grant(p,'a_c_'+id);else if(kd==='title')grant(p,'m_'+id);else if(kd==='frame')grant(p,'f_c_'+id);else if(kd==='max')grant(p,'tx_'+id);}
+ return out;
 }
 function mastOf(p,id){return (p.mast&&p.mast[id])||0;}
 function addMastery(p,ids){
