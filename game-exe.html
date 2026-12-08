@@ -647,8 +647,8 @@ const D=[
 ['valentina','Valentina',[15,9,3,0,0,6],'Lâmina Elétrica','Ativa','Uma vez por jogo, ao atacar, pode ativar: o personagem atacado neste turno recebe Paralisia por 2 turnos.'],
 ['tim','Tim e Pato',[16,6,5,2,2,2],'Obrigado em Dobro','Passiva','Se você atacar com essa carta, ataque novamente usando um atributo diferente em um oponente diferente.'],
 ['druida','Druida',[17,1,5,8,1,8],'Conexão Animal','Passiva','Personagens que são animais na sua equipe causam 1 de dano a mais com qualquer ataque.'],
-['bruxa','Bruxa',[15,0,2,9,8,2],'Mau-Olhado','Ativa','Quando tem 8 ou menos de ❤️, no seu turno e antes de atacar (sem gastar o turno), pode reduzir em 2 um atributo à sua escolha (exceto ❤️) de um inimigo, para sempre. Pode usar 2 vezes por jogo, no máximo 1 vez por turno.'],
-['noel','Papai Noel',[16,8,0,6,0,5],'Bola de Neve','Ativa','Uma vez por jogo, ao atacar, pode ativar: o personagem atacado perde todas as habilidades (ativas, passivas e reações) até o Papai Noel ser derrotado.']
+['bruxa','Bruxa',[15,0,2,9,8,2],'Poção Maliciosa','Ativa','Quando tem 8 ou menos de ❤️, no seu turno e antes de atacar (sem gastar o turno), pode reduzir em 2 um atributo à sua escolha (exceto ❤️) de um inimigo, para sempre. Pode usar 2 vezes por jogo, no máximo 1 vez por turno.'],
+['noel','Papai Noel',[16,8,0,6,0,5],'Bola de Neve','Ativa','Uma vez por jogo, ao atacar, pode ativar: o personagem atacado fica com o efeito Congelamento, que o impede de usar habilidades (ativas, passivas e reações) até o Papai Noel ser derrotado.']
 ];
 const SKELS={guerreiroe:'atq',arqueiroe:'dist',magoe:'mag',gobe:'mald'};
 const ANIMALS=['salamandra','princesa','hipo','leo','coelho','brobos','gigantoave','edu','minhoca','jane','alves','cresciboca'];
@@ -661,7 +661,8 @@ const STATUS_TXT={
  burnL:'Queimadura Leve: ao atacar, sofre 1 de dano. Termina após 3 vezes.',
  bleed:'Sangramento: no fim do turno do dono, sofre 1, depois 2, depois 3 de dano.',
  poison:'Envenenamento: ao atacar, sofre 1 de dano, até conseguir um Crítico.',
- para:'Paralisia: não pode atacar enquanto durar.'
+ para:'Paralisia: não pode atacar enquanto durar.',
+ freeze:'Congelamento: não pode usar habilidades (ativas, passivas e reações) até o Papai Noel que o congelou ser derrotado.'
 };
 const WAYS=[0,0,1,2,3,4,5,6,5,4,3,2,1];
 let UID=1;
@@ -704,7 +705,7 @@ class Game{
   if(attr==='dist'&&c.id==='arqueiro'&&c.arqUntil>=this.round()) v+=3;
   return v;
  }
- negStatus(c){return c.burn>0||c.bleed>=0||!!c.poison||c.para>0;}
+ negStatus(c){return c.burn>0||c.bleed>=0||!!c.poison||c.para>0||!!c.sil;}
  reduction(d,attr){
   let r=0;const n=d.sil?'_':d.id;
   if(n==='guerreiro'&&(attr==='mald'||attr==='dist')) r+=3+UP(d,'coragem');
@@ -807,7 +808,7 @@ class Game{
  *die(c){
   c.alive=false;c.hp=Math.min(c.hp,0);this.dead.push(c);const p=c.owner;
   this.msg(`💀 ${this.nm(c)} foi derrotado!`,{uid:c.uid,kind:'die'});
-  if(c.id==='noel')for(const q of this.seats)for(const x of this.team[q])if(x.sil===c.uid){x.sil=0;this.msg(`❄️ ${this.nm(x)} recupera as habilidades`,{uid:x.uid,kind:'buff',txt:'✓'});}
+  if(c.id==='noel')for(const q of this.seats)for(const x of this.team[q])if(x.sil===c.uid){x.sil=0;this.msg(`❄️ ${this.nm(x)} descongela e recupera as habilidades`,{uid:x.uid,kind:'buff',txt:'✓'});}
   if(!c.sil&&SKELS[c.id])for(const x of this.alive(p)){if(x!==c&&SKELS[x.id]){x.s[SKELS[x.id]]+=1;this.msg(`🦴 ${this.nm(x)} ganha +1 ${ICON[SKELS[x.id]]}`,{uid:x.uid,kind:'buff',txt:'+1'+ICON[SKELS[x.id]]});}}
   if(c.id==='gobe'&&!c.sil){const al=this.alive(p).filter(x=>x!==c);if(al.length){const r=yield* this.ask(p,{k:'gobe',card:c,options:al});if(r&&r.ally){r.ally.s[r.attr]+=4;this.msg(`💀 Passar o Legado: ${this.nm(r.ally)} ganha +4 ${ICON[r.attr]}`,{uid:r.ally.uid,kind:'buff',txt:'+4'+ICON[r.attr]});}}}
   if(c.id==='hipo'&&!c.sil){this.msg(`💥 Auto Destruição: todos os inimigos recebem 3 de dano!`);for(const f of this.foesOf(p)){f.hp-=3;if(this.rec)this.msg('',{uid:f.uid,kind:'dmg',val:3});}}
@@ -849,7 +850,7 @@ class Game{
   const cu=this.has(p,'curildo');
   if(cu&&cu.used<2+UP(cu,'sorte')&&!this.sorte[p]) out.push({t:'curildo',label:'Anjo da Sorte',desc:'O próximo ataque do seu time (de qualquer personagem, exceto ☠️) vira Pequeno Crítico garantido, sem rolar dados (2x por jogo)',card:cu});
   const bx=this.has(p,'bruxa');
-  if(bx&&bx.hp<=8&&bx.used<2&&!f.bruxa&&foes.some(x=>S5.some(k=>x.s[k]>0))) out.push({t:'bruxa',label:'Mau-Olhado',desc:`Reduz em 2, para sempre, um atributo de um inimigo (${2-bx.used} uso(s) restante(s); só com 8 ou menos de ❤️)`,card:bx});
+  if(bx&&bx.hp<=8&&bx.used<2&&!f.bruxa&&foes.some(x=>S5.some(k=>x.s[k]>0))) out.push({t:'bruxa',label:'Poção Maliciosa',desc:`Reduz em 2, para sempre, um atributo de um inimigo (${2-bx.used} uso(s) restante(s); só com 8 ou menos de ❤️)`,card:bx});
   const mg=this.has(p,'mago');
   if(mg&&mg.used<mg.cap&&foes.some(x=>x.burn===0)) out.push({t:'bola',label:'Bola de Fogo',desc:'Um inimigo recebe Queimadura (1x por jogo)',card:mg});
   const m2=this.has(p,'magoe');
@@ -866,7 +867,7 @@ class Game{
  }
  attackMods(c,attr){
   const out=[];
-  if(c.id==='noel'&&!c.sil&&c.used<1) out.push({key:'neve',label:'❄️ Bola de Neve',desc:'O alvo perde todas as habilidades (ativas, passivas e reações) até o Papai Noel ser derrotado (1x por jogo)'});
+  if(c.id==='noel'&&!c.sil&&c.used<1) out.push({key:'neve',label:'❄️ Bola de Neve',desc:'O alvo fica Congelado: não pode usar habilidades (ativas, passivas e reações) até o Papai Noel ser derrotado (1x por jogo)'});
   if(c.id==='arqueiro'&&attr==='dist'&&c.used<c.cap) out.push({key:'bomb',label:'💣 Bomba Surpresa',desc:'+3 🏹 por uma rodada; 2, 3 ou 4 nos dados é falha crítica'});
   if(c.id==='coelho'&&c.used<2+UP(c,'prof')) out.push({key:'coelho',label:'🩸 Golpe Profundo',desc:'Alvo recebe Sangramento'});
   if(c.id==='valentina'&&c.used<1) out.push({key:'valentina',label:'⚡ Lâmina Elétrica',desc:'Alvo fica Paralisado por 2 turnos'});
@@ -877,7 +878,7 @@ class Game{
  *useFree(p,a,arg){
   const f=this.flags[p];
   if(a.t==='novato'){const h=1+UP(a.card,'cura');arg.hp=Math.min(arg.maxhp,arg.hp+h);f.novato=true;this.msg(`💚 ${this.nm(a.card)} cura ${h} ❤️ de ${this.nm(arg)}`,{uid:arg.uid,kind:'heal',val:h});}
-  else if(a.t==='bruxa'){const e=arg[0],k=arg[1];e.s[k]=Math.max(0,e.s[k]-2);a.card.used++;f.bruxa=true;this.msg(`🧙‍♀️ ${this.nm(a.card)} lança Mau-Olhado: ${this.nm(e)} perde 2 ${ICON[k]}!`,{uid:e.uid,kind:'status',txt:'-2'+ICON[k]});}
+  else if(a.t==='bruxa'){const e=arg[0],k=arg[1];e.s[k]=Math.max(0,e.s[k]-2);a.card.used++;f.bruxa=true;this.msg(`🧙‍♀️ ${this.nm(a.card)} usa Poção Maliciosa: ${this.nm(e)} perde 2 ${ICON[k]}!`,{uid:e.uid,kind:'status',txt:'-2'+ICON[k]});}
   else if(a.t==='bola'){arg.burn=3;arg.burnDmg=2;a.card.used++;this.msg(`🔥 ${this.nm(a.card)} lança Bola de Fogo: ${this.nm(arg)} está Queimado!`,{uid:arg.uid,kind:'status',txt:'🔥'});}
   else if(a.t==='curildo'){this.sorte[p]=true;a.card.used+=1;this.msg(`🍀 ${this.nm(a.card)} ativa Anjo da Sorte: o próximo ataque do time é Pequeno Crítico!`,{uid:a.card.uid,kind:'buff',txt:'🍀'});}
   else if(a.t==='alves'){arg.s.res-=1;this.alves[p]=2;f.alves=true;this.msg(`✨ Alves: ${this.nm(arg)} perde 1 🛡️; próximo ataque do time causa +2`,{uid:arg.uid,kind:'buff',txt:'-1🛡️'});}
@@ -1079,7 +1080,7 @@ class Game{
  // ---------- ataque
  *doAttack(p,c,attr,f,mods){
   mods=mods||{};const n=c.sil?'_':c.id;
-  if(mods.neve&&n==='noel'&&c.used<1){f.sil=c.uid;c.used++;this.msg(`❄️ ${this.nm(c)} lança Bola de Neve: ${this.nm(f)} perde as habilidades!`,{uid:f.uid,kind:'status',txt:'❄️'});}
+  if(mods.neve&&n==='noel'&&c.used<1){f.sil=c.uid;c.used++;this.msg(`❄️ ${this.nm(c)} lança Bola de Neve: ${this.nm(f)} está Congelado e perde as habilidades!`,{uid:f.uid,kind:'status',txt:'❄️'});}
   this.lastAtk={uid:c.uid,attr};
   if(mods.bomb){c.arqUntil=this.round();c.used++;this.msg(`💣 ${this.nm(c)} ativa Bomba Surpresa! +3 🏹`,{uid:c.uid,kind:'buff',txt:'+3🏹'});}
   if(mods.bola){f.burn=3;f.burnDmg=2;c.used++;this.msg(`🔥 ${this.nm(f)} está Queimado!`,{uid:f.uid,kind:'status',txt:'🔥'});}
@@ -1393,7 +1394,7 @@ function charFrameCSS(id){
 }
 
 const PAL={"guerreiro":["#f25a3c","#3cd3f2"],"arqueiro":["#3cf25a","#f2973c"],"mago":["#973cf2","#5af23c"],"goblin":["#3cf25a","#f25a3c"],"salamandra":["#f2d33c","#8e99b3"],"guerreiroe":["#f25a3c","#8e99b3"],"princesa":["#3cf25a","#f2d33c"],"prime":["#5af23c","#d3f23c"],"novato":["#3cd3f2","#f2d33c"],"curildo":["#f2d33c","#f25a3c"],"velho":["#5af23c","#d3f23c"],"hipo":["#f2d33c","#3cd3f2"],"vrar":["#d9e2ee","#8e99b3"],"leo":["#d9e2ee","#8e99b3"],"coelho":["#d9e2ee","#8e99b3"],"futuro":["#3c97f2","#f2d33c"],"arqueiroe":["#3cf25a","#8e99b3"],"brobos":["#3cf25a","#f2973c"],"atlas":["#3cd3f2","#8e99b3"],"gigantoave":["#f2d33c","#f23c5a"],"fazendeiro":["#f23c5a","#f2d33c"],"impacto":["#f25a3c","#f2d33c"],"edu":["#f2973c","#8e99b3"],"slime":["#d33cf2","#8e99b3"],"morte":["#d33cf2","#f2973c"],"anjo":["#f2d33c","#8e99b3"],"minhoca":["#f25a3c","#f2d33c"],"jane":["#f2973c","#8e99b3"],"mineiro":["#f2973c","#8e99b3"],"guardi":["#f23cd3","#8e99b3"],"magoe":["#d33cf2","#3cf25a"],"gobe":["#5af23c","#8e99b3"],"alves":["#3cd3f2","#f23cd3"],"cresciboca":["#d33cf2","#f2d33c"],"ella":["#f25a3c","#f2d33c"],"valentina":["#f2d33c","#3cd3f2"],"tim":["#3cf297","#f2d33c"],"druida":["#5af23c","#f25a3c"],"bruxa":["#b9f5b9","#7a4fa8"],"noel":["#f23c3c","#ffffff"]};
-const MAXT={"guerreiro":"Com Uma Mão","arqueiro":"Tiro e Bomba","mago":"Amante Marinho","goblin":"Baixinho","salamandra":"Salão Final","guerreiroe":"Bom de Guerra","princesa":"Realeza","prime":"O Herói","novato":"Novo Mundo","velho":"Mentor Mestre","curildo":"Brilha Brilha Estrelinha","hipo":"Te Levo Junto","vrar":"No Pé ou Na Mão","leo":"Desvio e Te Mato","coelho":"Praga","futuro":"Azar o Teu","arqueiroe":"Aliado Final","brobos":"Vivo ou Morto","atlas":"Cientificamente Falando","gigantoave":"Frango Frito","fazendeiro":"Espanta Corvos","impacto":"Aura Absoluta","edu":"Melhor Amigo","slime":"Glob Glob Glob","morte":"Só Mais Uma Vez","anjo":"Guardião","minhoca":"Fragmentado","jane":"Fanfic","mineiro":"Minerar e Construir","guardi":"Olha a Pedra","gobe":"Herdeiro","magoe":"Expansão Flamejante","alves":"Mercado Negro","cresciboca":"Come Come","ella":"Fúria Draconica","valentina":"Soco Trovoada","tim":"Meu Pato Só Come Peixe","druida":"Toque na Grama","bruxa":"Poção do Fim","noel":"Natal Gelado"};
+const MAXT={"guerreiro":"Com Uma Mão","arqueiro":"Tiro e Bomba","mago":"Amante Marinho","goblin":"Baixinho","salamandra":"Salão Final","guerreiroe":"Bom de Guerra","princesa":"Realeza","prime":"O Herói","novato":"Novo Mundo","velho":"Mentor Mestre","curildo":"Brilha Brilha Estrelinha","hipo":"Te Levo Junto","vrar":"No Pé ou Na Mão","leo":"Desvio e Te Mato","coelho":"Praga","futuro":"Azar o Teu","arqueiroe":"Aliado Final","brobos":"Vivo ou Morto","atlas":"Cientificamente Falando","gigantoave":"Frango Frito","fazendeiro":"Espanta Corvos","impacto":"Aura Absoluta","edu":"Melhor Amigo","slime":"Glob Glob Glob","morte":"Só Mais Uma Vez","anjo":"Guardião","minhoca":"Fragmentado","jane":"Fanfic","mineiro":"Minerar e Construir","guardi":"Olha a Pedra","gobe":"Herdeiro","magoe":"Expansão Flamejante","alves":"Mercado Negro","cresciboca":"Come Come","ella":"Fúria Draconica","valentina":"Soco Trovoada","tim":"Meu Pato Só Come Peixe","druida":"Toque na Grama","bruxa":"Bruxaria","noel":"Meia Noite Te Conto"};
 const FREE=['a_smile','a_dice','a_cards','a_shield','f_none','t_novato'];
 const MISSIONS=[
  {id:'m1',name:'Dungeon Clássica',desc:'Enfrente os monstros da dungeon com o trio clássico.',me:['mago','guerreiro','arqueiro'],foe:['salamandra','guardi','goblin'],foeName:'Guardião da Dungeon',reward:['a_c_guerreiro'],pts:15,dif:'Fácil'},
@@ -2204,7 +2205,7 @@ function statusBadges(c,snap){
   if(c.cracked)b+=`<i title="Casco Real quebrado">💔</i>`;
   if(c.para>0)b+=`<i title="Paralisia: ${c.para} turno(s)">⚡${c.para}</i>`;
   if(c.armed)b+=`<i title="Lealdade pronta">🐾</i>`;
-  if(c.sil)b+=`<i title="Habilidades desativadas pela Bola de Neve">❄️</i>`;
+  if(c.sil)b+=`<i title="Congelamento: sem habilidades até o Papai Noel cair">❄️</i>`;
   if(c.id==='arqueiro'&&c.arq)b+=`<i>💣</i>`;
   return b;
 }
@@ -2250,6 +2251,7 @@ function cardDetail(id,snapCard){
     if(snapCard.burn>0)st+=`<p class="stt">🔥 ${snapCard.burnDmg===1?STATUS_TXT.burnL:STATUS_TXT.burn} (restam ${snapCard.burn})</p>`;
     if(snapCard.bleed>=0)st+=`<p class="stt">🩸 ${STATUS_TXT.bleed} (restam ${3-snapCard.bleed} turno(s); próximo dano: ${[1,2,3][snapCard.bleed]})</p>`;
     if(snapCard.poison)st+=`<p class="stt">☠️ ${STATUS_TXT.poison}</p>`;
+    if(snapCard.sil)st+=`<p class="stt">❄️ ${STATUS_TXT.freeze}</p>`;
     if(snapCard.para>0)st+=`<p class="stt">⚡ ${STATUS_TXT.para} (restam ${snapCard.para})</p>`;
     if(snapCard.used>0)st+=`<p class="stt">Habilidade já usada: ${snapCard.used}x</p>`;
   }
@@ -2916,7 +2918,7 @@ async function abilitiesMenu(){
   else if(a.t==='futuro'){const v=await askChoice({title:'🛡️ Último Suporte',text:'Você pula este turno; por 3 turnos seus personagens recebem −2 de dano.',options:[{label:'Usar e passar o turno',value:true}],cancel:'Cancelar'});if(!v)return;}
   else if(a.t==='impacto'){arg=await pickCard('Quem ganha +2 ✨?',me.filter(x=>x!==a.card),c=>`✨${c.s.mag}`);if(!arg)return;}
   else if(a.t==='mineiro'){arg=await pickCard('Quem recebe Sangramento?',foes.filter(x=>x.bleed<0));if(!arg)return;}
-  else if(a.t==='bruxa'){const e=await pickCard('Mau-Olhado — qual inimigo?',foes.filter(x=>S5.some(k=>x.s[k]>0)),c=>S5.map(k=>ICON[k]+c.s[k]).join(' '));if(!e)return;const k=await askChoice({title:'Qual atributo perde 2?',options:S5.filter(k=>e.s[k]>0).map(k=>({label:`${ICON[k]} ${LBL[k]}`,sub:`${nm(e.id)}: ${e.s[k]} → ${Math.max(0,e.s[k]-2)}`,value:k})),cancel:'Cancelar'});if(!k)return;arg=[e,k];}
+  else if(a.t==='bruxa'){const e=await pickCard('Poção Maliciosa — qual inimigo?',foes.filter(x=>S5.some(k=>x.s[k]>0)),c=>S5.map(k=>ICON[k]+c.s[k]).join(' '));if(!e)return;const k=await askChoice({title:'Qual atributo perde 2?',options:S5.filter(k=>e.s[k]>0).map(k=>({label:`${ICON[k]} ${LBL[k]}`,sub:`${nm(e.id)}: ${e.s[k]} → ${Math.max(0,e.s[k]-2)}`,value:k})),cancel:'Cancelar'});if(!k)return;arg=[e,k];}
   else if(a.t==='bola'){arg=await pickCard('Quem recebe Queimadura?',foes.filter(x=>x.burn===0),c=>`❤️${c.hp}/${c.maxhp}`);if(!arg)return;}
   if(rq&&rq.ty==='free'){ST.tutSub=(ST.tutSub||0)+1;ST.tutWarn='';}
   finishTurn({kind:sel.kind,a,arg});
