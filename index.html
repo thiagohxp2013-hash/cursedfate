@@ -666,7 +666,9 @@ let UID=1;
 function mkRng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 let CAMP=null;
 function setCamp(c){CAMP=c||null;}
-function mk(id,owner){const v=DATA[id].v;const cf=CAMP&&CAMP[owner]||null;const o={uid:UID++,id,owner,hp:v[0],maxhp:v[0],s:{atq:v[1],dist:v[2],mag:v[3],mald:v[4],res:v[5]},cap:(cf&&cf.caps&&cf.caps[id])||1,alive:true,used:0,burn:0,burnDmg:0,bleed:-1,poison:false,cracked:false,para:0,armed:false,luck:false,arqUntil:-1,guardi:false,nodist:false,noArm:false};if(cf){if(cf.ovr&&cf.ovr[id])Object.assign(o.s,cf.ovr[id]);if(cf.mhp&&cf.mhp[id])o.maxhp=o.hp=cf.mhp[id];if(cf.hp&&cf.hp[id]!=null)o.hp=cf.hp[id];if(cf.aura&&cf.aura[id])o.aura=true;}return o;}
+// melhorias de habilidade da Dungeon: CAMP[lado].up[idDaCarta][chave]=nível
+function UP(c,k){const u=CAMP&&CAMP[c.owner]&&CAMP[c.owner].up;return (u&&u[c.id]&&u[c.id][k])||0;}
+function mk(id,owner){const v=DATA[id].v;const cf=CAMP&&CAMP[owner]||null;const o={uid:UID++,id,owner,hp:v[0],maxhp:v[0],s:{atq:v[1],dist:v[2],mag:v[3],mald:v[4],res:v[5]},cap:((cf&&cf.caps&&cf.caps[id])||1)+((cf&&cf.up&&cf.up[id]&&cf.up[id].uso)||0),alive:true,used:0,burn:0,burnDmg:0,bleed:-1,poison:false,cracked:false,para:0,armed:false,luck:false,arqUntil:-1,guardi:false,nodist:false,noArm:false};if(cf){if(cf.ovr&&cf.ovr[id])Object.assign(o.s,cf.ovr[id]);if(cf.mhp&&cf.mhp[id])o.maxhp=o.hp=cf.mhp[id];if(cf.hp&&cf.hp[id]!=null)o.hp=cf.hp[id];if(cf.aura&&cf.aura[id])o.aura=true;}return o;}
 function cc(c){const d=Object.assign({},c);d.s=Object.assign({},c.s);return d;}
 let LOOK={K:5,M:12,D:8};
 
@@ -694,7 +696,7 @@ class Game{
  nm(c){return DATA[c.id].name;}
  stat(c,attr){
   let v=c.s[attr];
-  if(attr==='mald'&&c.id!=='salamandra'){const sl=this.has(c.owner,'salamandra');if(sl&&!sl.aura)v+=2;}
+  if(attr==='mald'&&c.id!=='salamandra'){const sl=this.has(c.owner,'salamandra');if(sl&&!sl.aura)v+=2+UP(sl,'aura');}
   if(attr==='res'&&CAMP){for(let p=0;p<this.N;p++)if(p!==c.owner){const sl=this.has(p,'salamandra');if(sl&&sl.aura)v=Math.max(0,v-2);}}
   if(attr==='dist'&&c.id==='arqueiro'&&c.arqUntil>=this.round()) v+=3;
   return v;
@@ -702,9 +704,9 @@ class Game{
  negStatus(c){return c.burn>0||c.bleed>=0||!!c.poison||c.para>0;}
  reduction(d,attr){
   let r=0;const n=d.id;
-  if(n==='guerreiro'&&(attr==='mald'||attr==='dist')) r+=3;
-  else if(n==='princesa'&&!d.cracked) r+=3;
-  else if(n==='velho'&&(attr==='atq'||attr==='mag')) r+=(attr==='atq'?3:2);
+  if(n==='guerreiro'&&(attr==='mald'||attr==='dist')) r+=3+UP(d,'coragem');
+  else if(n==='princesa'&&!d.cracked) r+=3+UP(d,'casco');
+  else if(n==='velho'&&(attr==='atq'||attr==='mag')) r+=(attr==='atq'?3:2)+UP(d,'tecnica');
   if(this.futuro[d.owner]>0) r+=2;
   return r;
  }
@@ -714,10 +716,10 @@ class Game{
   else if(cls==='pc') base=off;
   else{const ds=attr==='mald'?this.stat(d,'res'):this.stat(d,attr);base=Math.max(0,off-ds);}
   let buff=0;const n=a.id;
-  if(n==='prime'&&this.stat(d,'mald')>=8) buff+=2;
-  else if(n==='vrar'){for(const k of S5) if(this.stat(d,k)===0) buff++;}
-  else if(n==='edu'&&a.armed&&!a.noArm&&attr==='atq') buff+=4;
-  else if(n==='jane'&&a.armed&&!a.noArm&&attr==='dist') buff+=4;
+  if(n==='prime'&&this.stat(d,'mald')>=8) buff+=2+UP(a,'destino');
+  else if(n==='vrar'){for(const k of S5) if(this.stat(d,k)===0) buff+=1+UP(a,'analise');}
+  else if(n==='edu'&&a.armed&&!a.noArm&&attr==='atq') buff+=4+2*UP(a,'lealdade');
+  else if(n==='jane'&&a.armed&&!a.noArm&&attr==='dist') buff+=4+2*UP(a,'lealdade');
   if(ANIMALS.includes(a.id)&&this.has(a.owner,'druida')) buff+=1;
   buff+=this.alves[a.owner];
   if(a.ultB&&attr==='dist')buff+=4;
@@ -828,19 +830,19 @@ class Game{
  freeOptions(p){
   const out=[],me=this.alive(p),foes=this.foesOf(p),f=this.flags[p];
   const nv=this.has(p,'novato');
-  if(nv&&!f.novato&&me.some(x=>x!==nv&&x.hp<x.maxhp)) out.push({t:'novato',label:'Cura Mágica',desc:'Cura 1 ❤️ de um aliado (1x por turno)',card:nv});
+  if(nv&&!f.novato&&me.some(x=>x!==nv&&x.hp<x.maxhp)) out.push({t:'novato',label:'Cura Mágica',desc:`Cura ${1+UP(nv,'cura')} ❤️ de um aliado (1x por turno)`,card:nv});
   const av=this.has(p,'alves');
   if(av&&!f.alves&&this.alves[p]===0&&me.some(x=>x.s.res>=1)) out.push({t:'alves',label:'Equipamento Encantado',desc:'Aliado perde 1 🛡️; o próximo ataque do time causa +2',card:av});
   const imp=this.has(p,'impacto');
-  if(imp&&imp.used<1&&me.some(x=>x!==imp)) out.push({t:'impacto',label:'Supercarga',desc:'Um aliado ganha +2 ✨ (1x por jogo)',card:imp});
+  if(imp&&imp.used<imp.cap&&me.some(x=>x!==imp)) out.push({t:'impacto',label:'Supercarga',desc:`Um aliado ganha +${2+UP(imp,'forca')} ✨ (${imp.cap}x por jogo)`,card:imp});
   const gi=this.has(p,'gigantoave');
-  if(gi&&gi.used<1&&me.some(x=>x!==gi)) out.push({t:'gigante',label:'Montaria de Guerra',desc:'Um aliado ganha +2 ⚔️ (1x por jogo)',card:gi});
+  if(gi&&gi.used<gi.cap&&me.some(x=>x!==gi)) out.push({t:'gigante',label:'Montaria de Guerra',desc:`Um aliado ganha +${2+UP(gi,'forca')} ⚔️ (${gi.cap}x por jogo)`,card:gi});
   const mo=this.has(p,'morte');
   if(mo&&mo.used<1&&this.dead.some(x=>!x.alive&&x.s.mald===0)) out.push({t:'morte',label:'Segunda Chance',desc:'Traz uma carta morta com 0 ☠️ Maldição para o seu campo com 1 ❤️ (1x por jogo)',card:mo});
   const mb=this.has(p,'minhoca');
   if(mb&&!f.minhoca) out.push({t:'minhoca',label:'Dualidade',desc:'Troca duas estatísticas da Minhoca (1x por turno)',card:mb});
   const cu=this.has(p,'curildo');
-  if(cu&&cu.used<2&&!this.sorte[p]) out.push({t:'curildo',label:'Anjo da Sorte',desc:'O próximo ataque do seu time (de qualquer personagem, exceto ☠️) vira Pequeno Crítico garantido, sem rolar dados (2x por jogo)',card:cu});
+  if(cu&&cu.used<2+UP(cu,'sorte')&&!this.sorte[p]) out.push({t:'curildo',label:'Anjo da Sorte',desc:'O próximo ataque do seu time (de qualquer personagem, exceto ☠️) vira Pequeno Crítico garantido, sem rolar dados (2x por jogo)',card:cu});
   const mg=this.has(p,'mago');
   if(mg&&mg.used<mg.cap&&foes.some(x=>x.burn===0)) out.push({t:'bola',label:'Bola de Fogo',desc:'Um inimigo recebe Queimadura (1x por jogo)',card:mg});
   const m2=this.has(p,'magoe');
@@ -858,7 +860,7 @@ class Game{
  attackMods(c,attr){
   const out=[];
   if(c.id==='arqueiro'&&attr==='dist'&&c.used<c.cap) out.push({key:'bomb',label:'💣 Bomba Surpresa',desc:'+3 🏹 por uma rodada; 2, 3 ou 4 nos dados é falha crítica'});
-  if(c.id==='coelho'&&c.used<2) out.push({key:'coelho',label:'🩸 Golpe Profundo',desc:'Alvo recebe Sangramento'});
+  if(c.id==='coelho'&&c.used<2+UP(c,'prof')) out.push({key:'coelho',label:'🩸 Golpe Profundo',desc:'Alvo recebe Sangramento'});
   if(c.id==='valentina'&&c.used<1) out.push({key:'valentina',label:'⚡ Lâmina Elétrica',desc:'Alvo fica Paralisado por 2 turnos'});
   if(c.id==='guerreiroe'&&c.hp>2){out.push({key:'furia',label:'🗡️ Fúria: 2 ataques',desc:'Paga 2 ❤️ e ataca 2 vezes'});out.push({key:'furiapc',label:'⭐ Fúria: Pequeno Crítico',desc:'Paga 2 ❤️; 1 ataque que é Pequeno Crítico garantido (sem rolar dados)'});}
   if(c.id==='arqueiroe'&&attr==='dist'&&c.used<1) out.push({key:'ultima',label:'🏹 Última Flechada',desc:'Pequeno Crítico garantido + veneno, mas o Arqueiro se sacrifica (1x por jogo)'});
@@ -866,12 +868,12 @@ class Game{
  }
  *useFree(p,a,arg){
   const f=this.flags[p];
-  if(a.t==='novato'){arg.hp=Math.min(arg.maxhp,arg.hp+1);f.novato=true;this.msg(`💚 ${this.nm(a.card)} cura 1 ❤️ de ${this.nm(arg)}`,{uid:arg.uid,kind:'heal',val:1});}
+  if(a.t==='novato'){const h=1+UP(a.card,'cura');arg.hp=Math.min(arg.maxhp,arg.hp+h);f.novato=true;this.msg(`💚 ${this.nm(a.card)} cura ${h} ❤️ de ${this.nm(arg)}`,{uid:arg.uid,kind:'heal',val:h});}
   else if(a.t==='bola'){arg.burn=3;arg.burnDmg=2;a.card.used++;this.msg(`🔥 ${this.nm(a.card)} lança Bola de Fogo: ${this.nm(arg)} está Queimado!`,{uid:arg.uid,kind:'status',txt:'🔥'});}
   else if(a.t==='curildo'){this.sorte[p]=true;a.card.used+=1;this.msg(`🍀 ${this.nm(a.card)} ativa Anjo da Sorte: o próximo ataque do time é Pequeno Crítico!`,{uid:a.card.uid,kind:'buff',txt:'🍀'});}
   else if(a.t==='alves'){arg.s.res-=1;this.alves[p]=2;f.alves=true;this.msg(`✨ Alves: ${this.nm(arg)} perde 1 🛡️; próximo ataque do time causa +2`,{uid:arg.uid,kind:'buff',txt:'-1🛡️'});}
-  else if(a.t==='impacto'){arg.s.mag+=2;a.card.used=1;this.msg(`⚡ Supercarga: ${this.nm(arg)} ganha +2 ✨`,{uid:arg.uid,kind:'buff',txt:'+2✨'});}
-  else if(a.t==='gigante'){arg.s.atq+=2;a.card.used=1;this.msg(`🐔 Gigantoave: ${this.nm(arg)} ganha +2 ⚔️`,{uid:arg.uid,kind:'buff',txt:'+2⚔️'});}
+  else if(a.t==='impacto'){const q=2+UP(a.card,'forca');arg.s.mag+=q;a.card.used++;this.msg(`⚡ Supercarga: ${this.nm(arg)} ganha +${q} ✨`,{uid:arg.uid,kind:'buff',txt:'+'+q+'✨'});}
+  else if(a.t==='gigante'){const q=2+UP(a.card,'forca');arg.s.atq+=q;a.card.used++;this.msg(`🐔 Gigantoave: ${this.nm(arg)} ganha +${q} ⚔️`,{uid:arg.uid,kind:'buff',txt:'+'+q+'⚔️'});}
   else if(a.t==='morte'){
    const x=arg;this.dead.splice(this.dead.indexOf(x),1);this.team[x.owner].splice(this.team[x.owner].indexOf(x),1);
    x.owner=p;x.alive=true;x.hp=1;x.burn=0;x.bleed=-1;x.poison=false;x.para=0;x.armed=false;this.team[p].push(x);a.card.used=1;
@@ -910,7 +912,7 @@ class Game{
       if(tag==='ult')c.ultB=0;
       let sc=e*(1+thr.get(f)/8)+5*kill;const mods={};
       const n=c.id;
-      if(n==='coelho'&&c.used<2&&f.bleed<0&&f.hp>6){sc+=4;mods.coelho=true;}
+      if(n==='coelho'&&c.used<2+UP(c,'prof')&&f.bleed<0&&f.hp>6){sc+=4;mods.coelho=true;}
       else if(n==='valentina'&&c.used<1&&f.para===0){const th=thr.get(f);sc+=Math.max(0,th-3);if(th>=3)mods.valentina=true;}
       else if(n==='arqueiroe'&&attr==='dist')sc+=(f.poison?-1:4);
       if(tag==='bomb'){const e0=this.exp(c,attr,f)[0];if(e-e0<1.8)continue;mods.bomb=true;}
@@ -936,15 +938,15 @@ class Game{
   const mg=this.has(p,'mago');
   if(mg&&mg.used<mg.cap){const tg=foes.filter(x=>x.burn===0&&x.hp>6).sort((a,b)=>b.hp-a.hp)[0];if(tg)yield* this.useFree(p,{t:'bola',card:mg},tg);}
   const cu=this.has(p,'curildo');
-  if(cu&&cu.used<2&&!this.sorte[p]&&foes.length){
+  if(cu&&cu.used<2+UP(cu,'sorte')&&!this.sorte[p]&&foes.length){
    let best=0;
    for(const c of me){if(c.para!==0)continue;for(const at of ['atq','dist','mag']){if(at==='dist'&&c.nodist)continue;for(const t of foes){const g=this.exp(c,at,t,false,true)[0]-this.exp(c,at,t)[0];if(g>best)best=g;}}}
    if(best>=(cu.used===0?2.2:2.8))yield* this.useFree(p,{t:'curildo',card:cu});
   }
   const imp=this.has(p,'impacto');
-  if(imp&&imp.used<1){const al=me.filter(x=>x!==imp&&x.s.mag>=5);if(al.length){const x=al.reduce((a,b)=>a.s.mag>=b.s.mag?a:b);yield* this.useFree(p,{t:'impacto',card:imp},x);}}
+  if(imp&&imp.used<imp.cap){const al=me.filter(x=>x!==imp&&x.s.mag>=5);if(al.length){const x=al.reduce((a,b)=>a.s.mag>=b.s.mag?a:b);yield* this.useFree(p,{t:'impacto',card:imp},x);}}
   const gi=this.has(p,'gigantoave');
-  if(gi&&gi.used<1){const al=me.filter(x=>x!==gi&&x.s.atq>=6);if(al.length){const x=al.reduce((a,b)=>a.s.atq>=b.s.atq?a:b);yield* this.useFree(p,{t:'gigante',card:gi},x);}}
+  if(gi&&gi.used<gi.cap){const al=me.filter(x=>x!==gi&&x.s.atq>=6);if(al.length){const x=al.reduce((a,b)=>a.s.atq>=b.s.atq?a:b);yield* this.useFree(p,{t:'gigante',card:gi},x);}}
   const mo=this.has(p,'morte');
   if(mo&&mo.used<1&&this.dead.length&&(this.dead.length>=2||me.length<=2)){
    const pool=this.dead.filter(x=>!x.alive&&x.s.mald===0);
@@ -1123,9 +1125,9 @@ class Game{
      const yes=yield* this.ask(target.owner,{k:'gredir',attacker:c,target,attr,cls,d,dG,card:gb});
      if(yes){gb.redir=1;target=gb;d=dG;this.msg(`💀 Goblin Esq. toma o ataque no lugar do aliado!`,{uid:gb.uid,kind:'buff',txt:'🛡'});}
     }
-    if(target.id==='leo'&&target.used<1&&!this.negStatus(target)){
+    if(target.id==='leo'&&target.used<target.cap&&!this.negStatus(target)){
      const yes=yield* this.ask(target.owner,{k:'leo',card:target,attacker:c,d});
-     if(yes){target.used=1;d=0;this.msg(`🐦 Leo ignora o ataque!`,{uid:target.uid,kind:'buff',txt:'Esquiva!'});}
+     if(yes){target.used++;d=0;this.msg(`🐦 Leo ignora o ataque!`,{uid:target.uid,kind:'buff',txt:'Esquiva!'});}
     }
     const el=this.has(target.owner,'ella');
     if(el&&target!==el&&el.used<1){
@@ -1147,11 +1149,11 @@ class Game{
   if(c.poison){c.hp-=1;this.msg(`☠️ ${this.nm(c)} sofre 1 de veneno`,{uid:c.uid,kind:'dmg',val:1});if(critRoll){c.poison=false;this.msg(`${this.nm(c)} se livra do veneno!`);}}
   yield* this.processDeaths();
   if(cls!=='fail'&&wasAlive&&!target.alive){
-   if(n==='slime'&&c.alive){c.hp+=3;c.maxhp=Math.max(c.maxhp,c.hp);this.msg(`🟣 Slime Alfa devora e ganha 3 ❤️`,{uid:c.uid,kind:'heal',val:3});}
+   if(n==='slime'&&c.alive){const q=3+2*UP(c,'crescer');c.hp+=q;c.maxhp=Math.max(c.maxhp,c.hp);this.msg(`🟣 Slime Alfa devora e ganha ${q} ❤️`,{uid:c.uid,kind:'heal',val:q});}
    const cb=this.has(p,'cresciboca');
    if(cb){
     const al=this.alive(p);
-    if(al.length){const x=yield* this.ask(p,{k:'cresci',card:cb,options:al});if(x){x.hp+=2;x.maxhp=Math.max(x.maxhp,x.hp);this.msg(`🟪 Cresciboca: ${this.nm(x)} ganha 2 ❤️`,{uid:x.uid,kind:'heal',val:2});}}
+    if(al.length){const x=yield* this.ask(p,{k:'cresci',card:cb,options:al});if(x){const q=2+UP(cb,'massa');x.hp+=q;x.maxhp=Math.max(x.maxhp,x.hp);this.msg(`🟪 Cresciboca: ${this.nm(x)} ganha ${q} ❤️`,{uid:x.uid,kind:'heal',val:q});}}
    }
   }
  }
@@ -1208,7 +1210,7 @@ class Game{
   for(const p of this.seats)for(const c of this.team[p]){
    if(c.id==='goblin'){
     const a=yield* this.ask(p,{k:'goblin',card:c});
-    c.s[a]+=6;this.msg(`🟢 Goblin: +6 em ${ICON[a]} ${LBL[a]}`,{uid:c.uid,kind:'buff',txt:'+6'+ICON[a]});
+    const q=6+2*UP(c,'adapt');c.s[a]+=q;this.msg(`🟢 Goblin: +${q} em ${ICON[a]} ${LBL[a]}`,{uid:c.uid,kind:'buff',txt:'+'+q+ICON[a]});
    }
   }
  }
@@ -1273,7 +1275,7 @@ function draftChoose(t0,t1,pool,k,depth,rng){
  const pick=near[Math.floor((rng?rng():Math.random())*near.length)];
  return{card:pick[1],ranking:res};
 }
-return{setCamp,DATA,IDS,ANIMALS,SKELS,ICON,LBL,STATUS_TXT,S5,ATT,Game,mkRng,run,LOOK,setModel,setVariety,draftChoose,dmLogit,WAYS};
+return{setCamp,UP,DATA,IDS,ANIMALS,SKELS,ICON,LBL,STATUS_TXT,S5,ATT,Game,mkRng,run,LOOK,setModel,setVariety,draftChoose,dmLogit,WAYS};
 })();
 if(typeof module!=='undefined')module.exports=CF;
 </script>
@@ -2350,7 +2352,7 @@ function homeHTML(){
     <button class="artcard" data-act="startVS"><img src="${ART.vs}" alt=""><div><b>VS</b><small>1 contra 1, local ou online</small>${mp.streak>0?`<span class="cnt">🔥 ${mp.streak} ${mp.streak===1?'vitória':'vitórias'} seguidas</span>`:''}</div></button>
     <button class="artcard" data-act="startFFA"><img src="${ART.vs_multiplo}" alt=""><div><b>VS Múltiplo</b><small>3 ou 4 jogadores, times ou todos contra todos</small></div></button>
     <button class="artcard thcard" data-act="theme"><div class="arth">🎡</div><div><b>Temático</b><small>Roleta de temas</small></div></button>
-    <button class="artcard rgcard" data-act="rogue"><img src="${ART.roguelike}" alt=""><div><b>Roguelike</b><small>${mp.rogue&&mp.rogue.run&&mp.rogue.run.phase!=='over'?'Run em andamento: rodada '+mp.rogue.run.round+' · '+mp.rogue.run.score+' pts':'Vença em sequência, sem cura. Recorde: '+((mp.rogue&&mp.rogue.best)||0)+' pts'}</small></div></button>
+    <button class="artcard rgcard" data-act="rogue"><img src="${ART.roguelike}" alt=""><div><b>Dungeon</b><small>${mp.rogue&&mp.rogue.run&&mp.rogue.run.phase!=='over'?'Run em andamento: rodada '+mp.rogue.run.round+' · '+mp.rogue.run.score+' pts':'Vença em sequência, sem cura. Recorde: '+((mp.rogue&&mp.rogue.best)||0)+' pts'}</small></div></button>
    </div>
    <div class="sech"><span>Mais opções</span><i></i></div>
    <div class="mgrid">
@@ -3164,7 +3166,7 @@ function versusHTML(){
     const p=ST.prof[seat]||PF.guest(seat+1);
     return `<div class="vside">${PF.profCard(p,img,{size:68,cls:'lg'})}<div class="vteam">${t[seat].map(id=>`<div><img src="${img(id,seat)}" alt=""><small>${esc(nm(id))}</small></div>`).join('')}</div>${seat===0?'<div class="vfirst">⚔️ Ataca primeiro</div>':''}</div>`;
   };
-  const lvl=ST.mode==='online'?'🌐 Partida online':ST.mode==='aivai'?'🤖 IA vs IA':(ST.mode==='local'?'👥 Partida local':(ST.kind==='theme'?'🎯 Temático: '+esc((THEMES.find(x=>x.id===ST.theme)||{}).n||''):ST.kind==='rogue'?'🎲 Roguelike':ST.kind==='camp'?'📖 Campanha':ST.kind==='mission'?'🎯 '+esc(ST.mission.name):(ST.kind==='draft'?'⚔️ VS':'IA')));
+  const lvl=ST.mode==='online'?'🌐 Partida online':ST.mode==='aivai'?'🤖 IA vs IA':(ST.mode==='local'?'👥 Partida local':(ST.kind==='theme'?'🎯 Temático: '+esc((THEMES.find(x=>x.id===ST.theme)||{}).n||''):ST.kind==='rogue'?'🎲 Dungeon':ST.kind==='camp'?'📖 Campanha':ST.kind==='mission'?'🎯 '+esc(ST.mission.name):(ST.kind==='draft'?'⚔️ VS':'IA')));
   return `<div class="versus"><div class="vtitle">${lvl}</div>${side(topSeat)}<div class="vvs">VS</div>${side(botSeat)}${ST.mode==='ai'&&ST.kind==='draft'&&ST.me.streak>0?`<div class="vfirst" style="text-align:center;margin:8px 0">🔥 Sequência: ${ST.me.streak}</div>`:''}
    <div class="cta static"><button class="big" data-act="goVs"><b>${ST.mode==='aivai'?'Começar (auto em 5s)':'⚔️ Lutar!'}</b></button></div></div>`;
 }
@@ -3279,12 +3281,34 @@ function campEnd(g){
 }
 
 // ---------- roguelike
+// melhorias de habilidade por personagem (cada uma tem nível máximo; o efeito está no engine via UP)
+const RG_UP={
+ novato:[{k:'cura',max:3,t:'Cura Mágica: +1 de cura'}],
+ guerreiro:[{k:'coragem',max:3,t:'Coragem: +1 de dano a menos de ☠️ e 🏹'}],
+ arqueiro:[{k:'uso',max:2,t:'Bomba Surpresa: +1 uso por batalha'}],
+ mago:[{k:'uso',max:2,t:'Bola de Fogo: +1 uso por batalha'}],
+ goblin:[{k:'adapt',max:3,t:'Adaptabilidade: +2 no atributo escolhido'}],
+ salamandra:[{k:'aura',max:2,t:'Aura: +1 ☠️ extra para os aliados'}],
+ princesa:[{k:'casco',max:3,t:'Casco Real: +1 de dano a menos'}],
+ prime:[{k:'destino',max:3,t:'Destino: +1 de dano extra'}],
+ velho:[{k:'tecnica',max:3,t:'Velha Técnica: +1 de dano a menos de ⚔️ e ✨'}],
+ vrar:[{k:'analise',max:2,t:'Analítico: +1 de dano por atributo zero'}],
+ leo:[{k:'uso',max:2,t:'Agilidade: +1 esquiva por batalha'}],
+ coelho:[{k:'prof',max:2,t:'Golpe Profundo: +1 uso por batalha'}],
+ curildo:[{k:'sorte',max:2,t:'Anjo da Sorte: +1 uso por batalha'}],
+ gigantoave:[{k:'forca',max:3,t:'Montaria de Guerra: +1 de ⚔️ no aliado'},{k:'uso',max:1,t:'Montaria de Guerra: +1 uso por batalha'}],
+ impacto:[{k:'forca',max:3,t:'Supercarga: +1 de ✨ no aliado'},{k:'uso',max:1,t:'Supercarga: +1 uso por batalha'}],
+ edu:[{k:'lealdade',max:3,t:'Lealdade Canina: +2 de dano'}],
+ jane:[{k:'lealdade',max:3,t:'Lealdade Felina: +2 de dano'}],
+ slime:[{k:'crescer',max:3,t:'Crescer: +2 ❤️ ao matar'}],
+ cresciboca:[{k:'massa',max:3,t:'Aumento de Massa: +1 ❤️ ao aliado'}]
+};
 const RG_ATT={atq:'🗡️ Ataque',dist:'🏹 Distância',mag:'✨ Magia',mald:'☠️ Maldição',res:'🛡️ Resistência'};
 const RG_TUT=[
- {t:'🎲 Bem-vindo ao Roguelike',x:'Uma <b>run</b> é uma sequência de batalhas. Você monta um time e vai vencendo rodadas o mais longe que conseguir.'},
+ {t:'🎲 Bem-vindo ao Dungeon',x:'Uma <b>run</b> é uma sequência de batalhas. Você monta um time e vai vencendo rodadas o mais longe que conseguir.'},
  {t:'1. Monte o time',x:'No começo você recebe <b>6 cartas</b> sorteadas das que você tem e escolhe <b>3</b>. É com elas que você vai até o fim.'},
  {t:'2. Sem cura!',x:'A vida das suas cartas <b>passa de uma batalha para a outra</b>, mas a cada rodada todas as cartas vivas <b>recuperam um pouco (+4 ❤️)</b>. Quem cai <b>não volta</b>. Se todas caírem, a run acaba.'},
- {t:'3. Melhore o time',x:'Depois de cada vitória você escolhe <b>1 entre 3 bônus</b>: +2 em um atributo, +5 de vida ou um <b>reforço</b>: uma carta nova entra no time (até 5). O número de cartas pode variar, o seu e o dos inimigos.'},
+ {t:'3. Melhore o time',x:'Depois de cada vitória você escolhe <b>1 entre 3 bônus</b>: +2 em um atributo, +5 de vida ou um <b>reforço</b>: uma carta nova entra no time (até 5) ou uma <b>melhoria de habilidade</b> do personagem (ex.: o Jovem Novato cura mais). O número de cartas pode variar, o seu e o dos inimigos.'},
  {t:'4. Pontos e recorde',x:'Cada vitória rende pontos (mais nas rodadas altas e por cartas vivas). Os inimigos ficam um pouco mais fortes com o passar das rodadas. Dá para <b>sair e continuar</b> a run depois; seu recorde fica salvo.'}
 ];
 function rgS(){const p=ST.me;if(!p.rogue)p.rogue={best:0,bestRound:0,run:null};return p.rogue;}
@@ -3295,12 +3319,12 @@ function rgTut(i){
   const dots=RG_TUT.map((_,k)=>`<i class="tdot ${k===i?'on':''}"></i>`).join('');
   showModal(`<h3>${s.t}</h3><p class="mt">${s.x}</p><div class="tdots">${dots}</div><div class="opts">${last?'<button class="big" data-act="rgTutEnd">Entendi, vamos lá!</button>':`<button class="big" data-act="rgTut" data-i="${i+1}">Próximo</button>`}${i>0?`<button class="ghost" data-act="rgTut" data-i="${i-1}">Voltar</button>`:''}${last?'':'<button class="ghost" data-act="rgTutEnd">Pular tutorial</button>'}</div>`);
 }
-function rgHD(r){return `<div class="hdr"><button class="ghost sm" data-act="home">‹ Menu</button><b>🎲 Roguelike</b><span class="coins s">⭐ ${r?r.score:rgS().best}</span></div>`;}
+function rgHD(r){return `<div class="hdr"><button class="ghost sm" data-act="home">‹ Menu</button><b>🎲 Dungeon</b><span class="coins s">⭐ ${r?r.score:rgS().best}</span></div>`;}
 function rogueHTML(){
   const g=rgS(),r=g.run;
   if(!r||ST.rgv==='home'){
     const run=r&&r.phase!=='over';
-    return `<div class="draft camp">${rgHD(null)}<div class="cbox" style="margin-top:12px"><p class="ctl">Roguelike</p><p class="cs">Recorde: <b>${g.best}</b> pontos · rodada <b>${g.bestRound}</b></p>${run?`<div class="crow"><button class="big" data-act="rgCont">▶ Continuar a run (rodada ${r.round} · ${r.score} pts)</button><button class="big alt" data-act="rgNew">Nova run</button><button class="ghost" data-act="rgAband">Abandonar a run</button></div>`:`<div class="crow"><button class="big" data-act="rgNew">Nova run</button></div>`}<div class="crow"><button class="ghost" data-act="rgHow">📖 Como jogar</button></div></div></div>`;}
+    return `<div class="draft camp">${rgHD(null)}<div class="cbox" style="margin-top:12px"><p class="ctl">Dungeon</p><p class="cs">Recorde: <b>${g.best}</b> pontos · rodada <b>${g.bestRound}</b></p>${run?`<div class="crow"><button class="big" data-act="rgCont">▶ Continuar a run (rodada ${r.round} · ${r.score} pts)</button><button class="big alt" data-act="rgNew">Nova run</button><button class="ghost" data-act="rgAband">Abandonar a run</button></div>`:`<div class="crow"><button class="big" data-act="rgNew">Nova run</button></div>`}<div class="crow"><button class="ghost" data-act="rgHow">📖 Como jogar</button></div></div></div>`;}
   let body='';
   const chip=(k,on,dead,sub,act)=>`<button class="cchip ${on?'on':''} ${dead?'dead':''}" ${dead?'':`data-act="${act}" data-id="${k}"`}><img src="${img(k)}" alt=""><span>${esc(nm(k))}</span>${sub?`<em>${sub}</em>`:''}</button>`;
   if(r.phase==='pick'){
@@ -3316,6 +3340,7 @@ function rogueHTML(){
   return `<div class="draft camp">${rgHD(r)}<div class="cloc">Rodada ${r.round}${r.phase==='pick'?' · montagem':''}</div><div class="cbox">${body}</div></div>`;
 }
 function rgOfferLbl(o){
+  if(o.t==='up'){const d=(RG_UP[o.id]||[]).find(x=>x.k===o.k),l=(((rgS().run.up||{})[o.id]||{})[o.k])||0;return `✨ ${esc(nm(o.id))}<br><small>${d?d.t:''} (nível ${l+1}/${d?d.max:'?'})</small>`;}
   if(o.t==='stat')return `${esc(nm(o.id))}: +2 ${RG_ATT[o.attr]}`;
   if(o.t==='hp')return `${esc(nm(o.id))}: +5 ❤️ de vida`;
   return `Reforço: ${esc(nm(o.cid))} entra no time`;
@@ -3329,18 +3354,19 @@ function rgFoe(r){
 }
 function rgOffers(r){
   const alive=r.team.filter(k=>r.hp[k]!==0),pool=[],out=[];
-  alive.forEach(id=>{Object.keys(RG_ATT).forEach(a=>{if(CF.DATA[id].v[{atq:1,dist:2,mag:3,mald:4,res:5}[a]]>0||Math.random()<.3)pool.push({t:'stat',id,attr:a});});pool.push({t:'hp',id});});
+  alive.forEach(id=>{Object.keys(RG_ATT).forEach(a=>{if(CF.DATA[id].v[{atq:1,dist:2,mag:3,mald:4,res:5}[a]]>0||Math.random()<.3)pool.push({t:'stat',id,attr:a});});pool.push({t:'hp',id});(RG_UP[id]||[]).forEach(d=>{if(((((r.up||{})[id])||{})[d.k]||0)<d.max){const o={t:'up',id,k:d.k};pool.push(o,o);}});});
   pool.sort(()=>Math.random()-.5);
   if(alive.length<5){const own=IDS.filter(k=>isOwn(k)&&!r.team.includes(k)).sort(()=>Math.random()-.5);if(own.length)out.push({t:'card',cid:own[0]});}
-  for(const o of pool){if(out.length>=3)break;if(!out.some(x=>x.t===o.t&&x.id===o.id))out.push(o);}
+  for(const o of pool){if(out.length>=3)break;if(!out.some(x=>x.t===o.t&&x.id===o.id&&x.k===o.k))out.push(o);}
   return out.slice(0,3).sort(()=>Math.random()-.5);
 }
 function rgApply(o){
   const r=rgS().run;
   if(o.t==='stat'){r.bon[o.id]=r.bon[o.id]||{};r.bon[o.id][o.attr]=(r.bon[o.id][o.attr]||0)+2;}
+  else if(o.t==='up'){r.up=r.up||{};r.up[o.id]=r.up[o.id]||{};r.up[o.id][o.k]=(r.up[o.id][o.k]||0)+1;}
   else if(o.t==='hp'){r.bon[o.id]=r.bon[o.id]||{};r.bon[o.id].hp=(r.bon[o.id].hp||0)+5;if(r.hp[o.id]!=null)r.hp[o.id]+=5;}
   else{r.team.push(o.cid);delete r.hp[o.cid];}
-  r.team=r.team.filter(k=>{if(r.hp[k]===0){delete r.hp[k];delete r.bon[k];return false;}return true;});
+  r.team=r.team.filter(k=>{if(r.hp[k]===0){delete r.hp[k];delete r.bon[k];if(r.up)delete r.up[k];return false;}return true;});
   r.team.forEach(k=>{const mx=CF.DATA[k].v[0]+((r.bon[k]||{}).hp||0);if(r.hp[k]!=null)r.hp[k]=Math.min(mx,r.hp[k]+4);});
   r.round++;r.phase='prep';rgFoe(r);rgSave();
 }
@@ -3348,7 +3374,7 @@ function startRogueFight(){
   const r=rgS().run,alive=r.team.filter(k=>r.hp[k]!==0);if(!alive.length)return;
   setMode('ai');ST.kind='rogue';ST.mission=null;ST.seat=0;ST.names=['Você','Rodada '+r.round];
   ST.prof=[ST.me,PF.aiProfile('adv',null,'Rodada '+r.round)];
-  const k5=['atq','dist','mag','mald','res'],my={ovr:{},mhp:{},hp:Object.assign({},r.hp)},fo={ovr:{},mhp:{}};
+  const k5=['atq','dist','mag','mald','res'],my={ovr:{},mhp:{},hp:Object.assign({},r.hp),up:r.up||{}},fo={ovr:{},mhp:{}};
   r.team.forEach(id=>{const v=CF.DATA[id].v,b=r.bon[id]||{};my.ovr[id]={};k5.forEach((a,i)=>{my.ovr[id][a]=v[i+1]+(b[a]||0);});my.mhp[id]=v[0]+(b.hp||0);});
   const eb=Math.floor((r.round-1)/10),eh=Math.floor((r.round-1)*0.25);
   r.foe.forEach(id=>{const v=CF.DATA[id].v;fo.ovr[id]={};k5.forEach((a,i)=>{fo.ovr[id][a]=v[i+1]>0?v[i+1]+eb:0;});fo.mhp[id]=v[0]+eh;});
