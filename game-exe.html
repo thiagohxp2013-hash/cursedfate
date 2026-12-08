@@ -419,9 +419,9 @@ img[src^="data:image/webp"]{background:linear-gradient(160deg,#ecdcf7,#d6b3ea)}
 .mis.galock{opacity:.55;filter:grayscale(.5)}
 .gach{display:flex;align-items:center;gap:10px;margin:14px 0 6px;padding:8px;border-radius:12px;background:#2a1b4a;border:1px solid #c9b3ff55}
 .gach img{height:46px}.gach b{display:block}.gach small{opacity:.8}
-.f_dgt{border-color:#ffb347;box-shadow:0 0 12px #ff8a1acc,inset 0 0 8px #ff8a1a88}
-.f_dgc{border:3px solid transparent;background:linear-gradient(#34205a,#34205a) padding-box,conic-gradient(#3a2a5a,#7dff3a,#3a2a5a,#8a5cff,#3a2a5a) border-box;box-shadow:0 0 12px #8a5cffaa}
-.f_dgs{border-color:#c4121a;box-shadow:0 0 14px #c4121acc,inset 0 0 10px #5a0a0e}
+.f_dgt{border-color:#bfe9ff;box-shadow:0 0 12px #7fd0ffcc,-8px 0 14px #7fd0ff66,inset 0 0 8px #bfe9ff88}
+.f_dgc{border:3px solid transparent;background:linear-gradient(#34205a,#34205a) padding-box,conic-gradient(#1a1a5a,#7fb0ff,#fff,#b48cff,#1a1a5a) border-box;box-shadow:0 0 12px #8fa8ffaa}
+.f_dgs{border-color:#ff7ad9;box-shadow:0 0 14px #b44cffcc,inset 0 0 10px #ff7ad988}
 .f_dgo{border:3px solid #111;box-shadow:0 0 0 2px #ffd24a,0 0 14px #ffd24acc}
 .dgbtns{display:flex;gap:8px;margin-top:10px}.dgbtns button{flex:1}
 .dtbar{height:12px;background:#0007;border:2px solid #000;border-radius:8px;overflow:hidden;margin:6px 0}.dtbar i{display:block;height:100%;background:#8a5cff}
@@ -1583,12 +1583,13 @@ function skinShopLeft(){const n=new Date(),m=new Date(n.getFullYear(),n.getMonth
 function buySkin(p,id){const s=skinData(id);if(!s||!s.price||p.skins.includes(id)||p.coins<s.price||!skinShop().includes(id))return false;p.coins-=s.price;p.skins.push(id);p.upd=Date.now();return true;}
 function equipSkin(p,card,sid){if(!p.skin)p.skin={};if(!sid)delete p.skin[card];else if(p.skins.includes(sid))p.skin[card]=sid;p.upd=Date.now();}
 // ---------- Dungeon: trilha própria, moeda da Dungeon e loja separada
-AVATARS.push(A('a_e_dgv','🕯️','Vela da Dungeon'),A('a_e_dgk','🗝️','Chave da Masmorra'),A('a_e_dgm','👹','Monstro da Masmorra'),A('a_e_dgs','🪦','Lápide'));
-TITLES.push({id:'t_dg1',name:'Explorador de Masmorras'},{id:'t_dg2',name:'Sobrevivente da Dungeon'},{id:'t_dg3',name:'Rei da Masmorra'},{id:'t_dg4',name:'Sem Cura, Sem Medo'});
-FRAMES.push({id:'f_dgt',name:'Tocha da Dungeon'},{id:'f_dgc',name:'Catacumba'},{id:'f_dgs',name:'Sangue da Dungeon'},{id:'f_dgo',name:'Ouro Negro'});
-// Temporada da Dungeon (passe de batalha): 60 dias; ajustar DT_START ao lançamento real da v13
-const DT_START=Date.UTC(2026,11,1,3,0,0),DT_DAYS=60,DT_END=DT_START+DT_DAYS*86400000;
-function dtOpen(){const n=Date.now();return n>=DT_START&&n<DT_END;}
+AVATARS.push(A('a_e_dgv','🌠','Estrela Cadente'),A('a_e_dgk','🚀','Foguete'),A('a_e_dgm','👽','Alienígena'),A('a_e_dgs','🪐','Planeta Anelado'));
+TITLES.push({id:'t_dg1',name:'Explorador Estelar'},{id:'t_dg2',name:'Viajante dos Céus'},{id:'t_dg3',name:'Rei das Estrelas'},{id:'t_dg4',name:'Sem Gravidade'});
+FRAMES.push({id:'f_dgt',name:'Cometa'},{id:'f_dgc',name:'Via Láctea'},{id:'f_dgs',name:'Nebulosa'},{id:'f_dgo',name:'Eclipse'});
+// Temporada 'Céus Estrelados' da Dungeon: começa sáb 19/12/2026 00h (Brasília) e termina dom 21/02/2027 23h59 (64 dias)
+const DT_START=Date.UTC(2026,11,19,3,0,0),DT_END=Date.UTC(2027,1,22,3,0,0),DT_DAYS=Math.round((DT_END-DT_START)/86400000),DT_NAME='Céus Estrelados';
+const DT_PREVIEW=true; // TESTE: libera o passe antes de 19/12; REMOVER (false) no lançamento
+function dtOpen(){const n=Date.now();return (DT_PREVIEW||n>=DT_START)&&n<DT_END;}
 function dtLeft(){return Math.max(0,DT_END-Date.now());}
 const DT_STEP=150,DT_MAX=60,DT_ITEMS={10:'a_e_dgv',20:'t_dg1',30:'f_dgt',40:'a_e_dgk',50:'t_dg2',60:'f_dgc'},DT_PACKS=[5,15,25,35,45,55];
 const DT_SKIN=60; // marco final: skin Jovem Novato Estelar
@@ -2187,7 +2188,7 @@ function itemChip(id,img){
  if(id.startsWith('f_'))return `<div class="avatar ${id}" style="--s:34px"><span>🙂</span></div><span>Moldura ${esc(it.name)}</span>`;
  return `<span class="ttl">🏷️ ${esc(it.name)}</span>`;
 }
-return{DT_START,DT_END,DT_DAYS,dtOpen,dtLeft,DT_PACKS,DT_STEP,DT_MAX,DT_ITEMS,DT_SKIN,DSHOP,DPTS_BUY,DUP,dtReward,dtState,dtCheck,dtAdd,dtBuyPts,dtBuyItem,dtBuyUp,dtLvl,GA_START,GA_END,gaOpen,gaLeft,gaList,gaDone,gaUnlocked,RANKS,MARK_COINS,frOf,frList,searchPlayers,inboxSend,friendRequest,friendAccept,friendRemove,setHide,pingOnline,fetchOnline,inboxPoll,addPlayMin,fmtTime,misDone,skinFor,skinMap,isAdm,admApply,admSend,admPoll,vsLevel,streakBonus,codeMake,codeRead,codeInfo,redeemCode,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,skinShop,skinShopLeft,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CARD_PTS,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,awardTheme,fetchBoard,pubQueue,MAXM,MARKS,CP_WIN,CP_LOSS,CP_LOSS2,CP_T2,cpOf,lossPer,MAXT,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,awardFFA,trkReward,takeTrk,winPer,syncPts,CP_WIN3,CP_T4,CP_LOSS3,CP_T3,dailyPack,pkOpen,PK_NEED,PK_EVO,PK_TAB,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
+return{DT_NAME,DT_START,DT_END,DT_DAYS,dtOpen,dtLeft,DT_PACKS,DT_STEP,DT_MAX,DT_ITEMS,DT_SKIN,DSHOP,DPTS_BUY,DUP,dtReward,dtState,dtCheck,dtAdd,dtBuyPts,dtBuyItem,dtBuyUp,dtLvl,GA_START,GA_END,gaOpen,gaLeft,gaList,gaDone,gaUnlocked,RANKS,MARK_COINS,frOf,frList,searchPlayers,inboxSend,friendRequest,friendAccept,friendRemove,setHide,pingOnline,fetchOnline,inboxPoll,addPlayMin,fmtTime,misDone,skinFor,skinMap,isAdm,admApply,admSend,admPoll,vsLevel,streakBonus,codeMake,codeRead,codeInfo,redeemCode,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,skinShop,skinShopLeft,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CARD_PTS,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,awardTheme,fetchBoard,pubQueue,MAXM,MARKS,CP_WIN,CP_LOSS,CP_LOSS2,CP_T2,cpOf,lossPer,MAXT,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,awardFFA,trkReward,takeTrk,winPer,syncPts,CP_WIN3,CP_T4,CP_LOSS3,CP_T3,dailyPack,pkOpen,PK_NEED,PK_EVO,PK_TAB,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
 })();
 if(typeof module!=='undefined')module.exports=PF;
 </script>
@@ -3379,7 +3380,7 @@ const RG_TUT=[
  {t:'2. Sem cura!',x:'A vida das suas cartas <b>passa de uma batalha para a outra</b>, mas a cada rodada todas as cartas vivas <b>recuperam um pouco (+4 ❤️)</b>. Quem cai <b>não volta</b>. Se todas caírem, a run acaba.'},
  {t:'3. Melhore o time',x:'Depois de cada vitória você escolhe <b>1 entre 3 bônus</b>: +2 em um atributo, +5 de vida ou um <b>reforço</b>: uma carta nova entra no time (até 5) ou uma <b>melhoria de habilidade</b> do personagem (ex.: o Jovem Novato cura mais). O número de cartas pode variar, o seu e o dos inimigos.'},
  {t:'4. Pontos e recorde',x:'Cada vitória rende pontos (mais nas rodadas altas e por cartas vivas). Os inimigos ficam um pouco mais fortes com o passar das rodadas. Dá para <b>sair e continuar</b> a run depois; seu recorde fica salvo.'},
- {t:'5. Trilha e loja da Dungeon',x:'Os pontos das runs enchem o <b>Passe da Dungeon</b> (uma temporada de 60 dias, 60 marcos; não vão para os personagens) e dão moedas, pacotes, cosméticos e a skin <b>Jovem Novato Estelar</b>. Cada vitória também dá <b>🔮 moedas da Dungeon</b>, usadas na <b>Loja da Dungeon</b> para melhorias das runs, pontos da trilha e cosméticos exclusivos.'}
+ {t:'5. Trilha e loja da Dungeon',x:'Os pontos das runs enchem o <b>Passe da Dungeon</b> (temporada <b>Céus Estrelados</b>, 19/12 a 21/02, 60 marcos; não vão para os personagens) e dão moedas, pacotes, cosméticos e a skin <b>Jovem Novato Estelar</b>. Cada vitória também dá <b>🔮 moedas da Dungeon</b>, usadas na <b>Loja da Dungeon</b> para melhorias das runs, pontos da trilha e cosméticos exclusivos.'}
 ];
 function rgS(){const p=ST.me;if(!p.rogue)p.rogue={best:0,bestRound:0,run:null};return PF.dtState(p.rogue);}
 function rgSave(){PF.save();}
@@ -3414,7 +3415,7 @@ function rogueHTML(){
 
 // ---------- trilha e loja da Dungeon
 function rgLeftTxt(){if(!PF.dtOpen())return Date.now()<PF.DT_START?'em breve':'encerrada';const l=PF.dtLeft(),d=Math.floor(l/86400000),h=Math.floor(l%86400000/3600000);return d>0?d+'d '+h+'h':h+'h';}
-function rgTrailBar(g){const st=PF.DT_STEP,cur=g.dpts%st,done=g.dtrn>=PF.DT_MAX;return `<div class="trkbar" style="margin-top:10px" data-act="rgTrail"><div class="tl"><b>🛤️ Trilha da Dungeon</b><span>${g.dpts} pts · marco ${Math.min(g.dtrn,PF.DT_MAX)}/${PF.DT_MAX} · ⏳ ${rgLeftTxt()}</span></div><div class="tb"><i style="width:${done?100:Math.round(100*cur/st)}%"></i></div></div>`;}
+function rgTrailBar(g){const st=PF.DT_STEP,cur=g.dpts%st,done=g.dtrn>=PF.DT_MAX;return `<div class="trkbar" style="margin-top:10px" data-act="rgTrail"><div class="tl"><b>🌌 ${PF.DT_NAME}</b><span>${g.dpts} pts · marco ${Math.min(g.dtrn,PF.DT_MAX)}/${PF.DT_MAX} · ⏳ ${rgLeftTxt()}</span></div><div class="tb"><i style="width:${done?100:Math.round(100*cur/st)}%"></i></div></div>`;}
 function rgRwTxt(r){return [r.item?`<span class="tchip">${PF.itemChip(r.item,img)}</span>`:'',r.skin?`<span class="tr"><img src="${SKIMG.sk_novatoestelar}" alt="" style="height:34px;vertical-align:middle"> 🎨 Novato Estelar</span>`:'',r.packs?`<span class="tr">📦 ${r.packs}</span>`:'',r.coins?`<span class="tr">🪙 ${r.coins}</span>`:'',r.dc?`<span class="tr">🔮 ${r.dc}</span>`:''].join('');}
 function rgTrailHTML(){
   const g=rgS(),st=PF.DT_STEP,mx=PF.DT_MAX;let rows='';
@@ -3422,7 +3423,7 @@ function rgTrailHTML(){
     rows+=`<div class="trow ${r.big?'big':''} ${ok?'ok':''} ${nx?'nx':''}" ${nx?'id="dtNext"':''}><b class="tp">${n*st}</b><div class="trw">${rgRwTxt(r)}</div><i>${ok?'✔':(nx?'▶':'🔒')}</i></div>`;}
   const sk=`<br><div style="display:flex;align-items:center;gap:8px;margin-top:6px"><img src="${SKIMG.sk_novatoestelar}" alt="" style="height:56px"><small>🎨 <b>Skin final: Jovem Novato Estelar</b> no marco ${PF.DT_MAX} (${PF.DT_MAX*st} pts).${g.dskin?' ✔ Conquistada!':''}</small></div>`;
   const ended=!PF.dtOpen();
-  return `<div class="draft trk"><div class="hdr"><button class="ghost sm" data-act="rgHome">‹ Dungeon</button><b>🛤️ Passe da Dungeon</b><span class="coins s">🔮 ${g.dc}</span></div><div class="dinfo"><b>Temporada 1 · ⏳ ${rgLeftTxt()}</b>${ended?' — pontos não contam mais':''}<br><b>${g.dpts} pontos</b> · um prêmio a cada <b>${st}</b> pts (${PF.DT_MAX} marcos).<br><small>Os pontos das runs enchem só este passe, não vão para os personagens. Prêmios não resgatados até o fim da temporada se perdem.</small>${sk}</div><div class="trl">${rows}</div></div>`;
+  return `<div class="draft trk"><div class="hdr"><button class="ghost sm" data-act="rgHome">‹ Dungeon</button><b>🌌 Céus Estrelados</b><span class="coins s">🔮 ${g.dc}</span></div><div class="dinfo"><b>Temporada ${PF.DT_NAME} · ⏳ ${rgLeftTxt()}</b>${ended?' — pontos não contam mais':''}<br><b>${g.dpts} pontos</b> · um prêmio a cada <b>${st}</b> pts (${PF.DT_MAX} marcos).<br><small>Os pontos das runs enchem só este passe, não vão para os personagens. Prêmios não resgatados até o fim da temporada se perdem.</small>${sk}</div><div class="trl">${rows}</div></div>`;
 }
 function rgShopHTML(){
   const p=ST.me,g=rgS(),tab=ST.rgst||'up';
@@ -3435,7 +3436,7 @@ function rgShopHTML(){
     return `<div class="shi ${own?'own':''}"><div class="shv">${PF.itemChip(id,img)}</div><button class="${own?'ghost':'big'} sm" data-act="${own?'noop':'rgBuyItem'}" data-id="${id}">${own?'✔ Sua':'🔮 '+PF.DSHOP[id]}</button></div>`;}).join('');}
   return `<div class="draft shop"><div class="hdr"><button class="ghost sm" data-act="rgHome">‹ Dungeon</button><b>🛒 Loja da Dungeon</b><span class="coins s">🔮 ${g.dc}</span></div><div class="tabs mtabs">${tabs}</div>${body}</div>`;
 }
-function rgTrailPop(list){if(!list||!list.length)return '';return `<div class="reward"><b>🛤️ Trilha da Dungeon</b><br>${list.map(r=>`<small>Marco ${r.n*PF.DT_STEP} pts: ${r.item?esc(PF.itemName(r.item))+' ':''}${r.skin?'🎨 skin ':''}${r.coins?'🪙'+r.coins+' ':''}${r.dc?'🔮'+r.dc:''}</small>`).join('<br>')}</div>`;}
+function rgTrailPop(list){if(!list||!list.length)return '';return `<div class="reward"><b>🌌 ${PF.DT_NAME}</b><br>${list.map(r=>`<small>Marco ${r.n*PF.DT_STEP} pts: ${r.item?esc(PF.itemName(r.item))+' ':''}${r.skin?'🎨 skin ':''}${r.coins?'🪙'+r.coins+' ':''}${r.dc?'🔮'+r.dc:''}</small>`).join('<br>')}</div>`;}
 function rgOfferLbl(o){
   if(o.t==='up'){const d=(RG_UP[o.id]||[]).find(x=>x.k===o.k),l=(((rgS().run.up||{})[o.id]||{})[o.k])||0;return `✨ ${esc(nm(o.id))}<br><small>${d?d.t:''} (nível ${l+1}/${d?d.max:'?'})</small>`;}
   if(o.t==='stat')return `${esc(nm(o.id))}: +2 ${RG_ATT[o.attr]}`;
