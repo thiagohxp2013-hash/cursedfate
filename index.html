@@ -595,6 +595,10 @@ input{background:#fff;color:#000;border:3px solid #000;border-radius:12px}
 .rolit span{font-size:44px;line-height:1}
 .rolit b{font-size:12px;text-align:center;padding:0 4px}
 .rolmk{position:absolute;left:50%;top:0;bottom:0;width:6px;margin-left:-3px;background:#ffe14a;border:2px solid #000;z-index:2;border-radius:3px;box-shadow:0 0 12px #ffe14a}
+/* cartas mantêm o tamanho de um time de 3 quando há menos de 3 (centralizadas); 4 ou 5 encolhem para caber */
+.battle:not(.ffa)>.row.mine,.battle:not(.ffa)>.row.foe{justify-content:center}
+.battle:not(.ffa)>.row .tile{flex:0 1 calc((100% - 12px)/3)}
+.vteam{justify-content:center}.vteam div{flex:0 1 calc((100% - 12px)/3)}
 </style></head>
 <body><div id="app"></div><div id="modal"></div>
 <script>// Cursed Fate — motor do jogo (geradores: o mesmo código roda para IA, simulação e jogador humano)
