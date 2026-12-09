@@ -1432,7 +1432,7 @@ function awardFFA(p,team,place,cfg){
  let coins=place===1?20:(place===2?8:3);
  p.games++;if(place===1)p.wins++;
  if(!p.cp)p.cp={};if(!p.mast)p.mast={};const marks=[];let gain=0;
- for(const id of ids){if(place===1)p.mast[id]=(p.mast[id]||0)+1;
+ for(const id of ids){if(!hasCard(p,id))continue;if(place===1)p.mast[id]=(p.mast[id]||0)+1;
   let dl=ffaDelta(p,id,place,n,tm);if(dl<0)dl=-Math.min(-dl,cpOf(p,id));
   gain+=dl;if(dl){p.cp[id]=cpOf(p,id)+dl;if(dl>0)for(const m of claimMarks(p,id))marks.push(m);}}
  const d=daily(p);d.ffa=(d.ffa||0)+1;if(d.ffa>8)coins=0;
@@ -1803,6 +1803,7 @@ function mastOf(p,id){return (p.mast&&p.mast[id])||0;}
 function addMastery(p,ids){
  if(!p.mast)p.mast={};if(!p.cp)p.cp={};const marks=[];const gd={};let tot=0;
  for(const id of [...new Set(ids)]){
+  if(!hasCard(p,id))continue; // só pontua com personagem liberado (exceção: a conversão única das vitórias antigas)
   const w=winPer(p,id);p.mast[id]=(p.mast[id]||0)+1;p.cp[id]=(p.cp[id]||0)+w;gd[id]=w;tot+=w;
   for(const m of claimMarks(p,id))marks.push(m);
  }
