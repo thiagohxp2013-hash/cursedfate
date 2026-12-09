@@ -3560,14 +3560,14 @@ function bossCardHTML(mp){
 }
 function bossHTML(){
   const test=!!ST.bossT,id=ST.bossT||PF.bossToday(),d=CF.DATA[id],st=PF.bossState(ST.me);
-  const opts=test?CF.IDS:PF.bossOpts();
+  const opts=PF.bossOpts();
   const chip=k=>`<button class="cchip ${ST.bsel.includes(k)?'on':''}" data-act="bsTog" data-id="${k}"><img src="${img(k)}" alt=""><span>${esc(nm(k))}</span></button>`;
   const ok=ST.bsel.length===3;
   return `<div class="draft camp"><div class="hdr"><button class="ghost sm" data-act="home">‹ Menu</button><b>👹 Boss do dia</b><span class="coins s">📦 ${ST.me.packs||0}</span></div>
   <div class="cloc">${test?'🛠️ Teste (admin): sem recompensa':(st.won?'✔ Vencido hoje · pode lutar de novo, sem novo pacote':'Vença hoje: +1 📦 pacote extra')}</div>
   <div class="cbox"><div class="bossbox"><img class="bossimg" src="${SKIMG[id]}" alt=""><div><p class="ctl">${esc(d.name)}</p>${bossStatsHTML(id)}</div></div>
   <p class="cs"><b>${esc(d.ab)}</b> (${esc(d.ty)}): ${esc(d.tx)}</p><p class="cs">O Boss ataca uma vez por turno, como você. Você joga primeiro.</p></div>
-  <div class="cbox"><p class="ctl">Escolha 3 cartas (${ST.bsel.length}/3)</p><p class="cs">${test?'Todas as cartas liberadas para teste.':'As mesmas opções para todos os jogadores hoje.'}</p><div class="cchips">${opts.map(chip).join('')}</div>
+  <div class="cbox"><p class="ctl">Escolha 3 cartas (${ST.bsel.length}/3)</p><p class="cs">${test?'Teste: as mesmas 6 opções do dia.':'As mesmas opções para todos os jogadores hoje.'}</p><div class="cchips">${opts.map(chip).join('')}</div>
   <div class="crow"><button class="big" data-act="bsGo" ${ok?'':'disabled style="opacity:.5"'}><b>⚔️ Enfrentar o Boss</b></button></div></div></div>`;
 }
 function startBossFight(){
@@ -4325,7 +4325,7 @@ async function openAdmin(){
   <select id="admM" multiple size="7" style="${st};display:none">${ms}</select>
   <div id="admH" style="display:none;font-size:12px;opacity:.8;margin:-6px 0 8px">Segure e escolha até 5 missões (a ordem é a da lista).</div>
   <button class="big" data-act="admGo"><b>Aplicar</b></button><div id="admMsg" class="mt" style="min-height:20px;margin:8px 0"></div>
-  <label><small>Testar um Boss (sem recompensa, qualquer carta)</small></label><select id="admB" style="${st}">${PF.BOSS_IDS.map(b=>`<option value="${b}">${esc(nm(b))}</option>`).join('')}</select><button class="big alt" data-act="admBoss"><b>⚔️ Enfrentar Boss</b></button>
+  <label><small>Testar um Boss (sem recompensa, mesmas 6 opções do dia)</small></label><select id="admB" style="${st}">${PF.BOSS_IDS.map(b=>`<option value="${b}">${esc(nm(b))}</option>`).join('')}</select><button class="big alt" data-act="admBoss"><b>⚔️ Enfrentar Boss</b></button>
   <button class="big" data-act="closeModal" style="opacity:.8"><b>Fechar</b></button>`);
   const sel=document.getElementById('admA');
   const sh=()=>{const a=sel.value;const set=(id,on)=>{const e=document.getElementById(id);if(e)e.style.display=on?'':'none';};
