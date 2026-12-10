@@ -4128,8 +4128,7 @@ function onlineHTML(){
     return `<div class="draft">${hdr}<div class="onl"><p class="mt">Jogue com amigos em tempo real (2, 3 ou 4 jogadores). Um cria a sala, escolhe o modo e passa o código; os outros entram com o código.</p>
      ${ON.err?`<p class="err">${esc(ON.err)}</p>`:''}${ON.err&&ON.retry&&ON.last?`<button class="big alt" data-act="onRetry"><b>🔄 Tentar de novo</b></button>`:''}
      <button class="big ${ON.joining?'off':''}" data-act="onCreate"><b>➕ Criar sala</b><small>Você recebe um código para o amigo</small></button>
-     <div class="joinrow"><input id="codeIn" maxlength="5" placeholder="CÓDIGO" autocapitalize="characters" autocomplete="off"><button class="big alt ${ON.joining?'off':''}" data-act="onJoin"><b>${ON.joining?'Entrando…':'Entrar'}</b></button></div>
-     <p class="hint">Todos os jogadores precisam abrir este link logados no claude.ai.</p></div></div>`;
+     <div class="joinrow"><input id="codeIn" maxlength="5" placeholder="CÓDIGO" autocapitalize="characters" autocomplete="off"><button class="big alt ${ON.joining?'off':''}" data-act="onJoin"><b>${ON.joining?'Entrando…':'Entrar'}</b></button></div></div></div>`;
   }
   const opp=ON.opp?oppProfile():null;const need=ON.mp.n-1,ready=ON.opps.length>=need;
   const status=ON.full?'Esta sala já está cheia.':(ready?(ON.host?(need>1?'Todos na sala! Toque em Começar.':'Oponente na sala! Toque em Começar.'):'Aguardando o anfitrião começar…'):(ON.host?(need>1?`Aguardando jogadores (${ON.opps.length+1}/${ON.mp.n}). Passe o código.`:'Aguardando um amigo entrar com o código…'):'Procurando a sala…'));
