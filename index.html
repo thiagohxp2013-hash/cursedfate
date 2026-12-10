@@ -1471,8 +1471,8 @@ const MISSIONS=[
  {id:'m68',name:'Time dos Sonhos',desc:'As três maiores promessas do Coliseu juntas.',me:['valentina','ella','jane'],foe:['guerreiro','edu','impacto'],foeName:'Rival Misterioso',reward:['a_e_dragon','t_sonhos'],pts:15,dif:'Fácil'},
  {id:'m69',name:'Torneio Relâmpago',desc:'Tiro rápido, decisão rápida.',me:['arqueiro','arqueiroe','impacto'],foe:['atlas','velho','slime'],foeName:'Campeão do Torneio',reward:['a_e_target','t_relampago'],pts:70,dif:'Lendária'},
  {id:'m70',name:'Fim dos Tempos',desc:'A batalha final contra o Senhor do Caos.',me:['futuro','guerreiroe','prime'],foe:['hipo','velho','salamandra'],foeName:'Senhor do Caos',reward:['f_prism','t_fim'],pts:70,dif:'Lendária'},
- {id:'m71',name:'Fúria da Montanha',desc:'A Salamandra desce a montanha e enfrenta os mineiros e guardiões do pico. Só os mais fortes passam.',me:['salamandra','magoe','minhoca'],foe:['princesa','atlas','mineiro'],foeName:'Rei da Montanha',reward:[],pts:30,dif:'Médio',skin:'sk_salamandra'},
- {id:'m72',name:'Desafio Kaizo',desc:'Sem margem para erro. O Vrar enfrenta quem não perdoa um único deslize.',me:['vrar','morte','magoe'],foe:['guerreiro','mineiro','leo'],foeName:'Mestre Kaizo',reward:[],pts:50,dif:'Difícil',skin:'sk_vrar'},
+ {id:'m71',name:'Fúria da Montanha',desc:'A Salamandra desce a montanha e enfrenta os mineiros e guardiões do pico. Só os mais fortes passam.',me:['salamandra','magoe','minhoca'],foe:['princesa','atlas','mineiro'],foeName:'Rei da Montanha',reward:[],pts:30,dif:'Médio'},
+ {id:'m72',name:'Desafio Kaizo',desc:'Sem margem para erro. O Vrar enfrenta quem não perdoa um único deslize.',me:['vrar','morte','magoe'],foe:['guerreiro','mineiro','leo'],foeName:'Mestre Kaizo',reward:[],pts:50,dif:'Difícil'},
  {id:'m81',name:'O Doutor e o Ornitorrinco',desc:'Tim e Pato fazem a estreia no Coliseu e testam o novo invento contra três valentões.',me:['tim','jane','impacto'],foe:['goblin','novato','curildo'],foeName:'Valentões da Esquina',reward:['t_ornito'],pts:15,dif:'Fácil'},
  {id:'m82',name:'O Pato Contra-Ataca',desc:'Agora o Doutor Tim é o adversário. Aguente os experimentos dele e do Pato.',me:['guerreiro','goblin','arqueiro'],foe:['tim','jane','impacto'],foeName:'Doutor Tim',reward:['t_pato'],pts:30,dif:'Médio'},
  {id:'m83',name:'Clareira Selvagem',desc:'O Druida lidera o Hipopótamo e a Minhoca contra os brutos da clareira.',me:['druida','hipo','minhoca'],foe:['leo','novato','atlas'],foeName:'Brutos da Clareira',reward:['t_selvagem'],pts:30,dif:'Médio'},
@@ -1502,7 +1502,7 @@ const GAIN={easy:12,adv:12,master:12};
 const STARTERS=['velho','prime','vrar','mineiro','guerreiro','fazendeiro','slime','mago','anjo','jane','impacto','gigantoave','curildo','cresciboca','arqueiro','arqueiroe','coelho','hipo','guerreiroe','goblin','alves','minhoca','novato'];
 // cartas liberadas por pontos da conta (trilha): Tim e Pato com 1000, Morte com 2000
 const CARD_PTS={tim:1000,morte:2000};
-const SHOP_CARDS={guardi:1600,magoe:500,gobe:500,leo:1500,ella:1450,princesa:1300,atlas:650,brobos:450,edu:300,valentina:250};
+const SHOP_CARDS={guardi:1600,salamandra:750,magoe:500,gobe:500,leo:1500,ella:1450,princesa:1300,atlas:650,brobos:450,edu:300,valentina:250};
 // preço previsto do Druida quando chegar à loja (ainda só pelo evento): entrar em SHOP_CARDS no lançamento
 const DRUIDA_SHOP=800;
 const DRUIDA_SHOP_T0=Date.UTC(2026,11,14,9,0,0); // chega à loja segunda 14/12 às 6h (Brasília)
@@ -1536,8 +1536,8 @@ const SKINS=[
  {id:'sk_atlas',card:'atlas',name:'Atlas Yokai',price:320},
  {id:'sk_impacto',card:'impacto',name:'Impacto Líquido',price:380},
  {id:'sk_coelho',card:'coelho',name:'Coelho Assassino',price:430},
- {id:'sk_salamandra',card:'salamandra',name:'Salamandra Montanha',price:0,mission:'m71'},
- {id:'sk_vrar',card:'vrar',name:'Kaizo Vrar',price:0,mission:'m72'},
+ {id:'sk_salamandra',card:'salamandra',name:'Salamandra Montanha',price:450},
+ {id:'sk_vrar',card:'vrar',name:'Kaizo Vrar',price:400},
  {id:'sk_tim',card:'tim',name:'Doutor Tim e Pato o Ornitorrinco',price:320},
  {id:'sk_guerreiroe',card:'guerreiroe',name:'Guerreiro Esqueleto Real',price:530},
  {id:'sk_edu',card:'edu',name:'Tobias, o Cachorro',price:250},
@@ -3161,7 +3161,7 @@ function cpModal(id){
   showModal(`<h3>⭐ ${esc(nm(id))}</h3>${cpHTML(id)}<div class="cplist">${rows}</div><button class="ghost" data-act="cpBack" data-id="${id}">‹ Voltar ao personagem</button>`,'big');
 }
 function missionsHTML(){
-  const p=ST.me;let tab=ST.mtab||'hoje';if(tab==='early'&&PF.earlyLeft(p)<=0)tab='hoje';if(tab==='ga'&&(p.guest||!PF.gaOpen()))tab='hoje';const fd=ST.mfd||'all';
+  const p=ST.me;let tab=ST.mtab||'hoje';if((tab==='early'&&PF.earlyLeft(p)<=0)||tab==='camp')tab='hoje';if(tab==='ga'&&(p.guest||!PF.gaOpen()))tab='hoje';const fd=ST.mfd||'all';
   const th=(ids,foe)=>ids.map(id=>`<img src="${img(id,foe?-2:undefined)}" alt="">`).join('');
   const isDone=m=>!!(p.missions[m.id]&&p.missions[m.id].done);
   const card=(m,o)=>{
@@ -3176,7 +3176,7 @@ function missionsHTML(){
      <div class="mbtns"><button class="big" data-act="mission" data-id="${m.id}"><b>${o.label||'Jogar missão'}</b></button>${o.extra||''}</div></div>`;
   };
   const d=PF.daily(p);
-  const eL=PF.earlyLeft(p);const tabs=`<div class="tabs mtabs">${[['hoje','Hoje'],['camp','Campanha'],['arq','Arquivo']].concat(eL>0||(PF.earlyDone(p)>0&&PF.earlyDone(p)<3&&eL>0)?[['early','⏳ Acesso antecipado']]:[]).concat(PF.gaOpen()&&!p.guest?[['ga','🔷 Grand Attack']]:[]).map(([k,l])=>`<button class="seg ${tab===k?'on':''}" data-act="mtab" data-v="${k}">${l}</button>`).join('')}</div>`;
+  const eL=PF.earlyLeft(p);const tabs=`<div class="tabs mtabs">${[['hoje','Hoje'],['arq','Arquivo']].concat(eL>0||(PF.earlyDone(p)>0&&PF.earlyDone(p)<3&&eL>0)?[['early','⏳ Acesso antecipado']]:[]).concat(PF.gaOpen()&&!p.guest?[['ga','🔷 Grand Attack']]:[]).map(([k,l])=>`<button class="seg ${tab===k?'on':''}" data-act="mtab" data-v="${k}">${l}</button>`).join('')}</div>`;
   let body='';
   if(tab==='hoje'){
     const dn=d.slots.filter(s=>s.done).length,fl=PF.freeLeft(p);
@@ -3225,7 +3225,7 @@ function shopHTML(){
     const tile=s=>{const own=p.skins.includes(s.id);const ms=s.mission?PF.MISSIONS.find(m=>m.id===s.mission):null;
       return `<div class="lib ${own?'taken':(s.price?'':'locked')}" data-act="${(own||!s.price)?'noop':'buySkin'}" data-id="${s.id}"><img src="${SKIMG[s.id]}" alt=""><div class="nm">${esc(s.name)}</div><div class="mini">${esc(nm(s.card))}</div><div class="tag ${own?'me':''}">${own?'✔ Sua':(s.price?'🪙 '+s.price:'🔒 '+esc(ms?ms.name:'Campanha'))}</div></div>`;};
     const camp=PF.SKINS.filter(s=>s.mission||(s.hide&&p.skins.includes(s.id)));
-    body=`<p class="hint">Skins mudam só a arte da carta. Troque a skin usada na aba <b>Cartas</b>.</p><div class="dinfo"><b>🎨 Skins de hoje</b> · ⏳ renovam em ${hh}h${String(mm).padStart(2,'0')}min<br><small>A loja mostra 3 skins por dia.</small></div><div class="grid">`+sh.map(id=>tile(PF.skinData(id))).join('')+`</div>`+(camp.length?`<p class="hint">As de campanha vêm de missões Difíceis. As <b>Douradas</b> vêm do marco de 100 pontos de cada personagem.</p><div class="grid">`+camp.map(tile).join('')+`</div>`:'');
+    body=`<p class="hint">Skins mudam só a arte da carta. Troque a skin usada na aba <b>Cartas</b>.</p><div class="dinfo"><b>🎨 Skins de hoje</b> · ⏳ renovam em ${hh}h${String(mm).padStart(2,'0')}min<br><small>A loja mostra 3 skins por dia.</small></div><div class="grid">`+sh.map(id=>tile(PF.skinData(id))).join('')+`</div>`+(camp.length?`<p class="hint">As <b>Douradas</b> vêm do marco de 100 pontos de cada personagem.</p><div class="grid">`+camp.map(tile).join('')+`</div>`:'');
   }else{
     const list=PF.SHOPITEMS.filter(id=>PF.kindOf(id)===tab);
     body=(of&&PF.kindOf(of.id)===tab?'<p class="hint">🔥 Oferta do dia: -30% no item destacado.</p>':'')+(list.map(id=>{const own=p.unlocked.includes(id);const hot=of&&of.id===id&&!own;const pr=hot?of.price:PF.priceOf(id);
