@@ -2428,7 +2428,7 @@ window.addEventListener('error',ev=>{if(typeof ST!=='undefined'&&ST.mode==='onli
 window.addEventListener('unhandledrejection',ev=>{if(typeof ST!=='undefined'&&ST.mode==='online'){const r=ev.reason;showErr(String(r&&r.stack||r).slice(0,300));}});
 async function startBattle(t0,t1,seat){
   const df=DIFFS[ST.kind==='mission'?'adv':ST.diff];CF.LOOK.K=df.K;CF.LOOK.M=df.M;CF.LOOK.D=df.D;
-  ST.seat=seat;ST.teams=[t0,t1];ST.lastTeams=[t0,t1];ST.tok++;ST.recorded=false;const tok0=ST.tok;
+  ST.seat=seat;ST.teams=[t0,t1];ST.lastTeams=[t0,t1];ST.tok++;ST.recorded=false;const tok0=ST.tok;settlePend();if(ST.mode==='ai'&&ST.kind==='draft'&&ST.me){ST.me.pend={t:(ST.lastTeams[ST.seat]||[]).slice(),at:Date.now()};PF.save();}
   ST.versus={t:ST.multi?ST.teams4:[t0,t1]};ST.game=null;closeModal();if(ST.kind!=='tutorial'){ST.screen='versus';render();}
   await new Promise(r=>{ST.versusRes=r;if(ST.kind==='tutorial')setTimeout(r,10);if(ST.mode==='aivai')setTimeout(()=>{if(ST.versusRes===r)r();},5500);});
   if(tok0!==ST.tok)return;ST.versusRes=null;
@@ -2749,7 +2749,7 @@ function endScreen(g){
      <button class="big" data-act="${won?'tutDone':'tutRetry'}"><b>${won?'Ir para o menu':'Tentar de novo'}</b></button>${won?'':'<button class="ghost" data-act="tutDone">Ir para o menu</button>'}</div>`;return;}
   if(ST.multi){endScreenFFA(g);return;}
   ST.over=true;ST.T=null;updateBanner();
-  const won=solo()?g.winner===ST.seat:g.winner!==null;
+  if(ST.me&&ST.me.pend){delete ST.me.pend;PF.save();}const won=solo()?g.winner===ST.seat:g.winner!==null;
   const title=g.winner===null?'Empate':(solo()?(won?'🏆 Vitória!':'💀 Derrota'):`🏆 ${nameOf(g.winner)} venceu!`);
   const desc=g.winner===null?'Limite de turnos.':(solo()?(won?`Você derrotou todas as cartas ${ST.mode==='ai'?'da IA':'de '+nameOf(1-ST.seat)}.`:`${ST.mode==='ai'?'A IA':nameOf(1-ST.seat)} derrotou todas as suas cartas.`):`${nameOf(1-g.winner)} ficou sem cartas vivas.`);
   let extra='',mastExtra='';
@@ -3598,7 +3598,7 @@ document.addEventListener('click',async e=>{
       const loss=ST.mode==='online'||(ST.mode==='ai'&&ST.kind==='draft'&&!ST.recorded&&!ST.over);
       const ok=await askChoice({title:'Tem certeza que quer sair?',text:loss?'Sair no meio da partida conta como DERROTA.'+(ST.mode==='online'?' Seu oponente vence.':' Sua sequência de vitórias será zerada.'):'Você vai abandonar esta partida e voltar ao menu.',options:[{label:loss?'Sair e aceitar a derrota':'Sair da partida',value:true}],cancel:'Continuar jogando'});
       if(!ok)return;
-      if(ST.mode==='online'){onlineForfeit();return;}if(ST.mode==='ai'&&ST.kind==='draft'&&!ST.recorded&&!ST.over){ST.recorded=true;PF.awardLoss(ST.me,ST.lastTeams&&ST.lastTeams[ST.seat]);PF.save();}ST.tok++;ST.game=null;ST.T=null;ST.over=false;ST.screen='home';ST.gen=null;ST.quit=true;render();}
+      if(ST.mode==='online'){onlineForfeit();return;}if(ST.mode==='ai'&&ST.kind==='draft'&&!ST.recorded&&!ST.over){ST.recorded=true;delete ST.me.pend;PF.awardLoss(ST.me,ST.lastTeams&&ST.lastTeams[ST.seat]);PF.save();}ST.tok++;ST.game=null;ST.T=null;ST.over=false;ST.screen='home';ST.gen=null;ST.quit=true;render();}
     return;}
   // ações da batalha
   const T=ST.T;
@@ -3855,8 +3855,10 @@ function initSocial(){
   setInterval(()=>{if(!document.hidden&&ST.me&&!ST.me.guest)PF.addPlayMin();},60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){friendsRefresh();socialCheck();}});
 }
+function settlePend(){const p=ST.me;if(!p||!p.pend)return null;const t=p.pend.t;delete p.pend;const r=PF.awardLoss(p,t);PF.save();return r;}
+function pendNotice(n){const r=ST.pendMsg;if(!r)return;const m=$('#modal');if(m&&m.className.indexOf('on')>=0&&(n||0)<8){setTimeout(function(){pendNotice((n||0)+1);},1500);return;}ST.pendMsg=null;render();showModal(`<h3>⚠️ Partida abandonada</h3><p class="mt">Você saiu do jogo no meio de uma partida do VS. Sair no meio conta como <b>derrota</b>.</p>${r.lost?`<div class="gain" style="color:#e5646e">−${r.lost} pontos</div>`:''}<button class="big" data-act="mclose"><b>Ok</b></button>`);}
 function initApp(){
-  PF.initMastery(CF.DATA);PF.loadLocal();ST.me=PF.me();render();PF.pubQueue(true);
+  PF.initMastery(CF.DATA);PF.loadLocal();ST.me=PF.me();render();ST.pendMsg=settlePend();setTimeout(pendNotice,1200);PF.pubQueue(true);
   if(PF.S.fresh){PF.S.fresh=false;setTimeout(()=>nameModal(true),400);}else if(ST.me&&ST.me.tut===1&&!ST.me.guest)setTimeout(startTutorial,700);
   PF.cloudInit(()=>{ST.me=PF.me();if(ST.screen==='home'||ST.screen==='profile')render();});
   initSocial();setTimeout(admCheck,2500);setInterval(()=>{if(!document.hidden&&(ST.screen==='home'||ST.screen==='profile'))admCheck();},90000);
