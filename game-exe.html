@@ -2566,10 +2566,10 @@ async function reservePhase(tok){
 async function startVS(mode,themeId){
   ST.diff=(mode||'ai')==='ai'?PF.vsLevel(ST.me.points):'adv';setMode(mode||'ai');const tok=ST.tok;
   if(themeId){ST.kind='theme';ST.theme=themeId;}else ST.theme=null;
-  ST.draft={t:[[],[]],pool:ownIdx(),k:0,turnSeat:0};ST.draft.all=ST.draft.pool.slice();ST.draft.aiN=0;ST.draft.bonus=themeId?-1:(Math.random()<0.2?Math.floor(Math.random()*2):-1);ST.screen='draft';render();
+  ST.draft={t:[[],[]],pool:ownIdx(),k:0,turnSeat:0};ST.draft.all=ST.draft.pool.slice();ST.draft.aiN=0;ST.draft.bonus=themeId?-1:(Math.random()<0.2?Math.floor(Math.random()*2):-1);ST.screen='draft';if(ST.mode==='ai'&&!themeId&&ST.me){settlePend();ST.me.pend={t:[],at:Date.now()};PF.save();}render();
   const ORDER=[0,1,0,1,0,1];
   CF.setModel(MODEL);CF.setVariety(ST.variety?0.9:0);
-  let k0=0;if(ST.mode==='ai'||ST.mode==='local'){if(!(await reservePhase(tok)))return;k0=2;}
+  let k0=0;if(ST.mode==='ai'||ST.mode==='local'){if(!(await reservePhase(tok)))return;k0=2;if(ST.me&&ST.me.pend&&ST.mode==='ai'&&ST.kind==='draft'){ST.me.pend.t=(ST.draft.t[ST.seat]||[]).map(i=>IDS[i]);PF.save();}}
   for(let k=k0;k<6;k++){
     const seat=ORDER[k];ST.draft.k=k;ST.draft.turnSeat=seat;render();
     const human=ST.mode==='local'||(ST.mode==='ai'&&seat===ST.seat);
@@ -2586,7 +2586,7 @@ async function startVS(mode,themeId){
       let r;if(cp.length<=1)r={card:cp[0]};else{try{r=CF.draftChoose(ST.draft.t[0],ST.draft.t[1],cp,k,k===0?2:1);}catch(e){r={card:cp[Math.floor(Math.random()*cp.length)]};}}
       pick=r.card;await sleep(ST.mode==='aivai'&&!ST.anim?100:450);if(tok!==ST.tok)return;
     }
-    {const pi=ST.draft.pool.indexOf(pick);if(pi>=0)ST.draft.pool.splice(pi,1);}ST.draft.t[seat].push(pick);ST.draft.resolve=null;
+    {const pi=ST.draft.pool.indexOf(pick);if(pi>=0)ST.draft.pool.splice(pi,1);}ST.draft.t[seat].push(pick);ST.draft.resolve=null;if(ST.me&&ST.me.pend&&ST.mode==='ai'&&ST.kind==='draft'&&seat===ST.seat){ST.me.pend.t=ST.draft.t[seat].map(i=>IDS[i]);PF.save();}
     render();await announcePick(seat,IDS[pick],tok);if(tok!==ST.tok)return;
   }
   ST.draft.k=6;render();await sleep(1000);if(tok!==ST.tok)return;
@@ -2686,7 +2686,7 @@ window.addEventListener('error',ev=>{if(typeof ST!=='undefined'&&ST.mode==='onli
 window.addEventListener('unhandledrejection',ev=>{if(typeof ST!=='undefined'&&ST.mode==='online'){const r=ev.reason;showErr(String(r&&r.stack||r).slice(0,300));}});
 async function startBattle(t0,t1,seat){
   CF.setCamp((ST.kind==='camp'||ST.kind==='rogue')?ST.campCfg:null);const df=DIFFS[(ST.kind==='mission'||ST.kind==='camp'||ST.kind==='rogue')?'adv':ST.diff];CF.LOOK.K=df.K;CF.LOOK.M=df.M;CF.LOOK.D=df.D;
-  ST.seat=seat;ST.teams=[t0,t1];ST.lastTeams=[t0,t1];ST.tok++;ST.recorded=false;const tok0=ST.tok;settlePend();if(ST.mode==='ai'&&ST.kind==='draft'&&ST.me){ST.me.pend={t:(ST.lastTeams[ST.seat]||[]).slice(),at:Date.now()};PF.save();}
+  ST.seat=seat;ST.teams=[t0,t1];ST.lastTeams=[t0,t1];ST.tok++;ST.recorded=false;const tok0=ST.tok;if(ST.mode==='ai'&&ST.kind==='draft'&&ST.me){ST.me.pend={t:(ST.lastTeams[ST.seat]||[]).slice(),at:Date.now()};PF.save();}
   ST.versus={t:ST.multi?ST.teams4:[t0,t1]};ST.game=null;closeModal();if(ST.kind!=='tutorial'){ST.screen='versus';render();}
   await new Promise(r=>{ST.versusRes=r;if(ST.kind==='tutorial')setTimeout(r,10);if(ST.mode==='aivai')setTimeout(()=>{if(ST.versusRes===r)r();},5500);});
   if(tok0!==ST.tok)return;ST.versusRes=null;
@@ -4024,7 +4024,7 @@ document.addEventListener('click',async e=>{
   if(act==='mchoice'){const o=modalResolve&&modalResolve._opts;if(o)resolveModal(o[+el.dataset.i].value);return;}
   if(act==='mcancel'){resolveModal(null);return;}
   if(act==='set'){ST[el.dataset.k]=el.dataset.v;save();render();return;}
-  if(act==='home'){const _pa=document.getElementById('pickAnn');if(_pa)_pa.remove();const _fx=document.getElementById('fx');if(_fx)_fx.innerHTML='';if(ON.room)await onlineLeave();ST.mode='ai';ST.multi=false;ST.tok++;closeModal();ST.screen='home';ST.game=null;ST.T=null;if(ST.draft&&ST.draft.resolve){}ST.draft=null;render();return;}
+  if(act==='home'){if(ST.me&&ST.me.pend&&ST.screen==='draft'){delete ST.me.pend;PF.save();}const _pa=document.getElementById('pickAnn');if(_pa)_pa.remove();const _fx=document.getElementById('fx');if(_fx)_fx.innerHTML='';if(ON.room)await onlineLeave();ST.mode='ai';ST.multi=false;ST.tok++;closeModal();ST.screen='home';ST.game=null;ST.T=null;if(ST.draft&&ST.draft.resolve){}ST.draft=null;render();return;}
   if(act==='profile'){ST.screen='profile';render();return;}
   if(act==='missions'){ST.screen='missions';render();return;}
   if(act==='cpOpen'){cpModal(el.dataset.id);return;}
@@ -4447,7 +4447,7 @@ function initSocial(){
   setInterval(()=>{if(!document.hidden&&ST.me&&!ST.me.guest)PF.addPlayMin();},60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){friendsRefresh();socialCheck();}});
 }
-function settlePend(){const p=ST.me;if(!p||!p.pend)return null;const t=p.pend.t;delete p.pend;const r=PF.awardLoss(p,t);PF.save();return r;}
+function settlePend(){const p=ST.me;if(!p||!p.pend)return null;const t=p.pend.t;delete p.pend;if(!t||!t.length){PF.save();return null;}const r=PF.awardLoss(p,t);PF.save();return r;}
 function pendNotice(n){const r=ST.pendMsg;if(!r)return;const m=$('#modal');if(m&&m.className.indexOf('on')>=0&&(n||0)<8){setTimeout(function(){pendNotice((n||0)+1);},1500);return;}ST.pendMsg=null;render();showModal(`<h3>⚠️ Partida abandonada</h3><p class="mt">Você saiu do jogo no meio de uma partida do VS. Sair no meio conta como <b>derrota</b>.</p>${r.lost?`<div class="gain" style="color:#e5646e">−${r.lost} pontos</div>`:''}<button class="big" data-act="mclose"><b>Ok</b></button>`);}
 function initApp(){
   PF.initMastery(CF.DATA);PF.loadLocal();ST.me=PF.me();render();ST.pendMsg=settlePend();setTimeout(pendNotice,1200);PF.pubQueue(true);
