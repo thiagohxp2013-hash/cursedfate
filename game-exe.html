@@ -1586,7 +1586,7 @@ function openDetail(id,uid){
   let sc=null;const g=ST.game;
   if(g&&ST.screen==='battle'&&uid){const sn=g.snap();for(const t of sn.teams)for(const c of t)if(String(c.uid)===String(uid))sc=c;}
   const n=PF.mastOf(ST.me,id),M=PF.MAXM;
-  const mline=(ST.screen==='lib'||ST.screen==='home')?`<p class="mastline">🏅 Maestria: <b>${Math.min(n,M)}/${M}</b> vitórias${n>=M?' · título desbloqueado ⭐':` · ao completar, ganha o título <b>${esc(DATA[id].ab)}</b>`}</p>`:'';
+  const mline=(ST.screen==='lib'||ST.screen==='home')?`<p class="mastline">🏅 Maestria: <b>${Math.min(n,M)}/${M}</b> vitórias${n>M?' (total: <b>'+n+'</b>)':''}${n>=M?' · título desbloqueado ⭐':` · ao completar, ganha o título <b>${esc(DATA[id].ab)}</b>`}</p>`:'';
   showModal(cardDetail(id,sc)+mline+`<button class="ghost" data-act="mclose">Fechar</button>`,'big');
 }
 // ---------- modais
@@ -2198,7 +2198,7 @@ function viewProf(id,all){
   const ip=id=>{const s=PF.skinFor(p,id);return s?img(s):img(id,-9);};
   const rk=PF.rankOf(p.points),allM=PF.topMast(p,200),top=all?allM:allM.slice(0,5),M=PF.MAXM,mis=PF.misDone(p);
   const fav=p.fav&&DATA[p.fav]?`<div class="favbox st"><img src="${ip(p.fav)}" alt=""><div><small>⭐ Personagem favorito</small><b>${esc(nm(p.fav))}</b><small>${esc(DATA[p.fav].ab)}</small></div></div>`:'<p class="hint">Sem personagem favorito.</p>';
-  const ms=top.length?top.map(([c,n])=>`<div class="mrow"><img src="${ip(c)}" alt=""><span>${esc(nm(c))}</span><i><u style="width:${Math.min(100,n*100/M)}%"></u></i><em>${Math.min(n,M)}/${M}${n>=M?' ⭐':''}</em></div>`).join(''):'<p class="hint">Nenhuma maestria ainda.</p>';
+  const ms=top.length?top.map(([c,n])=>`<div class="mrow"><img src="${ip(c)}" alt=""><span>${esc(nm(c))}</span><i><u style="width:${Math.min(100,n*100/M)}%"></u></i><em>${Math.min(n,M)}/${M}${n>=M?' ⭐':''}${n>M?' · '+n+' vitórias':''}</em></div>`).join(''):'<p class="hint">Nenhuma maestria ainda.</p>';
   const owned=[...new Set([...(Array.isArray(p.cards)?p.cards:[]),...Object.keys(p.mast||{})])].filter(c=>DATA[c]);
   owned.sort((x,y)=>((p.mast&&p.mast[y])||0)-((p.mast&&p.mast[x])||0)||nm(x).localeCompare(nm(y)));
   const chs=owned.length?`<div class="fgrid">${owned.map(c=>{const n=(p.mast&&p.mast[c])||0;return `<div class="fc"><img src="${ip(c)}" alt=""><small>${esc(nm(c))}</small><small>🏆 ${n}${n>=M?' ⭐':''}</small></div>`;}).join('')}</div>${(Array.isArray(p.cards)||!p.real)?'':'<p class="hint">Lista completa aparece quando o jogador abrir o jogo de novo.</p>'}`:'<p class="hint">Nenhum personagem para mostrar ainda.</p>';
@@ -2227,7 +2227,7 @@ function persoHTML(){
 }
 function mastHTML(ids,mx){
   const M=PF.MAXM;let h='<div class="reward">';
-  for(const id of [...new Set(ids)]){const n=PF.mastOf(ST.me,id);h+=`<small>🏅 ${esc(nm(id))}: ${Math.min(n,M)}/${M}</small><br>`;}
+  for(const id of [...new Set(ids)]){const n=PF.mastOf(ST.me,id);h+=`<small>🏅 ${esc(nm(id))}: ${Math.min(n,M)}/${M}${n>M?' · total '+n:''}</small><br>`;}
   for(const id of mx)h+=`<div class="rankup">⭐ Maestria máxima com ${esc(nm(id))}! Título: ${esc(DATA[id].ab)}</div>`;
   return h+'</div>';
 }
