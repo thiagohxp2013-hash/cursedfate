@@ -1491,7 +1491,7 @@ const MISSIONS=[
  {id:'m88',name:'Primeira Poção',desc:'A Bruxa chega ao Coliseu com seu caldeirão. Com o Novato e o Arqueiro ao lado, derrube a guarda do caldeirão antes que a poção esfrie.',me:['bruxa','novato','arqueiro'],foe:['goblin','novato','arqueiroe'],foeName:'Guarda do Caldeirão',reward:[],pts:15,dif:'Fácil',early:true},
  {id:'m89',name:'Contra a Bruxa',desc:'Agora é você quem enfrenta a Bruxa. Derrube o Leo e a Jane antes que ela enfraqueça o seu time.',me:['guerreiro','mago','slime'],foe:['bruxa','leo','jane'],foeName:'Bruxa do Pântano',reward:[],pts:20,dif:'Médio',early:true},
  {id:'m90',name:'Duelo de Bruxas',desc:'Os dois lados têm uma Bruxa. Vence quem usar melhor a Poção Maliciosa.',me:['bruxa','jane','minhoca'],foe:['bruxa','novato','edu'],foeName:'Bruxa Rival',reward:[],pts:30,dif:'Médio',early:true},
- {id:'m91',name:'Caldeirão Final',desc:'O desafio final do evento: a Bruxa, a Princesa Tartaruga e o Edu enfrentam o Velho e seus aliados. Recompensa: o ícone da Bruxa.',me:['bruxa','princesa','edu'],foe:['velho','guardi','mineiro'],foeName:'Conselho do Caldeirão',reward:['a_c_bruxa'],pts:45,dif:'Difícil',early:true,nocoin:true},
+ {id:'m91',name:'Caldeirão Final',desc:'O desafio final do evento: a Bruxa, a Princesa Tartaruga e o Edu enfrentam o Velho e seus aliados. Recompensa: o ícone 🧹.',me:['bruxa','princesa','edu'],foe:['velho','guardi','mineiro'],foeName:'Conselho do Caldeirão',reward:['a_e_vassoura'],pts:45,dif:'Difícil',early:true,nocoin:true},
 ];
 const MREP={"m87":["a_e_paw","🐾","Pegadas"],"m81":["a_e_duck","🦆","Pato"],"m82":["a_e_beaker","🧪","Experimento"],"m83":["a_e_deer","🦌","Clareira"],"m84":["a_e_dna","🧬","Dupla Improvável"],"m85":["a_e_mushroom","🍄","Cogumelo"],"m86":["a_e_atom","⚛️","Átomo"],"m1":["a_e_swords","⚔️","Espadas Cruzadas"],"m2":["a_e_galaxy","🌌","Galáxia"],"m4":["a_e_candle","🕯️","Vela"],"m6":["a_e_coffin","⚰️","Caixão"],"m10":["a_e_bone","🦴","Osso"],"m11":["a_e_tower","🗼","Torre"],"m12":["a_e_lupa","🔍","Lupa"],"m13":["a_e_bandage","🩹","Curativo"],"m16":["a_e_crystal","🔮","Bola de Cristal"],"m17":["a_e_carrot","🥕","Cenoura"],"m18":["a_e_rock","🪨","Pedra"],"m21":["a_e_wheat","🌾","Espiga"],"m19":["a_e_wall","🧱","Muralha"],"m20":["a_e_jelly","🍮","Gelatina"],"m25":["a_e_dagger","🗡️","Adaga"],"m27":["a_e_bomb","💣","Bomba"],"m28":["a_e_shooting","🌠","Estrela Cadente"],"m29":["a_e_turtle","🐢","Tartaruga"],"m30":["a_e_worm","🪱","Minhoca"],"m31":["a_e_castle","🏰","Castelo"],"m33":["a_e_fencing","🤺","Esgrima"],"m34":["a_e_palm","🌴","Palmeira"],"m35":["a_e_box","📦","Caixa"],"m37":["a_e_hat","🎩","Cartola"],"m43":["a_e_wizard","🧙","Mago"],"m46":["a_e_cat","🐱","Gato"],"m54":["a_e_snow","❄️","Floco de Neve"],"m55":["a_e_boom","💥","Impacto"],"m56":["a_e_pirate","🏴‍☠️","Bandeira Pirata"],"m58":["a_e_tractor","🚜","Trator"],"m80":["a_e_leaf","🌿","Folhagem"]};
 // ícones de personagem agora vêm só dos marcos de pontos; as missões dão outros ícones
@@ -1555,7 +1555,7 @@ const SKINS=[
 GOLD.forEach(g=>SKINS.push({id:'sk_g_'+g[0],card:g[0],name:g[1]+(g[2]?' Dourada':' Dourado'),price:0,hide:true,gold:true}));
 // ---------- Evento Grand Attack (temporário): 15 missões lineares, 3 skins exclusivas
 const GA_START=Date.UTC(2026,11,9,9,0,0),GA_END=Date.UTC(2026,11,12,3,0,0); // abre qua 09/12 06h e fecha sáb 12/12 00h (Brasília); null = sem limite
-AVATARS.push(A('a_e_ga','🔷','Grande Ataque'),A('a_e_galinho','🐣','Galinho'),A('a_e_coelhoz','🐇','Coelho'),A('a_e_bacterio','🦠','Bacterio'),A('a_e_coruja','🦉','Madrugador'));
+AVATARS.push(A('a_e_vassoura','🧹','Vassoura'),A('a_e_ga','🔷','Grande Ataque'),A('a_e_galinho','🐣','Galinho'),A('a_e_coelhoz','🐇','Coelho'),A('a_e_bacterio','🦠','Bacterio'),A('a_e_coruja','🦉','Madrugador'));
 const CODE_ICONS=['a_e_coruja'];
 TITLES.push({id:'t_og',name:'OG'},{id:'t_sopro',name:'Sopro do Tempo'},{id:'t_colecionador',name:'Colecionador de Exclusivas'});
 FRAMES.push({id:'f_ga',name:'Grande Ataque'});
@@ -3195,7 +3195,7 @@ function missionsHTML(){
   }else if(tab==='early'){
     const eL2=PF.earlyLeft(p),n=PF.earlyDone(p),h=Math.floor(eL2/3600000),mi=Math.floor(eL2%3600000/60000),tm=PF.hasCard(p,'bruxa'),tv=DATA.bruxa.v;
     const em=PF.MISSIONS.filter(m=>m.early);
-    body=`<div class="dinfo"><b>${tm?'✔ Bruxa desbloqueada!':n+'/'+PF.EARLY.length+' missões concluídas'}</b>${eL2>0&&eL2<30*864e5?` · ⏳ ${h}h${String(mi).padStart(2,'0')}min restantes`:''}<br><small>Vença as 4 missões para ganhar a <b>Bruxa</b> antes de todo mundo. A última (Difícil) dá também o ícone da Bruxa. </small></div>
+    body=`<div class="dinfo"><b>${tm?'✔ Bruxa desbloqueada!':n+'/'+PF.EARLY.length+' missões concluídas'}</b>${eL2>0&&eL2<30*864e5?` · ⏳ ${h}h${String(mi).padStart(2,'0')}min restantes`:''}<br><small>Vença as 4 missões para ganhar a <b>Bruxa</b> antes de todo mundo. A última (Difícil) dá também o ícone 🧹. </small></div>
      <div class="mis"><div class="mh"><b>🧙‍♀️ Bruxa</b></div><small>❤️${tv[0]} 🗡️${tv[1]} 🏹${tv[2]} ✨${tv[3]} 💀${tv[4]} 🛡️${tv[5]}<br><b>${esc(DATA.bruxa.ab)}:</b> ${esc(DATA.bruxa.tx)}</small></div>`+em.map(m=>card(m,{coin:true})).join('');
   }else if(tab==='ga'){
     const L=PF.gaList(),dn=L.filter(m=>isDone(m)).length,lf=PF.gaLeft();
