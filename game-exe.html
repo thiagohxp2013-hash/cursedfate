@@ -1481,10 +1481,6 @@ const MISSIONS=[
  {id:'m70',name:'Fim dos Tempos',desc:'A batalha final contra o Senhor do Caos.',me:['futuro','guerreiroe','prime'],foe:['hipo','velho','salamandra'],foeName:'Senhor do Caos',reward:['f_prism','t_fim'],pts:70,dif:'Lendária'},
  {id:'m71',name:'Fúria da Montanha',desc:'A Salamandra desce a montanha e enfrenta os mineiros e guardiões do pico. Só os mais fortes passam.',me:['salamandra','magoe','minhoca'],foe:['princesa','atlas','mineiro'],foeName:'Rei da Montanha',reward:[],pts:30,dif:'Médio',skin:'sk_salamandra'},
  {id:'m72',name:'Desafio Kaizo',desc:'Sem margem para erro. O Vrar enfrenta quem não perdoa um único deslize.',me:['vrar','morte','magoe'],foe:['guerreiro','mineiro','leo'],foeName:'Mestre Kaizo',reward:[],pts:50,dif:'Difícil',skin:'sk_vrar'},
- {id:'m77',name:'Raízes do Druida',desc:'O Druida entra em campo pela primeira vez. Com o Hipopótamo e a Minhoca ao lado, o bônus dos animais entra em ação.',me:['druida','hipo','minhoca'],foe:['novato','goblin','arqueiroe'],foeName:'Guarda da Clareira',reward:[],pts:15,dif:'Fácil',early:true},
- {id:'m78',name:'Contra o Druida',desc:'Agora é você quem enfrenta o Druida e seus animais. Derrube o Leo e a Jane antes que o bônus pese.',me:['guerreiro','mago','slime'],foe:['druida','leo','jane'],foeName:'Druida da Floresta',reward:[],pts:20,dif:'Médio',early:true},
- {id:'m79',name:'Duelo de Druidas',desc:'Os dois lados têm um Druida. Vence quem tirar mais proveito dos animais.',me:['druida','jane','minhoca'],foe:['druida','edu','hipo'],foeName:'Druida Rival',reward:[],pts:30,dif:'Médio',early:true},
- {id:'m80',name:'Rei da Floresta',desc:'O desafio final do evento: o Druida, a Princesa Tartaruga e o Edu enfrentam os guardiões da montanha. Recompensa: o ícone Folhagem.',me:['druida','princesa','edu'],foe:['morte','guardi','mineiro'],foeName:'Guardiões da Montanha',reward:['a_c_druida'],pts:45,dif:'Difícil',early:true,nocoin:true},
  {id:'m81',name:'O Doutor e o Ornitorrinco',desc:'Tim e Pato fazem a estreia no Coliseu e testam o novo invento contra três valentões.',me:['tim','jane','impacto'],foe:['goblin','novato','curildo'],foeName:'Valentões da Esquina',reward:['t_ornito'],pts:15,dif:'Fácil'},
  {id:'m82',name:'O Pato Contra-Ataca',desc:'Agora o Doutor Tim é o adversário. Aguente os experimentos dele e do Pato.',me:['guerreiro','goblin','arqueiro'],foe:['tim','jane','impacto'],foeName:'Doutor Tim',reward:['t_pato'],pts:30,dif:'Médio'},
  {id:'m83',name:'Clareira Selvagem',desc:'O Druida lidera o Hipopótamo e a Minhoca contra os brutos da clareira.',me:['druida','hipo','minhoca'],foe:['leo','novato','atlas'],foeName:'Brutos da Clareira',reward:['t_selvagem'],pts:30,dif:'Médio'},
@@ -1492,6 +1488,10 @@ const MISSIONS=[
  {id:'m85',name:'Cientista da Mata',desc:'Tim, Druida e a Princesa Tartaruga contra o Velho e seus aliados poderosos.',me:['tim','druida','princesa'],foe:['velho','ella','guardi'],foeName:'Conselho Antigo',reward:['t_cientista'],pts:50,dif:'Difícil'},
  {id:'m86',name:'Experimento Final',desc:'O maior experimento de Tim e do Druida: um Goblin como cobaia contra a elite do Coliseu.',me:['tim','druida','goblin'],foe:['morte','guardi','velho'],foeName:'Elite do Coliseu',reward:['t_experimento'],pts:70,dif:'Lendária'},
  {id:'m87',name:'Bixos do Tim',desc:'Tim e Pato trouxeram a Princesa Tartaruga e o Cresciboca para uma exibição de bichos. Mostre que o seu zoológico é melhor.',me:['hipo','jane','coelho'],foe:['tim','princesa','cresciboca'],foeName:'Doutor Tim e Pato',reward:['t_bixos'],pts:30,dif:'Médio'},
+ {id:'m88',name:'Primeira Poção',desc:'A Bruxa chega ao Coliseu com seu caldeirão. Com o Novato e o Arqueiro ao lado, derrube a guarda do caldeirão antes que a poção esfrie.',me:['bruxa','novato','arqueiro'],foe:['goblin','novato','arqueiroe'],foeName:'Guarda do Caldeirão',reward:[],pts:15,dif:'Fácil',early:true},
+ {id:'m89',name:'Contra a Bruxa',desc:'Agora é você quem enfrenta a Bruxa. Derrube o Leo e a Jane antes que ela enfraqueça o seu time.',me:['guerreiro','mago','slime'],foe:['bruxa','leo','jane'],foeName:'Bruxa do Pântano',reward:[],pts:20,dif:'Médio',early:true},
+ {id:'m90',name:'Duelo de Bruxas',desc:'Os dois lados têm uma Bruxa. Vence quem usar melhor a Poção Maliciosa.',me:['bruxa','jane','minhoca'],foe:['bruxa','novato','edu'],foeName:'Bruxa Rival',reward:[],pts:30,dif:'Médio',early:true},
+ {id:'m91',name:'Caldeirão Final',desc:'O desafio final do evento: a Bruxa, a Princesa Tartaruga e o Edu enfrentam o Velho e seus aliados. Recompensa: o ícone da Bruxa.',me:['bruxa','princesa','edu'],foe:['velho','guardi','mineiro'],foeName:'Conselho do Caldeirão',reward:['a_c_bruxa'],pts:45,dif:'Difícil',early:true,nocoin:true},
 ];
 const MREP={"m87":["a_e_paw","🐾","Pegadas"],"m81":["a_e_duck","🦆","Pato"],"m82":["a_e_beaker","🧪","Experimento"],"m83":["a_e_deer","🦌","Clareira"],"m84":["a_e_dna","🧬","Dupla Improvável"],"m85":["a_e_mushroom","🍄","Cogumelo"],"m86":["a_e_atom","⚛️","Átomo"],"m1":["a_e_swords","⚔️","Espadas Cruzadas"],"m2":["a_e_galaxy","🌌","Galáxia"],"m4":["a_e_candle","🕯️","Vela"],"m6":["a_e_coffin","⚰️","Caixão"],"m10":["a_e_bone","🦴","Osso"],"m11":["a_e_tower","🗼","Torre"],"m12":["a_e_lupa","🔍","Lupa"],"m13":["a_e_bandage","🩹","Curativo"],"m16":["a_e_crystal","🔮","Bola de Cristal"],"m17":["a_e_carrot","🥕","Cenoura"],"m18":["a_e_rock","🪨","Pedra"],"m21":["a_e_wheat","🌾","Espiga"],"m19":["a_e_wall","🧱","Muralha"],"m20":["a_e_jelly","🍮","Gelatina"],"m25":["a_e_dagger","🗡️","Adaga"],"m27":["a_e_bomb","💣","Bomba"],"m28":["a_e_shooting","🌠","Estrela Cadente"],"m29":["a_e_turtle","🐢","Tartaruga"],"m30":["a_e_worm","🪱","Minhoca"],"m31":["a_e_castle","🏰","Castelo"],"m33":["a_e_fencing","🤺","Esgrima"],"m34":["a_e_palm","🌴","Palmeira"],"m35":["a_e_box","📦","Caixa"],"m37":["a_e_hat","🎩","Cartola"],"m43":["a_e_wizard","🧙","Mago"],"m46":["a_e_cat","🐱","Gato"],"m54":["a_e_snow","❄️","Floco de Neve"],"m55":["a_e_boom","💥","Impacto"],"m56":["a_e_pirate","🏴‍☠️","Bandeira Pirata"],"m58":["a_e_tractor","🚜","Trator"],"m80":["a_e_leaf","🌿","Folhagem"]};
 // ícones de personagem agora vêm só dos marcos de pontos; as missões dão outros ícones
@@ -1515,6 +1515,9 @@ const SHOP_CARDS={guardi:1600,magoe:500,gobe:500,leo:1500,ella:1450,princesa:130
 const DRUIDA_SHOP=800;
 const DRUIDA_SHOP_T0=Date.UTC(2026,11,14,9,0,0); // chega à loja segunda 14/12 às 6h (Brasília)
 Object.defineProperty(SHOP_CARDS,'druida',{enumerable:true,get(){return Date.now()>=DRUIDA_SHOP_T0?DRUIDA_SHOP:0;}});
+// Bruxa: acesso antecipado no evento (19/12, 24h); na loja a partir de seg 21/12 às 6h (Brasília). Papai Noel: grátis na loja.
+const BRUXA_SHOP=800,BRUXA_SHOP_T0=Date.UTC(2026,11,21,9,0,0),SHOP_FREE=['noel'];
+Object.defineProperty(SHOP_CARDS,'bruxa',{enumerable:true,get(){return Date.now()>=BRUXA_SHOP_T0?BRUXA_SHOP:0;}});
 const MIG_COINS=400; // bônus único de veterano ao migrar para a v12
 // missões de campanha DESATIVADAS (liberação a definir): cartas ficam sem forma de obter por enquanto. Mago/Goblin Esqueleto foram para a loja.
 const CAMPAIGN={m8:'salamandra',m24:'futuro'};
@@ -1523,8 +1526,8 @@ const COIN={'Fácil':15,'Médio':30,'Difícil':50,'Lendária':150};
 const LEGACY={},SHOPITEMS=[];
 const SHOP_FRAMES={f_sakura:420,f_ghost:420,f_crystal:480,f_glitch:540,f_aurora:600,f_midas:720,f_storm:720,f_inferno:840,f_galaxy:840,f_dragon:960};
 Object.keys(SHOP_FRAMES).forEach(k=>SHOPITEMS.push(k));
-// Evento do Druida: dura 24h a partir do lançamento da Atualização 12 (sáb 12/12/2026, 6h de Brasília = 09:00 UTC)
-const EARLY_T0=Date.UTC(2026,11,12,9,0,0),EARLY_MS=24*3600*1000,EARLY=['m77','m78','m79','m80'];
+// Evento da Bruxa (v13): acesso antecipado de 24h (sáb 19/12/2026, 6h de Brasília = 09:00 UTC); depois ela chega à loja (BRUXA_SHOP_T0)
+const EARLY_T0=Date.UTC(2026,11,19,9,0,0),EARLY_MS=24*3600*1000,EARLY=['m88','m89','m90','m91'];
 MISSIONS.forEach(m=>{m.camp=CAMPAIGN[m.id]||null;m.coins=m.nocoin?0:((m.camp||m.skin)?60:(COIN[m.dif]||0));if(m.dif==='Fácil'&&m.reward.length>1){LEGACY[m.id]=m.reward.slice(1);m.reward=m.reward.slice(0,1);LEGACY[m.id].forEach(x=>SHOPITEMS.push(x));}});
 for(const id of CAMP_OFF){const k=MISSIONS.findIndex(m=>m.id===id);if(k>=0)MISSIONS.splice(k,1);}
 const PRICE={avatar:180,title:300,frame:600};
@@ -1663,7 +1666,7 @@ function pkOpen(p,tier){
  const T=PK_TAB[tier];let rr=Math.random(),k=0,acc=0;for(;k<4;k++){acc+=T.p[k];if(rr<acc)break;}
  const pk=a=>a[Math.floor(Math.random()*a.length)];
  let res=null;
- if(k===3){const pool=IDS.filter(id=>id!=='druida'&&!hasCard(p,id));if(pool.length){const id=pk(pool);p.cards.push(id);res={kind:'card',id};}else k=2;}
+ if(k===3){const pool=IDS.filter(id=>id!=='druida'&&id!=='bruxa'&&id!=='noel'&&!hasCard(p,id));if(pool.length){const id=pk(pool);p.cards.push(id);res={kind:'card',id};}else k=2;}
  if(!res&&k===2){const pool=SKINS.filter(s=>!s.hide&&!s.mission&&!(p.skins||[]).includes(s.id));if(pool.length){const s=pk(pool);p.skins.push(s.id);res={kind:'skin',id:s.id,card:s.card,name:s.name};}else k=1;}
  if(!res&&k===1){const d=daily(p);const dif=tier>=2?(Math.random()<.5?'Difícil':'Lendária'):(tier===1?'Difícil':'Médio');const ex=d.slots.map(s=>s.id);const m=pickMission(p,dif,ex)||pickMission(p,null,ex);
   if(m){d.slots.push({id:m.id,dif:m.dif,done:false,extra:true});res={kind:'mission',id:m.id,name:m.name,dif:m.dif};}}
@@ -1725,7 +1728,7 @@ function completeMission(p,m){
  const d=daily(p),slot=d.slots.find(s=>s.id===m.id);
  if(first){gain=p._g||0;p._g=0;for(const r of m.reward)grant(p,r,out);for(const x of checkTrack(p))out.push(x);
   if(m.camp){coins=m.coins;if(!p.cards.includes(m.camp)){p.cards.push(m.camp);card=m.camp;}}
-  if(m.early){coins=m.coins;if(EARLY.every(i=>i===m.id||(p.missions[i]&&p.missions[i].done))&&!p.cards.includes('druida')){p.cards.push('druida');card='druida';}}
+  if(m.early){coins=m.coins;if(EARLY.every(i=>i===m.id||(p.missions[i]&&p.missions[i].done))&&!p.cards.includes('bruxa')){p.cards.push('bruxa');card='bruxa';}}
   if(m.skin){coins=m.coins;if(!p.skins.includes(m.skin)){p.skins.push(m.skin);skin=m.skin;}}if(m.ga){coins=m.coins;if(m.gskin&&!p.skins.includes(m.gskin)){p.skins.push(m.gskin);skin=m.gskin;}}}
  if(slot&&!slot.done){slot.done=true;if(!(first&&(m.camp||m.skin||m.early)))coins=m.coins;if(d.slots.every(s=>s.done)&&!d.bonus){d.bonus=true;bonus=30;}}
  p.coins+=coins+bonus;p.packs=(p.packs||0)+packs;
@@ -1772,7 +1775,7 @@ function fix(p){
  if(!p.mig3&&p.cpm){p.mig3=1;for(const g of GOLD)if((p.cpm[g[0]]||0)>=5&&!p.skins.includes('sk_g_'+g[0]))p.skins.push('sk_g_'+g[0]);p.upd=Date.now();}
  return p;
 }
-const TEST_CARDS=['bruxa','noel']; // cartas de teste da v13: liberadas para todos até a forma de liberar ser definida
+const TEST_CARDS=[]; // cartas de teste da v13: liberadas para todos até a forma de liberar ser definida
 function hasCard(p,id){return !p||p.guest||!Array.isArray(p.cards)||p.cards.includes(id)||TEST_CARDS.includes(id)||!!(CARD_PTS[id]&&(p.points||0)>=CARD_PTS[id]);}
 function earlyLeft(p){if(!p||p.guest)return 0;const n=Date.now();if(n<EARLY_T0)return 0;return Math.max(0,EARLY_T0+EARLY_MS-n);}
 function earlyDone(p){return EARLY.filter(i=>p.missions&&p.missions[i]&&p.missions[i].done).length;}
@@ -1941,8 +1944,10 @@ function fmtTime(m){m=Math.floor(+m||0);return m<60?m+' min':Math.floor(m/60)+' 
 function cardHow(id){
  if(TEST_CARDS.includes(id))return 'Carta de teste (liberação a definir)';
  if(CARD_PTS[id])return 'Alcance '+CARD_PTS[id]+' pontos';
+ if(SHOP_FREE.includes(id))return 'Loja: grátis';
  if(SHOP_CARDS[id])return 'Loja: '+SHOP_CARDS[id]+' moedas';
- if(id==='druida')return Date.now()<EARLY_T0+EARLY_MS?'Evento do Druida: vença as 4 missões em 24h':'Chega à loja em 14/12, às 6h';
+ if(id==='druida')return 'Chega à loja em 14/12, às 6h';
+ if(id==='bruxa')return Date.now()<EARLY_T0+EARLY_MS?'Evento da Bruxa (19/12): vença as 4 missões em 24h':'Chega à loja em 21/12, às 6h';
  for(const k in CAMPAIGN)if(CAMPAIGN[k]===id){const m=MISSIONS.find(x=>x.id===k);return 'Em breve (forma de liberar a definir)';}
  return '';
 }
@@ -1981,7 +1986,7 @@ function reroll(p,i){
  return{ok:true,cost:free?0:20};
 }
 function freeLeft(p){return Math.max(0,2-daily(p).rr);}
-function buyCard(p,id){const pr=SHOP_CARDS[id];if(!pr||p.cards.includes(id)||p.coins<pr)return false;p.coins-=pr;p.cards.push(id);p.upd=Date.now();return true;}
+function buyCard(p,id){const pr=SHOP_FREE.includes(id)?0:SHOP_CARDS[id];if((!pr&&!SHOP_FREE.includes(id))||p.cards.includes(id)||p.coins<pr)return false;p.coins-=pr;p.cards.push(id);p.upd=Date.now();return true;}
 function offer(p){
  const pool=SHOPITEMS.filter(x=>!p.unlocked.includes(x));if(!pool.length)return null;
  let h=0;for(const c of today())h=(h*31+c.charCodeAt(0))>>>0;
@@ -2195,7 +2200,7 @@ function itemChip(id,img){
  if(id.startsWith('f_'))return `<div class="avatar ${id}" style="--s:34px"><span>🙂</span></div><span>Moldura ${esc(it.name)}</span>`;
  return `<span class="ttl">🏷️ ${esc(it.name)}</span>`;
 }
-return{DT_NAME,DT_START,DT_END,DT_DAYS,dtOpen,dtLeft,DT_PACKS,DT_STEP,DT_MAX,DT_ITEMS,DT_SKIN,DSHOP,DPTS_BUY,DUP,dtReward,dtState,dtCheck,dtAdd,dtBuyPts,dtBuyItem,dtBuyUp,dtLvl,GA_START,GA_END,gaOpen,gaLeft,gaList,gaDone,gaUnlocked,RANKS,MARK_COINS,frOf,frList,searchPlayers,inboxSend,friendRequest,friendAccept,friendRemove,setHide,pingOnline,fetchOnline,inboxPoll,addPlayMin,fmtTime,misDone,skinFor,skinMap,isAdm,admApply,admSend,admPoll,vsLevel,streakBonus,codeMake,codeRead,codeInfo,redeemCode,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,skinShop,skinShopLeft,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CARD_PTS,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,awardTheme,fetchBoard,pubQueue,MAXM,MARKS,CP_WIN,CP_LOSS,CP_LOSS2,CP_T2,cpOf,lossPer,MAXT,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,awardFFA,trkReward,takeTrk,winPer,syncPts,CP_WIN3,CP_T4,CP_LOSS3,CP_T3,dailyPack,pkOpen,PK_NEED,PK_EVO,PK_TAB,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
+return{SHOP_FREE,DT_NAME,DT_START,DT_END,DT_DAYS,dtOpen,dtLeft,DT_PACKS,DT_STEP,DT_MAX,DT_ITEMS,DT_SKIN,DSHOP,DPTS_BUY,DUP,dtReward,dtState,dtCheck,dtAdd,dtBuyPts,dtBuyItem,dtBuyUp,dtLvl,GA_START,GA_END,gaOpen,gaLeft,gaList,gaDone,gaUnlocked,RANKS,MARK_COINS,frOf,frList,searchPlayers,inboxSend,friendRequest,friendAccept,friendRemove,setHide,pingOnline,fetchOnline,inboxPoll,addPlayMin,fmtTime,misDone,skinFor,skinMap,isAdm,admApply,admSend,admPoll,vsLevel,streakBonus,codeMake,codeRead,codeInfo,redeemCode,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,skinShop,skinShopLeft,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CARD_PTS,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,awardTheme,fetchBoard,pubQueue,MAXM,MARKS,CP_WIN,CP_LOSS,CP_LOSS2,CP_T2,cpOf,lossPer,MAXT,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,awardFFA,trkReward,takeTrk,winPer,syncPts,CP_WIN3,CP_T4,CP_LOSS3,CP_T3,dailyPack,pkOpen,PK_NEED,PK_EVO,PK_TAB,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
 })();
 if(typeof module!=='undefined')module.exports=PF;
 </script>
@@ -2280,7 +2285,7 @@ function tileHTML(snap,c,o){
 }
 function allCards(){return ST.mode==='aivai'||ST.kind==='custom';}
 // cartas ainda não liberadas: a IA não as escolhe (Tim antes da loja; Druida até o evento)
-function hiddenIdx(){const h=PF.SHOP_CARDS.druida>0?[]:[IDS.indexOf('druida')];return h.filter(i=>i>=0);}
+function hiddenIdx(){const h=[PF.SHOP_CARDS.druida>0?-1:IDS.indexOf('druida'),PF.SHOP_CARDS.bruxa>0?-1:IDS.indexOf('bruxa')];return h.filter(i=>i>=0);}
 function ownIdx(){if(ST.kind==='theme'&&ST.theme){const t=THEMES.find(x=>x.id===ST.theme);if(t)return IDS.map((_,i)=>i).filter(i=>t.f(IDS[i]));}return IDS.map((_,i)=>i).filter(i=>allCards()||PF.hasCard(ST.me,IDS[i]));}
 function isOwn(id){return allCards()||PF.hasCard(ST.me,id);}
 function libTile(id,o){
@@ -2359,11 +2364,14 @@ function render(){const _fx=document.getElementById('fx');if(_fx&&ST.screen!=='b
   syncMusic();
 }
 const NEWS_T=Date.UTC(2026,11,4,22,0,0);// 04/12/2026 19:00 (Brasília): entra a atualização 11.2
-const newsV=()=>'12d';
+const newsV=()=>'13a';
 function newsNew(){try{return localStorage.getItem('cf_news')!==newsV();}catch(e){return false;}}
 function newsHTML(){
   return `<div class="newsb"><h3>📰 Novidades</h3>
   ${Date.now()<Date.UTC(2026,11,12,9,0,0)?`<div class="nw" style="border:1px solid #c9b3ff;border-radius:10px;padding:8px;margin:6px 0"><b>📅 Atualização 12 chega dia 12/12 às 6h</b><p>Horário de Brasília. 🌿 O <b>evento do Druida dura 24 horas</b>: começa no lançamento (sábado, 6h) e termina no domingo, às 6h. Vença as 4 missões do evento nesse prazo para ganhar o Druida antes de todo mundo. Na segunda, 14/12, às 6h ele chega à loja por 800 moedas.</p></div>`:''}
+  <h4 style="margin:10px 0 4px;color:#c9b3ff;font-size:14px">🆕 Atualização 13</h4>
+  <div class="nw"><b>🧙‍♀️ Bruxa</b><p>Nova carta com a <b>Poção Maliciosa</b>. Acesso antecipado em um evento de 24 horas (sábado 19/12, das 6h às 6h de domingo): vença as 4 missões do evento para ganhá-la antes de todo mundo. Na segunda, 21/12, às 6h, ela chega à loja por 800 moedas.</p></div>
+  <div class="nw"><b>🎅 Papai Noel</b><p>Nova carta com a <b>Bola de Neve</b>, grátis na loja: é só pegar na aba Cartas.</p></div>
   <h4 style="margin:10px 0 4px;color:#c9b3ff;font-size:14px">🆕 Atualização 12</h4>
   <div class="nw"><b>🌿 Druida</b><p>Nova carta com a <b>Conexão Animal</b>: animais da equipe (🐾) causam +1 de dano. Evento de 24 horas no lançamento (sábado 6h até domingo 6h) e, a partir de segunda, 14/12, às 6h, na loja por 800 moedas.</p></div>
   <div class="nw"><b>🦆 Missões com Tim e Pato e Druida</b><p>7 missões principais novas, entre elas <b>Bixos do Tim</b>, com títulos e ícones exclusivos. Várias missões antigas tiveram a dificuldade reclassificada pelo novo balanceamento.</p></div>
@@ -3185,10 +3193,10 @@ function missionsHTML(){
       const rr=s.done?'':`<button class="ghost sm rr" data-act="reroll" data-i="${i}">🔄 Trocar ${fl>0?'(grátis)':'(20 🪙)'}</button>`;
       return card(m,{slot:true,slotDone:s.done,coin:true,label:s.done?'Jogar de novo (sem recompensa)':'Jogar missão',extra:rr});}).join('');
   }else if(tab==='early'){
-    const eL2=PF.earlyLeft(p),n=PF.earlyDone(p),h=Math.floor(eL2/3600000),mi=Math.floor(eL2%3600000/60000),tm=PF.hasCard(p,'druida'),tv=DATA.druida.v;
+    const eL2=PF.earlyLeft(p),n=PF.earlyDone(p),h=Math.floor(eL2/3600000),mi=Math.floor(eL2%3600000/60000),tm=PF.hasCard(p,'bruxa'),tv=DATA.bruxa.v;
     const em=PF.MISSIONS.filter(m=>m.early);
-    body=`<div class="dinfo"><b>${tm?'✔ Druida desbloqueado!':n+'/'+PF.EARLY.length+' missões concluídas'}</b>${eL2>0&&eL2<30*864e5?` · ⏳ ${h}h${String(mi).padStart(2,'0')}min restantes`:''}<br><small>Vença as 4 missões para ganhar o <b>Druida</b> antes de todo mundo. A última (Difícil) dá também o ícone Folhagem. </small></div>
-     <div class="mis"><div class="mh"><b>🌿 Druida</b></div><small>❤️${tv[0]} 🗡️${tv[1]} 🏹${tv[2]} ✨${tv[3]} 💀${tv[4]} 🛡️${tv[5]}<br><b>Conexão Animal:</b> ${esc(DATA.druida.tx)}</small></div>`+em.map(m=>card(m,{coin:true})).join('');
+    body=`<div class="dinfo"><b>${tm?'✔ Bruxa desbloqueada!':n+'/'+PF.EARLY.length+' missões concluídas'}</b>${eL2>0&&eL2<30*864e5?` · ⏳ ${h}h${String(mi).padStart(2,'0')}min restantes`:''}<br><small>Vença as 4 missões para ganhar a <b>Bruxa</b> antes de todo mundo. A última (Difícil) dá também o ícone da Bruxa. </small></div>
+     <div class="mis"><div class="mh"><b>🧙‍♀️ Bruxa</b></div><small>❤️${tv[0]} 🗡️${tv[1]} 🏹${tv[2]} ✨${tv[3]} 💀${tv[4]} 🛡️${tv[5]}<br><b>${esc(DATA.bruxa.ab)}:</b> ${esc(DATA.bruxa.tx)}</small></div>`+em.map(m=>card(m,{coin:true})).join('');
   }else if(tab==='ga'){
     const L=PF.gaList(),dn=L.filter(m=>isDone(m)).length,lf=PF.gaLeft();
     const lt=lf===null?' · ⏳ evento temporário':' · ⏳ '+Math.floor(lf/864e5)+'d '+Math.floor(lf%864e5/36e5)+'h restantes';
@@ -3217,9 +3225,9 @@ function shopHTML(){
   const tabs=[['cards','Cartas'],['skin','Skins'],['avatar','Avatares'],['frame','Molduras'],['title','Títulos']].map(([k,l])=>`<button class="seg ${tab===k?'on':''}" data-act="stab" data-v="${k}">${l}</button>`).join('');
   let body='';
   if(tab==='cards'){
-    const ids=Object.keys(PF.SHOP_CARDS).filter(k=>PF.SHOP_CARDS[k]).sort((a,b)=>PF.SHOP_CARDS[a]-PF.SHOP_CARDS[b]);
-    body=`<p class="hint">Cartas bloqueadas só entram nos seus drafts depois de liberadas. As marcadas com 🔒 ainda não têm forma de liberar.</p><div class="grid">`+[...new Set(ids.concat(Object.keys(PF.CARD_PTS),Object.values(PF.CAMPAIGN)))].map(id=>{const own=PF.hasCard(p,id),pr=PF.SHOP_CARDS[id];
-      return libTile(id,{act:(own||!pr)?'openCard':'buyCard',cls:own?'taken':(pr?'':'locked'),tag:own?'✔ Sua':(pr?'🪙 '+pr:PF.CARD_PTS[id]?'🏆 '+PF.CARD_PTS[id]+' pts':'🔒 Em breve'),tagc:own?'me':''});}).join('')+`</div>`;
+    const fr=id=>PF.SHOP_FREE.includes(id),pp=id=>fr(id)?0:PF.SHOP_CARDS[id];const ids=Object.keys(PF.SHOP_CARDS).filter(k=>PF.SHOP_CARDS[k]).concat(PF.SHOP_FREE).sort((a,b)=>pp(a)-pp(b));
+    body=`<p class="hint">Cartas bloqueadas só entram nos seus drafts depois de liberadas. As marcadas com 🔒 ainda não têm forma de liberar.</p><div class="grid">`+[...new Set(ids.concat(Object.keys(PF.CARD_PTS),Object.values(PF.CAMPAIGN)))].map(id=>{const own=PF.hasCard(p,id),pr=pp(id),free=fr(id);
+      return libTile(id,{act:(own||(!pr&&!free))?'openCard':'buyCard',cls:own?'taken':((pr||free)?'':'locked'),tag:own?'✔ Sua':(free?'🎁 Grátis':pr?'🪙 '+pr:PF.CARD_PTS[id]?'🏆 '+PF.CARD_PTS[id]+' pts':'🔒 Em breve'),tagc:own?'me':''});}).join('')+`</div>`;
   }else if(tab==='skin'){
     const sh=PF.skinShop(),lf=PF.skinShopLeft(),hh=Math.floor(lf/3600000),mm=Math.floor(lf%3600000/60000);
     const tile=s=>{const own=p.skins.includes(s.id);const ms=s.mission?PF.MISSIONS.find(m=>m.id===s.mission):null;
@@ -4038,9 +4046,9 @@ document.addEventListener('click',async e=>{
     return;}
   if(act==='eqSkin'){PF.equipSkin(ST.me,el.dataset.card,el.dataset.skin||null);PF.save();render();openDetail(el.dataset.card);return;}
   if(act==='buyCard'){
-    const id=el.dataset.id,pr=PF.SHOP_CARDS[id],p=ST.me;
+    const id=el.dataset.id,pr=PF.SHOP_FREE.includes(id)?0:PF.SHOP_CARDS[id],p=ST.me;
     if(p.coins<pr){showModal(`<h3>${esc(nm(id))}</h3><p class="mt">Faltam ${pr-p.coins} 🪙 para comprar esta carta (${pr}). Você tem ${p.coins}.</p><button class="big" data-act="mclose"><b>Ok</b></button>`);return;}
-    const v=await askChoice({title:'Comprar '+nm(id),text:DATA[id].ab+' ('+DATA[id].ty+'): '+DATA[id].tx,options:[{label:'Comprar por '+pr+' 🪙',sub:'Saldo depois: '+(p.coins-pr),value:true,img:id}],cancel:'Voltar'});
+    const v=await askChoice({title:'Comprar '+nm(id),text:DATA[id].ab+' ('+DATA[id].ty+'): '+DATA[id].tx,options:[{label:pr?'Comprar por '+pr+' 🪙':'Pegar de graça 🎁',sub:'Saldo depois: '+(p.coins-pr),value:true,img:id}],cancel:'Voltar'});
     if(v&&PF.buyCard(p,id)){PF.save();render();}
     return;}
   if(act==='buyItem'){
