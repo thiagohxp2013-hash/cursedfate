@@ -2580,8 +2580,7 @@ function onlineHTML(){
     return `<div class="draft">${hdr}<div class="onl"><p class="mt">Jogue contra um amigo em tempo real. Um cria a sala e passa o código; o outro entra com o código.</p>
      ${ON.err?`<p class="err">${esc(ON.err)}</p>`:''}
      <button class="big ${ON.joining?'off':''}" data-act="onCreate"><b>➕ Criar sala</b><small>Você recebe um código para o amigo</small></button>
-     <div class="joinrow"><input id="codeIn" maxlength="5" placeholder="CÓDIGO" autocapitalize="characters" autocomplete="off"><button class="big alt ${ON.joining?'off':''}" data-act="onJoin"><b>${ON.joining?'Entrando…':'Entrar'}</b></button></div>
-     <p class="hint">Os dois jogadores precisam abrir este link logados no claude.ai.</p></div></div>`;
+     <div class="joinrow"><input id="codeIn" maxlength="5" placeholder="CÓDIGO" autocapitalize="characters" autocomplete="off"><button class="big alt ${ON.joining?'off':''}" data-act="onJoin"><b>${ON.joining?'Entrando…':'Entrar'}</b></button></div></div></div>`;
   }
   const opp=ON.opp?oppProfile():null;
   const status=ON.full?'Esta sala já está cheia.':(opp?(ON.host?'Oponente na sala! Toque em Começar.':'Aguardando o anfitrião começar…'):(ON.host?'Aguardando um amigo entrar com o código…':'Procurando a sala…'));
