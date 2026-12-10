@@ -1337,7 +1337,7 @@ GOLD.forEach(g=>SKINS.push({id:'sk_g_'+g[0],card:g[0],name:g[1]+(g[2]?' Dourada'
 // ---------- Evento Grand Attack (temporário): 15 missões lineares, 3 skins exclusivas
 const GA_START=Date.UTC(2026,11,9,9,0,0),GA_END=Date.UTC(2026,11,12,3,0,0); // abre qua 09/12 06h e fecha sáb 12/12 00h (Brasília); null = sem limite
 AVATARS.push(A('a_e_ga','🔷','Grande Ataque'),A('a_e_galinho','🐣','Galinho'),A('a_e_coelhoz','🐇','Coelho'),A('a_e_bacterio','🦠','Bacterio'),A('a_e_coruja','🦉','Madrugador'));
-const CODE_ICONS=['a_e_coruja'];
+const CODE_ICONS=['a_e_coruja'];const CODE_COMBOS=[{card:'brobos',skin:'sk_brobos'}];
 TITLES.push({id:'t_og',name:'OG'},{id:'t_sopro',name:'Sopro do Tempo'},{id:'t_colecionador',name:'Colecionador de Exclusivas'});
 FRAMES.push({id:'f_ga',name:'Grande Ataque'});
 SKINS.push({id:'sk_slimeesp',card:'slime',name:'Slime Espadachin',price:0,hide:true,ga:true,mission:'ga05'},{id:'sk_coelhoz',card:'coelho',name:'Coelho Zumbi',price:0,hide:true,ga:true,mission:'ga10'},{id:'sk_gigantogalinho',card:'gigantoave',name:'Gigantogalinho',price:0,hide:true,ga:true,mission:'ga15'});
@@ -1567,6 +1567,7 @@ function codeInfo(c){
  if(c.kind===2){const id=IDS[c.val];return id&&CF_NAME(id)?{txt:'a carta '+CF_NAME(id),card:id}:null;}
  if(c.kind===3){const s=SKINS[c.val];return s?{txt:'a skin '+s.name,skin:s.id}:null;}
  if(c.kind===4){const id=CODE_ICONS[c.val];const it=id&&item(id);return it?{txt:'o ícone '+it.name,icon:id}:null;}
+ if(c.kind===5){const k=CODE_COMBOS[c.val],sk=k&&SKINS.find(x=>x.id===k.skin);return k&&sk&&CF_NAME(k.card)?{txt:'a carta '+CF_NAME(k.card)+' e a skin '+sk.name,card:k.card,skin:k.skin,combo:true}:null;}
  if(c.kind===9&&c.val===149)return{adm:true,txt:'acesso'};
  return null;
 }
@@ -1578,9 +1579,10 @@ async function redeemCode(p,raw){
  if(info.adm)return isAdm(p)?{ok:true,adm:true,msg:'Menu admin liberado.'}:{ok:false,msg:'Código inválido.'};
  if(!Array.isArray(p.codes))p.codes=[];
  if(p.codes.includes(c.key))return{ok:false,msg:'Você já usou este código.'};
- if(info.card&&p.cards.includes(info.card))return{ok:false,msg:'Você já tem '+info.txt.replace('a carta ','')+'. O código não foi gasto.'};
+ if(info.combo&&p.cards.includes(info.card)&&p.skins.includes(info.skin))return{ok:false,msg:'Você já tem a carta e a skin deste código. O código não foi gasto.'};
+ if(info.card&&!info.combo&&p.cards.includes(info.card))return{ok:false,msg:'Você já tem '+info.txt.replace('a carta ','')+'. O código não foi gasto.'};
  if(info.icon&&Array.isArray(p.unlocked)&&p.unlocked.includes(info.icon))return{ok:false,msg:'Você já tem '+info.txt.replace('o ícone ','')+'. O código não foi gasto.'};
- if(info.skin&&p.skins.includes(info.skin))return{ok:false,msg:'Você já tem '+info.txt.replace('a skin ','')+'. O código não foi gasto.'};
+ if(info.skin&&!info.combo&&p.skins.includes(info.skin))return{ok:false,msg:'Você já tem '+info.txt.replace('a skin ','')+'. O código não foi gasto.'};
  const db=DB();
  if(db){
   const u=db.replace(/\/+$/,'')+'/codes/'+c.key+'.json';
