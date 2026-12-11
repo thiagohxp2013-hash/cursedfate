@@ -3000,7 +3000,7 @@ function versusHTML(){
 function startMission(id){
   const m=PF.MISSIONS.find(x=>x.id===id);if(!m)return;if(m.ga&&(!PF.gaOpen()||ST.me.guest||!PF.gaUnlocked(ST.me,m)))return;
   setMode('ai');ST.kind='mission';ST.mission=m;
-  const seat=Math.random()<.5?0:1;ST.seat=seat;ST.names=seat===0?['Você','IA']:['IA','Você'];
+  const seat=0;ST.seat=seat;ST.names=['Você','IA'];
   const ap=PF.aiProfile('adv',null,m.foeName);ST.prof=[null,null];ST.prof[seat]=ST.me;ST.prof[1-seat]=ap;
   const t=[[],[]];t[seat]=m.me.slice();t[1-seat]=m.foe.slice();
   startBattle(t[0],t[1],seat);
