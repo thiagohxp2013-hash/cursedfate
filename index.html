@@ -2328,7 +2328,7 @@ function mySkinSeat(){return ST.mode==='ai'||ST.mode==='online'||ST.mode==='ffa'
 function img(id,seat){if(SKIMG[id])return SKIMG[id];let p=null;
   if(ST&&ST.kind==='story'&&(ST.screen==='versus'||ST.screen==='battle'||ST.game)){
     if((seat===undefined||seat===mySkinSeat())&&ST.story){const late=PF.STORY.indexOf(ST.story)>=2;
-      if(id==='guerreiro')return SKIMG[late?'st_guerreiro2':'st_guerreiro1'];if(id==='mago')return SKIMG.st_mago;}
+      if(id==='guerreiro')return SKIMG[late?'st_guerreiro2':'st_guerreiro1'];if(id==='mago'&&!late)return SKIMG.st_mago;}
     return IMG[id]||'';}
   if(seat===undefined||seat===mySkinSeat())p=ST&&ST.me;
   else if(ST&&ST.mode==='online'&&(seat===0||seat===1)&&seat===1-ST.seat&&ST.prof)p=ST.prof[seat];
