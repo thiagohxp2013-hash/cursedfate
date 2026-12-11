@@ -2334,6 +2334,7 @@ const ORDER_KEYS=['atq','dist','mag','mald','res'];
 const nm=id=>DATA[id].name;
 function mySkinSeat(){return ST.mode==='ai'||ST.mode==='online'||ST.mode==='ffa'?ST.seat:(ST.mode==='local'?0:-1);}
 function img(id,seat){if(SKIMG[id])return SKIMG[id];let p=null;
+  if(ST&&ST.kind==='story'&&ST.game)return IMG[id]||'';
   if(seat===undefined||seat===mySkinSeat())p=ST&&ST.me;
   else if(ST&&ST.mode==='online'&&(seat===0||seat===1)&&seat===1-ST.seat&&ST.prof)p=ST.prof[seat];
   else if(ST&&(ST.mode==='ffa'||ST.multi)&&seat>=0&&ST.prof)p=ST.prof[seat];
