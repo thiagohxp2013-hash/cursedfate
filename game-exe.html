@@ -428,6 +428,8 @@ img[src^="data:image/webp"]{background:linear-gradient(160deg,#ecdcf7,#d6b3ea)}
 .rkch{display:flex;align-items:center;gap:12px;margin:6px 0 10px}.rkch img{width:56px;height:56px;border-radius:12px;object-fit:cover;background:#d9c2f5}
 .rkch small{display:block;opacity:.75;margin-bottom:3px}.rkch>div{flex:1}
 @media (min-width:900px){.draft.dg>.flt{grid-column:1;grid-row:3}.draft.dg>.grid{grid-row:4/span 12}.flt{grid-template-columns:2fr 1fr 1fr}.flt input{grid-column:auto}}
+
+.prev em.bn{display:block;font-size:11px;font-style:normal;font-weight:800;color:#ffe08a;line-height:1.1}
 </style></head>
 <body><script src="js/neutralino.js"></script><div id="app"></div><div id="modal"></div>
 <script>// Cursed Fate — motor do jogo (geradores: o mesmo código roda para IA, simulação e jogador humano)
@@ -534,19 +536,24 @@ class Game{
   if(this.futuro[d.owner]>0) r+=2;
   return r;
  }
+ // bônus de dano vindos de habilidades: lista de [ícone, valor]
+ buffs(a,d,attr){
+  const o=[],n=a.id;
+  if(n==='prime'&&this.stat(d,'mald')>=8) o.push(['🐢',2]);
+  else if(n==='vrar'){let v=0;for(const k of S5) if(this.stat(d,k)===0) v++;if(v)o.push(['🔍',v]);}
+  else if(n==='edu'&&a.armed&&!a.noArm&&attr==='atq') o.push(['🦴',4]);
+  else if(n==='jane'&&a.armed&&!a.noArm&&attr==='dist') o.push(['🐾',4]);
+  if(ANIMALS.includes(a.id)&&this.has(a.owner,'druida')) o.push(['🌿',1]);
+  if(this.alves[a.owner]) o.push(['🪄',this.alves[a.owner]]);
+  if(a.ultB&&attr==='dist') o.push(['🏹',4]);
+  return o;
+ }
  dmg(a,d,attr,cls){
   const off=this.stat(a,attr);let base;
   if(cls==='crit') base=off+3;
   else if(cls==='pc') base=off;
   else{const ds=attr==='mald'?this.stat(d,'res'):this.stat(d,attr);base=Math.max(0,off-ds);}
-  let buff=0;const n=a.id;
-  if(n==='prime'&&this.stat(d,'mald')>=8) buff+=2;
-  else if(n==='vrar'){for(const k of S5) if(this.stat(d,k)===0) buff++;}
-  else if(n==='edu'&&a.armed&&!a.noArm&&attr==='atq') buff+=4;
-  else if(n==='jane'&&a.armed&&!a.noArm&&attr==='dist') buff+=4;
-  if(ANIMALS.includes(a.id)&&this.has(a.owner,'druida')) buff+=1;
-  buff+=this.alves[a.owner];
-  if(a.ultB&&attr==='dist')buff+=4;
+  let buff=0;for(const b of this.buffs(a,d,attr))buff+=b[1];
   let t=base+buff;
   if(cls==='norm') t=Math.max(0,t-this.reduction(d,attr));
   return t;
@@ -574,7 +581,7 @@ class Game{
   const bomb=!!mods.bomb,luck=!!mods.luck||!!mods.ultima||!!mods.furiapc;
   let save;if(bomb){save=a.arqUntil;a.arqUntil=this.round();}
   const probs=this.classProbs(a,attr,bomb,luck);
-  const r={norm:this.dmg(a,t,attr,'norm'),pc:this.dmg(a,t,attr,'pc'),crit:this.dmg(a,t,attr,'crit'),probs,
+  const bf=this.buffs(a,t,attr);const r={bonus:bf.reduce((x,b)=>x+b[1],0),bicons:bf.map(b=>b[0]).join(''),norm:this.dmg(a,t,attr,'norm'),pc:this.dmg(a,t,attr,'pc'),crit:this.dmg(a,t,attr,'crit'),probs,
      main:(probs[1]>0?'norm':(probs[2]>0?'pc':'crit'))};
   if(bomb) a.arqUntil=save;
   return r;
@@ -2182,7 +2189,7 @@ function statsRow(snap,c,small){
 function miniHTML(snap,c,o){
   const pct=Math.max(0,Math.min(100,c.hp/c.maxhp*100));
   const lg=(ST.lunge&&ST.lunge.uid===c.uid)?` style="transform:${ST.lunge.tr}"`:'';
-  const pv=o.prev?String(o.prev).replace(/<small>.*?<\/small>/g,''):'';
+  const pv=o.prev?String(o.prev).replace(/<small>.*?<\/small>/g,'').replace(/<em class="bn">.*?<\/em>/g,''):'';
   return `<div class="mtl ${c.alive?'':'dead'} ${o.tgt?'tgt':''}${lg?' lunge':''}"${lg} data-uid="${c.uid}" data-act="tile"><div class="ma"><img src="${img(c.id,c.owner)}" alt=""><button class="info mi" data-act="info" data-id="${c.id}" data-uid="${c.uid}">ⓘ</button><div class="mb">${statusBadges(c,snap)}</div>${pv?`<div class="mp">${pv}</div>`:''}${c.alive?'':'<div class="skull">💀</div>'}</div><div class="mh"><i style="width:${pct}%"></i></div><b class="mhp">${Math.max(c.hp,0)}</b></div>`;
 }
 function tileHTML(snap,c,o){
@@ -2893,7 +2900,8 @@ function mainTurn(g,req,only){
       const pv=g.preview(ST.T.c,ST.T.attr,x,ST.T.mods);
       const main=pv[pv.main];
       const extra=pv.probs[3]>0?pv.crit:((pv.probs[2]>0&&pv.probs[1]>0)?pv.pc:null);
-      return extra!==null?`${main}<small>(${extra})</small>`:`${main}`;
+      const bn=pv.bonus>0?`<em class="bn">+${pv.bonus}${pv.bicons||pv.bonusIcons||''}</em>`:'';
+      return (extra!==null?`${main}<small>(${extra})</small>`:`${main}`)+bn;
     };
     if(only){ST.T.c=only;ST.T.stage='attr';}
     else if(req.p!==undefined){
