@@ -2636,7 +2636,7 @@ window.addEventListener('error',ev=>{if(typeof ST!=='undefined'&&ST.mode==='onli
 window.addEventListener('unhandledrejection',ev=>{if(typeof ST!=='undefined'&&ST.mode==='online'){const r=ev.reason;showErr(String(r&&r.stack||r).slice(0,300));}});
 async function startBattle(t0,t1,seat){
   const df=DIFFS[ST.kind==='mission'?'adv':ST.diff];CF.LOOK.K=df.K;CF.LOOK.M=df.M;CF.LOOK.D=df.D;
-  ST.seat=seat;ST.teams=[t0,t1];ST.lastTeams=[t0,t1];ST.tok++;ST.recorded=false;const tok0=ST.tok;if(ST.mode==='ai'&&ST.kind==='draft'&&ST.me){ST.me.pend={t:(ST.lastTeams[ST.seat]||[]).slice(),at:Date.now()};PF.save();}
+  ST.seat=seat;ST.teams=[t0,t1];ST.lastTeams=[t0,t1];ST.tok++;ST.recorded=false;const tok0=ST.tok;if(ST.mode==='ai'&&ST.kind==='draft'&&ST.me){ST.me.pend={t:(ST.lastTeams[ST.seat]||[]).slice(),at:Date.now()};PF.save();}else if(ST.mode==='ffa'&&ST.multi&&ST.me&&ST.teams4){ST.me.pend={t:(ST.teams4[seat]||[]).slice(),at:Date.now(),ffa:{n:ST.mp.n,team:!!ST.mp.team}};PF.save();}
   ST.versus={t:ST.multi?ST.teams4:[t0,t1]};ST.game=null;closeModal();if(ST.kind!=='tutorial'){ST.screen='versus';render();}
   await new Promise(r=>{ST.versusRes=r;if(ST.kind==='tutorial')setTimeout(r,10);if(ST.mode==='aivai')setTimeout(()=>{if(ST.versusRes===r)r();},5500);});
   if(tok0!==ST.tok)return;ST.versusRes=null;
@@ -2698,7 +2698,7 @@ async function flush(g){
     if(ev.t==='roll'){
       renderSnap(ev.snap);
       if(ST.anim)await lunge(ev);
-      if(ST.anim)await showDice(ev);ST.log.push(ev.txt);renderLog();
+      if(!ST.fxOff)await showDice(ev);ST.log.push(ev.txt);renderLog();
     }else if(ev.t==='msg'){
       renderSnap(ev.snap);
       if(ev.txt){ST.log.push(ev.txt);renderLog();}
@@ -2931,6 +2931,7 @@ async function abilitiesMenu(){
 }
 // ---------- fim de jogo
 function endScreenFFA(g){
+  if(ST.me&&ST.me.pend){delete ST.me.pend;PF.save();}
   const seat=ST.seat;let place=null;
   const tm=ST.mp.team;
   if(g.winner!==null){if(tm)place=g.grp[g.winner]===g.grp[seat]?1:3;else{place=g.winner===seat?1:g.N-(g.elim||[]).indexOf(seat);if(place>g.N||place<1)place=g.N;}}
@@ -3820,10 +3821,10 @@ document.addEventListener('click',async e=>{
     const v=await askChoice({title:'Menu',options:[{label:'Ver regras',value:'r'},{label:'Desistir e voltar ao menu',value:'q'}],cancel:'Continuar'});
     if(v==='r')showModal(rulesHTML());else if(v==='q'){
       if(ST.kind==='tutorial'){endTutorial();return;}
-      const loss=ST.mode==='online'||(ST.mode==='ai'&&ST.kind==='draft'&&!ST.recorded&&!ST.over);
-      const ok=await askChoice({title:'Tem certeza que quer sair?',text:loss?'Sair no meio da partida conta como DERROTA.'+(ST.mode==='online'?' Seu oponente vence.':' Sua sequência de vitórias será zerada.'):'Você vai abandonar esta partida e voltar ao menu.',options:[{label:loss?'Sair e aceitar a derrota':'Sair da partida',value:true}],cancel:'Continuar jogando'});
+      const ffaLoss=ST.mode==='ffa'&&ST.multi&&!ST.recorded&&!ST.over;const loss=ST.mode==='online'||ffaLoss||(ST.mode==='ai'&&ST.kind==='draft'&&!ST.recorded&&!ST.over);
+      const ok=await askChoice({title:'Tem certeza que quer sair?',text:loss?(ffaLoss?'Sair no meio da partida do VS Múltiplo conta como ÚLTIMO LUGAR: suas cartas perdem pontos.':'Sair no meio da partida conta como DERROTA.'+(ST.mode==='online'?' Seu oponente vence.':' Sua sequência de vitórias será zerada.')):'Você vai abandonar esta partida e voltar ao menu.',options:[{label:loss?'Sair e aceitar a derrota':'Sair da partida',value:true}],cancel:'Continuar jogando'});
       if(!ok)return;
-      if(ST.mode==='online'){onlineForfeit();return;}if(ST.mode==='ai'&&ST.kind==='draft'&&!ST.recorded&&!ST.over){ST.recorded=true;delete ST.me.pend;PF.awardLoss(ST.me,ST.lastTeams&&ST.lastTeams[ST.seat]);PF.save();}ST.tok++;ST.game=null;ST.T=null;ST.over=false;ST.screen='home';ST.gen=null;ST.quit=true;render();}
+      if(ST.mode==='online'){onlineForfeit();return;}if(ffaLoss){ST.recorded=true;delete ST.me.pend;PF.awardFFA(ST.me,ST.teams4[ST.seat],ST.mp.team?3:ST.mp.n,ST.mp);PF.save();}if(ST.mode==='ai'&&ST.kind==='draft'&&!ST.recorded&&!ST.over){ST.recorded=true;delete ST.me.pend;PF.awardLoss(ST.me,ST.lastTeams&&ST.lastTeams[ST.seat]);PF.save();}ST.tok++;ST.game=null;ST.T=null;ST.over=false;ST.screen='home';ST.gen=null;ST.quit=true;render();}
     return;}
   // ações da batalha
   const T=ST.T;
@@ -3845,8 +3846,8 @@ document.addEventListener('click',async e=>{
     // remove mods que não valem para este atributo
     const valid=g.attackMods(T.c,a).map(m=>m.key);for(const k of Object.keys(T.mods))if(!valid.includes(k))delete T.mods[k];
     T.stage='target';
-    // animações desligadas: se só existe um alvo possível, ataca direto (fora do tutorial)
-    if(!ST.anim&&!tutReq()&&!g.attackMods(T.c,T.attr).length){const sn=g.snap(),cand=[];sn.teams.forEach((tm,q)=>{if(q===ST.seat||(ST.mp&&ST.mp.team&&q%2===ST.seat%2))return;for(const c of tm)if(c.alive&&!(T.ban&&T.ban.uid===c.uid))cand.push(c);});
+    // painel de efeitos escondido (📋✕): se só existe um alvo possível, ataca direto (fora do tutorial)
+    if(ST.fxOff&&!tutReq()&&!g.attackMods(T.c,T.attr).length){const sn=g.snap(),cand=[];sn.teams.forEach((tm,q)=>{if(q===ST.seat||(ST.mp&&ST.mp.team&&q%2===ST.seat%2))return;for(const c of tm)if(c.alive&&!(T.ban&&T.ban.uid===c.uid))cand.push(c);});
       if(cand.length===1){const f=g.cardByUid(cand[0].uid);if(f){finishTurn({t:'atk',c:T.c,attr:T.attr,f,mods:T.mods});return;}}}
     renderSnap(g.snap());return;}
   if(act==='mod'&&T){const k=el.dataset.key;T.mods[k]=!T.mods[k];if(T.mods[k]&&k==='furia')delete T.mods.furiapc;if(T.mods[k]&&k==='furiapc')delete T.mods.furia;renderSnap(g.snap());return;}
@@ -4127,8 +4128,8 @@ function initSocial(){
   setInterval(()=>{if(!document.hidden&&ST.me&&!ST.me.guest)PF.addPlayMin();},60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){friendsRefresh();socialCheck();}});
 }
-function settlePend(){const p=ST.me;if(!p||!p.pend)return null;const t=p.pend.t;delete p.pend;if(!t||!t.length){PF.save();return null;}const r=PF.awardLoss(p,t);PF.save();return r;}
-function pendNotice(n){const r=ST.pendMsg;if(!r)return;const m=$('#modal');if(m&&m.className.indexOf('on')>=0&&(n||0)<8){setTimeout(function(){pendNotice((n||0)+1);},1500);return;}ST.pendMsg=null;render();showModal(`<h3>⚠️ Partida abandonada</h3><p class="mt">Você saiu do jogo no meio de uma partida do VS. Sair no meio conta como <b>derrota</b>.</p>${r.lost?`<div class="gain" style="color:#e5646e">−${r.lost} pontos</div>`:''}<button class="big" data-act="mclose"><b>Ok</b></button>`);}
+function settlePend(){const p=ST.me;if(!p||!p.pend)return null;const t=p.pend.t,ff=p.pend.ffa;delete p.pend;if(!t||!t.length){PF.save();return null;}let r;if(ff){r=PF.awardFFA(p,t,ff.team?3:(ff.n||4),ff);r.lost=r.gain<0?-r.gain:0;r.ffa=true;}else r=PF.awardLoss(p,t);PF.save();return r;}
+function pendNotice(n){const r=ST.pendMsg;if(!r)return;const m=$('#modal');if(m&&m.className.indexOf('on')>=0&&(n||0)<8){setTimeout(function(){pendNotice((n||0)+1);},1500);return;}ST.pendMsg=null;render();showModal(`<h3>⚠️ Partida abandonada</h3><p class="mt">${r.ffa?'Você saiu do jogo no meio de uma partida do VS Múltiplo. Sair no meio conta como <b>último lugar</b>.':'Você saiu do jogo no meio de uma partida do VS. Sair no meio conta como <b>derrota</b>.'}</p>${r.lost?`<div class="gain" style="color:#e5646e">−${r.lost} pontos</div>`:''}<button class="big" data-act="mclose"><b>Ok</b></button>`);}
 function initApp(){
   PF.initMastery(CF.DATA);PF.loadLocal();ST.me=PF.me();render();ST.pendMsg=settlePend();setTimeout(pendNotice,1200);PF.pubQueue(true);
   if(PF.S.fresh){PF.S.fresh=false;setTimeout(()=>nameModal(true),400);}else if(ST.me&&ST.me.tut===1&&!ST.me.guest)setTimeout(startTutorial,700);
