@@ -1786,7 +1786,7 @@ function pkOpen(p,tier){
  if(!res&&k===1){const d=daily(p);const dif=tier>=2?(Math.random()<.5?'Difícil':'Lendária'):(tier===1?'Difícil':'Médio');const ex=d.slots.map(s=>s.id);const m=pickMission(p,dif,ex)||pickMission(p,null,ex);
   if(m){d.slots.push({id:m.id,dif:m.dif,done:false,extra:true});res={kind:'mission',id:m.id,name:m.name,dif:m.dif};}}
  if(!res){const n=T.c[0]+Math.floor(Math.random()*(T.c[1]-T.c[0]+1));p.coins+=n;res={kind:'coins',n};}
- p.packs--;p.pkn=(p.pkn||0)+1;p.upd=NOW();res.tier=tier;return res;
+ p.packs--;p.pkS=null;p.pkn=(p.pkn||0)+1;p.upd=NOW();res.tier=tier;return res;
 }
 // limite diário de moedas COMPARTILHADO: VS, VS múltiplo, Temático e Online (vitória >15 do dia: só 10 moedas; derrota >10 do dia: 0)
 function coinCap(p,won){const d=daily(p);if(won){d.wins=(d.wins||0)+1;return d.wins>15;}d.loss=(d.loss||0)+1;return d.loss>10;}
@@ -4326,9 +4326,9 @@ document.addEventListener('click',async e=>{
   if(act==='storyBack'){closeModal();ST.tok++;ST.game=null;ST.T=null;ST.screen='story';render();return;}
   if(act==='cpOpen'){cpModal(el.dataset.id);return;}
   if(act==='cpBack'){openDetail(el.dataset.id);return;}
-  if(act==='packs'){ST.screen='pack';ST.pk={taps:0,tier:0,busy:false};render();return;}
+  if(act==='packs'){ST.screen='pack';ST.pk=pkLoad();render();return;}
   if(act==='packTap'){packTap();return;}
-  if(act==='packNext'){ST.pk={taps:0,tier:0,busy:false};render();return;}
+  if(act==='packNext'){ST.pk=pkLoad();render();return;}
   if(act==='track'){ST.screen='track';render();return;}
   if(act==='shop'){ST.screen='shop';render();return;}
   if(act==='stab'){ST.stab=el.dataset.v;render();return;}
@@ -4705,8 +4705,10 @@ function trkPop(){
   const h=trkHTML();if(!h)return;
   showModal(`<h3>📈 Trilha de pontos</h3><p class="mt">Você alcançou novos marcos de pontos da conta e recebeu as recompensas:</p>${h}<button class="big" data-act="closeModal"><b>OK</b></button>`);
 }
+function pkLoad(){const p=ST.me,q=p&&p.pkS;return{taps:q?Math.max(0,Math.min(PF.PK_NEED,q.taps|0)):0,tier:q?Math.max(0,Math.min(3,q.tier|0)):0,busy:false};}
+function pkSave(s){const p=ST.me;if(!p)return;p.pkS={taps:s.taps,tier:s.tier};p.upd=PF.NOW();PF.save();}
 function packHTML(){
-  const p=ST.me,n=p.packs||0,s=ST.pk||(ST.pk={taps:0,tier:0});
+  const p=ST.me,n=p.packs||0,s=ST.pk||(ST.pk=pkLoad());
   const hdr=`<div class="hdr"><button class="ghost sm" data-act="home">‹ Menu</button><b>📦 Pacotes</b><span class="coins s">🪙 ${p.coins}</span></div>`;
   if(n<=0)return `<div class="draft packscr">${hdr}<div class="pkempty"><img class="pkimg t0 dim" src="${SKIMG.pack}" alt=""><p class="hint c">Você não tem pacotes agora.</p><p class="hint c">Você ganha <b>1 pacote por dia</b> (volte amanhã!) e mais na <b>trilha de pontos</b>.</p><div class="btns"><button class="ghost" data-act="track">📈 Ver trilha de pontos</button></div></div></div>`;
   return `<div class="draft packscr">${hdr}
@@ -4738,6 +4740,7 @@ async function packTap(){
     document.querySelectorAll('#pkTiers span').forEach((e,i)=>e.classList.toggle('on',i===s.tier));
     const h=document.getElementById('pkHint');if(h)h.innerHTML=`🍀 <b>Sorte!</b> O pacote evoluiu para <b>${PK_NAMES[s.tier]}</b>!`;
   }
+  pkSave(s);
   if(s.taps<PF.PK_NEED){
     if(!evo){const h=document.getElementById('pkHint');if(h){const l=PF.PK_NEED-s.taps;h.innerHTML=l===1?'Mais <b>1</b> toque…':`Faltam <b>${l}</b> toques…`;}}
     return;
