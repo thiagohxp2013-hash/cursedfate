@@ -2343,7 +2343,7 @@ function cfgHTML(){
   return `<h3>⚙️ Configurações</h3><div class="cfg"><label>🎵 Volume da música: <b id="volTxt">${Math.round(ST.vol*100)}%</b></label><input type="range" id="volRange" min="0" max="100" step="5" value="${Math.round(ST.vol*100)}" class="vol">
   <label>Animações de ataque e dados</label><div class="segs">${sg('anim','1','Ligadas',ST.anim)}${sg('anim','0','Desligadas (rápido)',!ST.anim)}</div></div>
   <button class="big" data-act="codeOpen"><b>🎟️ Código</b><small>Resgate recompensas com um código de uso único</small></button>
-  <p class="hint">Quem começa é sorteado (50/50) em todos os modos, menos no Personalizado, onde você escolhe.</p><button class="ghost" data-act="mclose">Fechar</button>`;
+  <button class="ghost" data-act="mclose">Fechar</button>`;
 }
 function rulesHTML(){
   return `<h3>Regras (resumo)</h3><div class="rules">
