@@ -419,6 +419,15 @@ img[src^="data:image/webp"]{background:linear-gradient(160deg,#ecdcf7,#d6b3ea)}
 .mis.galock{opacity:.55;filter:grayscale(.5)}
 .gach{display:flex;align-items:center;gap:10px;margin:14px 0 6px;padding:8px;border-radius:12px;background:#2a1b4a;border:1px solid #c9b3ff55}
 .gach img{height:46px}.gach b{display:block}.gach small{opacity:.8}
+
+/* filtro de cartas e ranking por personagem */
+.flt{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 8px}
+.flt input{grid-column:1/-1;padding:8px 12px}
+.flt select,.rkch select{font:inherit;color:#fff;background:#12091f;border:2px solid #5a3a90;border-radius:10px;padding:8px 10px;width:100%}
+.rktabs{margin:6px 0 10px}
+.rkch{display:flex;align-items:center;gap:12px;margin:6px 0 10px}.rkch img{width:56px;height:56px;border-radius:12px;object-fit:cover;background:#d9c2f5}
+.rkch small{display:block;opacity:.75;margin-bottom:3px}.rkch>div{flex:1}
+@media (min-width:900px){.draft.dg>.flt{grid-column:1;grid-row:3}.draft.dg>.grid{grid-row:4/span 12}.flt{grid-template-columns:2fr 1fr 1fr}.flt input{grid-column:auto}}
 </style></head>
 <body><script src="js/neutralino.js"></script><div id="app"></div><div id="modal"></div>
 <script>// Cursed Fate — motor do jogo (geradores: o mesmo código roda para IA, simulação e jogador humano)
@@ -2179,6 +2188,35 @@ function libTile(id,o){
   o=o||{};const v=DATA[id].v;
   return `<div class="lib ${o.cls||''}" data-act="${o.act||'openCard'}" data-id="${id}"><img src="${img(id)}" alt=""><div class="nm">${esc(nm(id))}</div><div class="mini">❤️${v[0]} ⚔️${v[1]} 🏹${v[2]} ✨${v[3]} ☠️${v[4]} 🛡️${v[5]}</div>${o.tag?`<div class="tag ${o.tagc||''}">${o.tag}</div>`:''}<button class="info" data-act="info" data-id="${id}">ⓘ</button></div>`;
 }
+// ---------- filtro de cartas (Cartas, Draft e Personalizado)
+ST.flt={q:'',sort:'def',show:'all'};
+const FLT_SORT=[['def','Ordem padrão'],['pts','Meus pontos'],['nome','Nome (A–Z)'],['vida','❤️ Vida'],['atq','⚔️ Ataque'],['dist','🏹 Distância'],['mag','✨ Magia'],['mald','☠️ Maldição'],['res','🛡️ Resistência']];
+const FLT_IDX={vida:0,atq:1,dist:2,mag:3,mald:4,res:5};
+function fltNorm(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+function fltIds(ids,extra){
+  const F=ST.flt,q=fltNorm(F.q).trim();let r=ids.filter(id=>{
+    if(q&&!fltNorm(nm(id)).includes(q)&&!fltNorm(DATA[id].ab||'').includes(q))return false;
+    const own=PF.hasCard(ST.me,id);
+    if(F.show==='own'&&!own)return false;if(F.show==='lock'&&own)return false;
+    if(extra&&!extra(id,F.show))return false;return true;});
+  if(F.sort==='pts')r.sort((a,b)=>PF.cpOf(ST.me,b)-PF.cpOf(ST.me,a));
+  else if(F.sort==='nome')r.sort((a,b)=>nm(a).localeCompare(nm(b)));
+  else if(FLT_IDX[F.sort]!==undefined){const k=FLT_IDX[F.sort];r.sort((a,b)=>DATA[b].v[k]-DATA[a].v[k]);}
+  return r;
+}
+function fltBar(showFree){
+  const F=ST.flt,sh=[['all','Todas'],['own','Liberadas'],['lock','Bloqueadas']];if(showFree)sh.push(['free','Livres']);
+  return `<div class="flt"><input id="fltQ" type="search" placeholder="🔎 Buscar carta" value="${esc(F.q)}" autocomplete="off" maxlength="30"><select id="fltS">${FLT_SORT.map(x=>`<option value="${x[0]}" ${F.sort===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select><select id="fltF">${sh.map(x=>`<option value="${x[0]}" ${F.show===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></div>`;
+}
+function fltRefresh(){
+  const g=document.querySelector('.draft .grid');if(!g)return;
+  if(ST.screen==='lib')g.innerHTML=libGrid();else if(ST.screen==='draft')g.innerHTML=draftGrid();else if(ST.screen==='custom')g.innerHTML=customGrid();else if(ST.screen==='ffa')g.innerHTML=ffaGrid();else if(ST.screen==='mdraft')g.innerHTML=mdGrid();
+}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='fltQ'){ST.flt.q=e.target.value;fltRefresh();}});
+document.addEventListener('change',e=>{const t=e.target;if(!t)return;
+  if(t.id==='fltS'){ST.flt.sort=t.value;fltRefresh();}
+  else if(t.id==='fltF'){ST.flt.show=t.value;fltRefresh();}
+  else if(t.id==='rkChar'){ST.rk.char=t.value;render();}});
 function skinPick(id){
   if(ST.screen!=='lib')return '';const sks=PF.skinsOf(id).filter(s=>!s.hide||s.ga||s.gold||ST.me.skins.includes(s.id)).sort((a,b)=>(b.gold?1:0)-(a.gold?1:0));if(!sks.length)return '';const cur=PF.skinOf(ST.me,id);
   return `<div class="skpick"><b>🎨 Skins</b><div class="skrow"><button class="sk ${!cur?'on':''}" data-act="eqSkin" data-card="${id}" data-skin=""><img src="${IMG[id]}" alt=""><small>Original</small></button>${sks.map(s=>ST.me.skins.includes(s.id)?`<button class="sk ${cur===s.id?'on':''}" data-act="eqSkin" data-card="${id}" data-skin="${s.id}"><img src="${SKIMG[s.id]}" alt=""><small>${esc(s.name)}</small></button>`:`<button class="sk lock" data-act="noop"><img src="${SKIMG[s.id]}" alt=""><small>${esc(s.name)}</small><i>🔒 ${s.gold?'100 pts':(s.price?'Loja':(s.ga?'Evento':'Campanha'))}</i></button>`).join('')}</div></div>`;
@@ -2233,7 +2271,7 @@ function banEnforce(){
   ST.banShown=true;return true;
 }
 function render(){if(banEnforce())return;const _fx=document.getElementById('fx');if(_fx&&ST.screen!=='battle')_fx.innerHTML='';
-  const a=$('#app');const sy=window.scrollY,pv=ST.prevScreen;ST.prevScreen=ST.screen;
+  const a=$('#app');const sy=window.scrollY,pv=ST.prevScreen;ST.prevScreen=ST.screen;if(pv!==ST.screen)ST.flt={q:'',sort:'def',show:'all'};
   if(ST.screen==='home')a.innerHTML=homeHTML();
   else if(ST.screen==='draft')a.innerHTML=draftHTML();
   else if(ST.screen==='custom')a.innerHTML=customHTML();
@@ -2358,6 +2396,15 @@ function rulesHTML(){
   <p><b>VS Múltiplo:</b> 3 ou 4 jogadores contra bots. Em todos contra todos, cada turno você escolhe qualquer carta inimiga viva; em 2 times, você joga ao lado de um aliado e a dupla que sobrar vence. Os pontos dependem do lugar: o 1º ganha, o último perde mais, e cartas veteranas ganham menos e perdem mais.</p></div><button class="big" data-act="tutor"><b>🐢 Tutorial com o Tartarugo Velho</b></button><button class="ghost" data-act="mclose">Fechar</button>`;
 }
 function nameOf(s){return ST.names[s];}
+function draftGrid(){
+  const d=ST.draft,order=solo()?[ST.seat,1-ST.seat]:[0,1];
+  const isTk=id=>{const i=IDS.indexOf(id);return d.t[0].includes(i)||d.t[1].includes(i);};
+  const ids=fltIds(IDS,(id,show)=>{const i=IDS.indexOf(id);if(d.all&&!d.all.includes(i)&&!isTk(id))return false;return show!=='free'||!isTk(id);});
+  const h=ids.map(id=>{const i=IDS.indexOf(id);
+    const taken=d.t[0].includes(i)?0:(d.t[1].includes(i)?1:-1);
+    return libTile(id,{cls:taken>=0?'taken':'',tag:taken>=0?nameOf(taken):'',tagc:taken===order[0]?'me':'ai'});}).join('');
+  return h||'<p class="hint" style="grid-column:1/-1">Nenhuma carta encontrada.</p>';
+}
 function draftHTML(){
   const d=ST.draft;
   const slot=(seat)=>[0,1,2].map(i=>{const id=d.t[seat][i];return id!==undefined?`<div class="slot f"><img src="${img(IDS[id],seat)}"><small>${esc(nm(IDS[id]))}</small></div>`:'<div class="slot"></div>';}).join('');
@@ -2369,33 +2416,37 @@ function draftHTML(){
   else if(ST.mode==='ai')status=d.turnSeat===ST.seat?'Sua vez de escolher':'A IA está escolhendo…';
   else if(ST.mode==='local')status=`Vez de ${nameOf(d.turnSeat)}`;
   else status=`${nameOf(d.turnSeat)} escolhendo…`;
-  const grid=IDS.map((id,i)=>{
-    const taken=d.t[0].includes(i)?0:(d.t[1].includes(i)?1:-1);
-    const lock=taken<0&&d.all&&!d.all.includes(i);
-    if(lock)return '';
-    return libTile(id,{cls:taken>=0?'taken':'',tag:taken>=0?nameOf(taken):'',tagc:taken===order[0]?'me':'ai'});
-  }).join('');
+  const grid=draftGrid();
   const mini=p=>p?`<span class="mini">${PF.avatarHTML(p,26,img)}<b>${esc(p.name)}</b></span>`:'';
   return `<div class="draft dg"><div class="hdr"><b>Draft — ${status}</b></div>
    ${ST.prof[0]?`<div class="dstrip">${mini(ST.prof[order[0]])}<em>vs</em>${mini(ST.prof[order[1]])}</div>`:''}
    <div class="teams">${order.map(s=>`<div><small>${esc(nameOf(s))} ${s===0?'(1º)':'(2º)'}</small><div class="slots">${slot(s)}</div></div>`).join('')}</div>
-   <div class="grid">${grid}</div></div>`;
+   ${fltBar(true)}<div class="grid">${grid}</div></div>`;
 }
 function customNames(){return ST.mode==='ai'?['Seu time','Time da IA']:(ST.mode==='local'?['Time do Jogador 1','Time do Jogador 2']:['Time da IA 1','Time da IA 2']);}
+function customGrid(){
+  const c=ST.custom;
+  const tg=id=>(c.me.includes(id)&&c.ai.includes(id))?'Ambos':(c.me.includes(id)?(ST.mode==='ai'?'Você':'Time 1'):(c.ai.includes(id)?(ST.mode==='ai'?'IA':'Time 2'):''));
+  const h=fltIds(IDS,(id,show)=>show!=='free'||!(c.me.includes(id)||c.ai.includes(id))).map(id=>{const lk=!isOwn(id);return libTile(id,{act:lk?'openCard':'toggleCard',cls:lk?'taken locked':((c.me.includes(id)||c.ai.includes(id))?'taken':''),tag:lk?'🔒 Bloqueada':tg(id),tagc:c.me.includes(id)?'me':'ai'});}).join('');
+  return h||'<p class="hint" style="grid-column:1/-1">Nenhuma carta encontrada.</p>';
+}
 function customHTML(){
   const c=ST.custom;const cn=customNames();
   const slots=(side)=>[0,1,2].map(i=>{const id=c[side][i];return id?`<div class="slot f ${c.side===side?'act':''}" data-act="side" data-side="${side}"><img src="${img(id,side==='me'?undefined:-2)}"><small>${esc(nm(id))}</small></div>`:`<div class="slot ${c.side===side?'act':''}" data-act="side" data-side="${side}"></div>`;}).join('');
   const tg=id=>(c.me.includes(id)&&c.ai.includes(id))?'Ambos':(c.me.includes(id)?(ST.mode==='ai'?'Você':'Time 1'):(c.ai.includes(id)?(ST.mode==='ai'?'IA':'Time 2'):''));
-  const grid=IDS.map(id=>{const lk=!isOwn(id);return libTile(id,{act:lk?'openCard':'toggleCard',cls:lk?'taken locked':((c.me.includes(id)||c.ai.includes(id))?'taken':''),tag:lk?'🔒 Bloqueada':tg(id),tagc:c.me.includes(id)?'me':'ai'});}).join('');
   const ok=c.me.length===3&&c.ai.length===3;
   return `<div class="draft dg"><div class="hdr"><button class="ghost sm" data-act="home">‹ Menu</button><b>Personalizado</b></div>
    <div class="teams"><div><small>${cn[0]} (toque para editar)</small><div class="slots">${slots('me')}</div></div><div><small>${cn[1]}</small><div class="slots">${slots('ai')}</div></div></div>
    <div class="hint">Escolhendo para: <b>${c.side==='me'?cn[0]:cn[1]}</b>. Toque numa carta para adicionar ou remover.${ST.mode!=='ai'?' O time 1 ataca primeiro.':''}</div>
-   ${ST.mode==='ai'?`<div class="cfg"><label>Quem joga primeiro</label><div class="segs"><button class="seg ${ST.first==='player'?'on':''}" data-act="set" data-k="first" data-v="player">Eu</button><button class="seg ${ST.first==='ai'?'on':''}" data-act="set" data-k="first" data-v="ai">IA</button><button class="seg ${ST.first==='rand'?'on':''}" data-act="set" data-k="first" data-v="rand">Sorteio</button></div></div>`:''}<div class="grid">${grid}</div>
+   ${ST.mode==='ai'?`<div class="cfg"><label>Quem joga primeiro</label><div class="segs"><button class="seg ${ST.first==='player'?'on':''}" data-act="set" data-k="first" data-v="player">Eu</button><button class="seg ${ST.first==='ai'?'on':''}" data-act="set" data-k="first" data-v="ai">IA</button><button class="seg ${ST.first==='rand'?'on':''}" data-act="set" data-k="first" data-v="rand">Sorteio</button></div></div>`:''}${fltBar(true)}<div class="grid">${customGrid()}</div>
    <div class="cta"><button class="big ${ok?'':'off'}" data-act="startCustomGame">${ok?'Começar batalha':'Escolha 3 cartas de cada lado'}</button></div></div>`;
 }
+function libGrid(){
+  const TOP=PF.MARKS[PF.MARKS.length-1][0],l=fltIds(IDS).map(id=>{const n=PF.cpOf(ST.me,id);const lk=!PF.hasCard(ST.me,id);return libTile(id,{cls:lk?'locked':'',tag:lk?'🔒 '+PF.cardHow(id):'⭐ '+n+' pts',tagc:n>=TOP?'mx':''});}).join('');
+  return l||'<p class="hint" style="grid-column:1/-1">Nenhuma carta encontrada.</p>';
+}
 function libHTML(){
-  return `<div class="draft lg"><div class="hdr"><button class="ghost sm" data-act="home">‹ Menu</button><b>Cartas</b></div><div class="grid">${IDS.map(id=>{const n=PF.mastOf(ST.me,id),M=PF.MAXM;const lk=!PF.hasCard(ST.me,id);return libTile(id,{cls:lk?'locked':'',tag:lk?'🔒 '+PF.cardHow(id):'🏅 '+Math.min(n,M)+'/'+M,tagc:n>=M?'mx':''});}).join('')}</div></div>`;
+  return `<div class="draft lg"><div class="hdr"><button class="ghost sm" data-act="home">‹ Menu</button><b>Cartas</b></div>${fltBar()}<div class="grid">${libGrid()}</div></div>`;
 }
 // ---------- modos
 function applySeat(seat){
@@ -2484,14 +2535,14 @@ function startFFA(cfg){
   ST.prof=Array.from({length:N},(_,i)=>i).map(i=>i===ST.seat?ST.me:PF.aiProfile('adv'));ST.names=ST.prof.map((p,i)=>i===ST.seat?'Você':p.name);
   ST.ffa={me:[]};ST.screen='ffa';render();
 }
+function ffaGrid(){const c=ST.ffa;return fltIds(IDS.filter(isOwn),(id,show)=>show!=='free'||!c.me.includes(id)).map(id=>libTile(id,{act:'ffaToggle',cls:c.me.includes(id)?'taken':'',tag:c.me.includes(id)?'Você':'',tagc:'me'})).join('')||'<p class="hint" style="grid-column:1/-1">Nenhuma carta encontrada.</p>';}
 function ffaHTML(){
   const c=ST.ffa;const slots=[0,1,2].map(i=>{const id=c.me[i];return id?`<div class="slot f"><img src="${img(id)}"><small>${esc(nm(id))}</small></div>`:`<div class="slot act"></div>`;}).join('');
-  const grid=IDS.filter(isOwn).map(id=>libTile(id,{act:'ffaToggle',cls:c.me.includes(id)?'taken':'',tag:c.me.includes(id)?'Você':'',tagc:'me'})).join('');
   const ok=c.me.length===3;
   return `<div class="draft dg"><div class="hdr"><button class="ghost sm" data-act="home">‹ Menu</button><b>VS Múltiplo</b></div>
    <div class="teams"><div><small>Seu time</small><div class="slots">${slots}</div></div></div>
    <div class="hint"><b>${mpName()}</b><br>Escolha 3 cartas suas. Os ${ST.mp.n-1} bots montam times com as cartas restantes.${ST.mp.team?' Seu aliado joga sozinho e não pode ser atacado por você. A dupla que sobrar vence.':' Último com carta viva vence.'}<br><small>${ST.mp.team?'Recompensa reduzida: vitória da dupla +2 pts por personagem e 20 🪙. Sem perda de pontos.':'Recompensa reduzida: 1º lugar +6 pts e 20 🪙, 2º +2 pts e 8 🪙. Sem perda de pontos.'}</small></div>
-   <div class="grid">${grid}</div>
+   ${fltBar(true)}<div class="grid">${ffaGrid()}</div>
    <div class="cta"><button class="big ${ok?'':'off'}" data-act="ffaGo">${ok?'Começar batalha':'Escolha 3 cartas'}</button></div></div>`;
 }
 function ffaGo(){
@@ -2508,15 +2559,16 @@ function ffaGo(){
 const MD_MODES=[{label:'2 jogadores',sub:'Um contra um',value:'2'},{label:'3 jogadores',sub:'Todos contra todos',value:'3'},{label:'4 jogadores',sub:'Todos contra todos',value:'4'},{label:'4 jogadores em times',sub:'2 contra 2: jogadores 1 e 3 contra 2 e 4',value:'t4'}];
 const mdCfg=v=>v==='3'?{n:3,team:false}:(v==='4'?{n:4,team:false}:(v==='t4'?{n:4,team:true}:{n:2,team:false}));
 function multiOrder(n){const o=[];for(let r=0;r<3;r++){const a=[...Array(n).keys()];o.push(...(r%2?a.reverse():a));}return o;}
+function mdGrid(){const d=ST.md,N=d.n;const taken=i=>{for(let s=0;s<N;s++)if(d.t[s].includes(i))return s;return -1;};
+  return fltIds(d.all.map(i=>IDS[i]),(id,show)=>show!=='free'||taken(IDS.indexOf(id))<0).map(id=>{const i=IDS.indexOf(id),tk=taken(i);return libTile(id,{act:'mdTap',cls:tk>=0?'taken':'',tag:tk>=0?nameOf(tk):'',tagc:tk===ST.seat?'me':'ai'});}).join('')||'<p class="hint" style="grid-column:1/-1">Nenhuma carta encontrada.</p>';}
 function mdHTML(){
   const d=ST.md,N=d.n;
   const slot=s=>[0,1,2].map(i=>{const x=d.t[s][i];return x!==undefined?`<div class="slot f"><img src="${img(IDS[x],s)}"><small>${esc(nm(IDS[x]))}</small></div>`:'<div class="slot"></div>';}).join('');
   let status;if(d.k>=d.order.length)status='Draft completo!';else if(ST.mode==='local')status=`Vez de ${esc(nameOf(d.turnSeat))}`;else status=d.turnSeat===ST.seat?'Sua vez de escolher':`${esc(nameOf(d.turnSeat))} escolhendo…`;
   const taken=i=>{for(let s=0;s<N;s++)if(d.t[s].includes(i))return s;return -1;};
-  const grid=d.all.map(i=>{const tk=taken(i);return libTile(IDS[i],{act:'mdTap',cls:tk>=0?'taken':'',tag:tk>=0?nameOf(tk):'',tagc:tk===ST.seat?'me':'ai'});}).join('');
   return `<div class="draft dg"><div class="hdr"><b>Draft — ${status}</b></div>
    <div class="mdteams">${Array.from({length:N},(_,s)=>`<div class="${s===d.turnSeat?'cur':''}"><small>${ST.mp.team&&s%2===0?'🔵 ':(ST.mp.team?'🔴 ':'')}${esc(nameOf(s))}</small><div class="slots">${slot(s)}</div></div>`).join('')}</div>
-   <div class="grid">${grid}</div></div>`;
+   ${fltBar(true)}<div class="grid">${mdGrid()}</div></div>`;
 }
 async function multiDraft(pool){
   const tok=ST.tok,N=ST.mp.n,order=multiOrder(N),on=ST.mode==='online';
@@ -2980,11 +3032,23 @@ function profileHTML(){
     <small class="hint">${PF.S.cloudOn?'☁️ Suas contas estão sincronizadas com a sua conta Claude.':'📱 Contas salvas neste navegador. Cada pessoa que entra recebe uma conta própria.'}</small></div></div>`;
 }
 
+ST.rk={tab:'tot',char:null};
 function rankHTML(){
   const lb=PF.leaderboard(),me=ST.me;
+  if(!ST.rk.char||!DATA[ST.rk.char])ST.rk.char=(me&&me.fav&&DATA[me.fav])?me.fav:IDS[0];
+  const tabs=`<div class="segs rktabs"><button class="seg ${ST.rk.tab==='tot'?'on':''}" data-act="rkTab" data-v="tot">🏆 Pontos totais</button><button class="seg ${ST.rk.tab==='char'?'on':''}" data-act="rkTab" data-v="char">🃏 Por personagem</button></div>`;
+  if(ST.rk.tab==='char'){
+    const c=ST.rk.char,pts=p=>p.cp&&typeof p.cp==='object'?(p.cp[c]||0):((p.mast&&p.mast[c])||0)*PF.CP_WIN;
+    const list=lb.map(p=>({p,n:pts(p)})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n);
+    const rows=list.map((x,i)=>{const p=x.p,isMe=!!p.isMe;return `<div class="lrow ${isMe?'me':''}" data-act="viewProf" data-id="${p.id}"><span class="pos">${i+1}</span>${PF.avatarHTML(p,42,img)}<div class="li"><b>${esc(p.name)}${isMe?' <em>você</em>':''}</b><small>${esc(PF.titleOf(p))}</small></div><div class="lp"><b>⭐ ${x.n}</b><small>${PF.rankOf(p.points).icon} ${p.points} pts</small></div></div>`;}).join('');
+    return `<div class="draft"><div class="hdr"><button class="ghost sm" data-act="home">‹ Menu</button><b>🏆 Ranking</b></div>${tabs}
+     <div class="rkch"><img src="${img(c)}" alt=""><div><small>Ranking do personagem</small><select id="rkChar">${IDS.slice().sort((a,b)=>nm(a).localeCompare(nm(b))).map(id=>`<option value="${id}" ${id===c?'selected':''}>${esc(nm(id))}</option>`).join('')}</select></div></div>
+     ${rows||'<p class="hint">Ninguém tem pontos com este personagem ainda.</p>'}
+     <p class="hint">⭐ pontos do jogador com ${esc(nm(c))}. ${window.CF_DB?'Considera os 200 jogadores com mais pontos totais.':''}</p></div>`;
+  }
   const rows=lb.map((p,i)=>{const rk=PF.rankOf(p.points);const isMe=!!p.isMe;
     return `<div class="lrow ${isMe?'me':''}" data-act="viewProf" data-id="${p.id}"><span class="pos">${i+1}</span>${PF.avatarHTML(p,42,img)}<div class="li"><b>${esc(p.name)}${isMe?' <em>você</em>':''}</b><small>${esc(PF.titleOf(p))}</small></div><div class="lp"><b>${p.points}</b><small>${rk.icon} ${rk.name}</small></div></div>`;}).join('');
-  return `<div class="draft"><div class="hdr"><button class="ghost sm" data-act="home">‹ Menu</button><b>🏆 Ranking</b></div>
+  return `<div class="draft"><div class="hdr"><button class="ghost sm" data-act="home">‹ Menu</button><b>🏆 Ranking</b></div>${tabs}
    <p class="hint">Toque num jogador para ver o perfil, o personagem favorito e os pontos de cada personagem.</p>${rows}
    ${window.CF_DB?(PF.S.boardOk?'<p class="hint">🌐 Ranking global: todos os jogadores que já ganharam pontos.</p>':'<p class="hint">⚠️ Sem conexão com o ranking global agora. Mostrando o último carregado.</p>'):'<p class="hint">O ranking reúne as contas deste aparelho e os rivais do Coliseu.</p>'}</div>`;
 }
@@ -3680,7 +3744,8 @@ document.addEventListener('click',async e=>{
   if(act==='onLeave'){await onlineLeave();ST.screen='online';render();return;}
   if(act==='onBack'){onlineBack();return;}
   if(act==='mfil'){ST[el.dataset.k]=el.dataset.v;render();return;}
-  if(act==='rank'){ST.screen='rank';render();PF.fetchBoard().then(()=>{if(ST.screen==='rank')render();});return;}
+  if(act==='rkTab'){ST.rk.tab=el.dataset.v;render();return;}
+  if(act==='rank'){ST.rk.tab='tot';ST.screen='rank';render();PF.fetchBoard().then(()=>{if(ST.screen==='rank')render();});return;}
   if(act==='perso'){ST.screen='perso';render();return;}
   if(act==='ctab'){ST.ctab=el.dataset.v;render();return;}
   if(act==='viewProf'){viewProf(el.dataset.id);return;}
