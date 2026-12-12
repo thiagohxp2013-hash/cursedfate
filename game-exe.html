@@ -2629,7 +2629,7 @@ async function flush(g){
     if(ev.t==='roll'){
       renderSnap(ev.snap);
       if(ST.anim)await lunge(ev);
-      await showDice(ev);ST.log.push(ev.txt);renderLog();
+      if(ST.anim)await showDice(ev);ST.log.push(ev.txt);renderLog();
     }else if(ev.t==='msg'){
       renderSnap(ev.snap);
       if(ev.txt){ST.log.push(ev.txt);renderLog();}
@@ -3762,7 +3762,11 @@ document.addEventListener('click',async e=>{
     T.attr=a;
     // remove mods que não valem para este atributo
     const valid=g.attackMods(T.c,a).map(m=>m.key);for(const k of Object.keys(T.mods))if(!valid.includes(k))delete T.mods[k];
-    T.stage='target';renderSnap(g.snap());return;}
+    T.stage='target';
+    // animações desligadas: se só existe um alvo possível, ataca direto (fora do tutorial)
+    if(!ST.anim&&!tutReq()&&!g.attackMods(T.c,T.attr).length){const sn=g.snap(),cand=[];sn.teams.forEach((tm,q)=>{if(q===ST.seat||(ST.mp&&ST.mp.team&&q%2===ST.seat%2))return;for(const c of tm)if(c.alive&&!(T.ban&&T.ban.uid===c.uid))cand.push(c);});
+      if(cand.length===1){const f=g.cardByUid(cand[0].uid);if(f){finishTurn({t:'atk',c:T.c,attr:T.attr,f,mods:T.mods});return;}}}
+    renderSnap(g.snap());return;}
   if(act==='mod'&&T){const k=el.dataset.key;T.mods[k]=!T.mods[k];if(T.mods[k]&&k==='furia')delete T.mods.furiapc;if(T.mods[k]&&k==='furiapc')delete T.mods.furia;renderSnap(g.snap());return;}
   if(act==='back'&&T){if(T.only){finishTurn(null);return;}T.stage='pick';T.c=null;T.attr=null;T.mods={};renderSnap(g.snap());return;}
   if(act==='backAttr'&&T){T.stage='attr';renderSnap(g.snap());return;}
