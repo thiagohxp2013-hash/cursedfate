@@ -1341,8 +1341,8 @@ const COIN={'Fácil':15,'Médio':30,'Difícil':50,'Lendária':150};
 const LEGACY={},SHOPITEMS=[];
 const SHOP_FRAMES={f_sakura:420,f_ghost:420,f_crystal:480,f_glitch:540,f_aurora:600,f_midas:720,f_storm:720,f_inferno:840,f_galaxy:840,f_dragon:960};
 Object.keys(SHOP_FRAMES).forEach(k=>SHOPITEMS.push(k));
-// Evento do Druida: vai até o fim de segunda 14/12 (00h de terça), a partir do lançamento da Atualização 12 (sáb 12/12/2026, 6h de Brasília = 09:00 UTC)
-const EARLY_T0=Date.UTC(2026,11,12,9,0,0),EARLY_MS=Date.UTC(2026,11,15,3,0,0)-EARLY_T0,EARLY=['m77','m78','m79','m80'];
+// Evento do Druida: vai até segunda 14/12 às 6h (Brasília), a partir do lançamento da Atualização 12 (sáb 12/12/2026, 6h de Brasília = 09:00 UTC)
+const EARLY_T0=Date.UTC(2026,11,12,9,0,0),EARLY_MS=Date.UTC(2026,11,14,9,0,0)-EARLY_T0,EARLY=['m77','m78','m79','m80'];
 MISSIONS.forEach(m=>{m.camp=CAMPAIGN[m.id]||null;m.coins=m.nocoin?0:((m.camp||m.skin)?60:(COIN[m.dif]||0));if(m.dif==='Fácil'&&m.reward.length>1){LEGACY[m.id]=m.reward.slice(1);m.reward=m.reward.slice(0,1);LEGACY[m.id].forEach(x=>SHOPITEMS.push(x));}});
 const PRICE={avatar:180,title:300,frame:600};
 function priceOf(id){return SHOP_FRAMES[id]||PRICE[kindOf(id)]||200;}
@@ -1872,7 +1872,7 @@ function fmtTime(m){m=Math.floor(+m||0);return m<60?m+' min':Math.floor(m/60)+' 
 function cardHow(id){
  if(CARD_PTS[id])return 'Alcance '+CARD_PTS[id]+' pontos';
  if(SHOP_CARDS[id])return 'Loja: '+SHOP_CARDS[id]+' moedas';
- if(id==='druida')return NOW()<EARLY_T0+EARLY_MS?'Evento do Druida: vença as 4 missões até segunda, 14/12':'Chega à loja em 15/12, às 6h';
+ if(id==='druida')return NOW()<EARLY_T0+EARLY_MS?'Evento do Druida: vença as 4 missões até segunda, 14/12, às 6h':'Chega à loja em 15/12, às 6h';
  for(const k in CAMPAIGN)if(CAMPAIGN[k]===id){const m=MISSIONS.find(x=>x.id===k);return 'Campanha: missão '+(m?m.name:k);}
  return '';
 }
@@ -2329,9 +2329,9 @@ const newsV=()=>'12d';
 function newsNew(){try{return localStorage.getItem('cf_news')!==newsV();}catch(e){return false;}}
 function newsHTML(){
   return `<div class="newsb"><h3>📰 Novidades</h3>
-  ${PF.NOW()<Date.UTC(2026,11,12,9,0,0)?`<div class="nw" style="border:1px solid #c9b3ff;border-radius:10px;padding:8px;margin:6px 0"><b>📅 Atualização 12 chega dia 12/12 às 6h</b><p>Horário de Brasília. 🌿 O <b>evento do Druida foi estendido</b>: começou no sábado, às 6h, e vai até o fim de segunda, 14/12. Vença as 4 missões do evento nesse prazo para ganhar o Druida antes de todo mundo. Na terça, 15/12, às 6h ele chega à loja por 800 moedas.</p></div>`:''}
+  ${PF.NOW()<Date.UTC(2026,11,12,9,0,0)?`<div class="nw" style="border:1px solid #c9b3ff;border-radius:10px;padding:8px;margin:6px 0"><b>📅 Atualização 12 chega dia 12/12 às 6h</b><p>Horário de Brasília. 🌿 O <b>evento do Druida foi estendido</b>: começou no sábado, às 6h, e vai até segunda, 14/12, às 6h. Vença as 4 missões do evento nesse prazo para ganhar o Druida antes de todo mundo. Na terça, 15/12, às 6h ele chega à loja por 800 moedas.</p></div>`:''}
   <h4 style="margin:10px 0 4px;color:#c9b3ff;font-size:14px">🆕 Atualização 12</h4>
-  <div class="nw"><b>🌿 Druida</b><p>Nova carta com a <b>Conexão Animal</b>: animais da equipe (🐾) causam +1 de dano. Evento de sábado (12/12) até o fim de segunda (14/12) e, a partir de terça, 15/12, às 6h, na loja por 800 moedas.</p></div>
+  <div class="nw"><b>🌿 Druida</b><p>Nova carta com a <b>Conexão Animal</b>: animais da equipe (🐾) causam +1 de dano. Evento de sábado (12/12, 6h) até segunda (14/12, 6h) e, a partir de terça, 15/12, às 6h, na loja por 800 moedas.</p></div>
   <div class="nw"><b>🦆 Missões com Tim e Pato e Druida</b><p>7 missões principais novas, entre elas <b>Bixos do Tim</b>, com títulos e ícones exclusivos. Várias missões antigas tiveram a dificuldade reclassificada pelo novo balanceamento.</p></div>
   <div class="nw"><b>🛒 Loja</b><p>Preços das cartas revistos: Guardi 1600, Leo 1500, Ella 1450, Princesa Tartaruga 1300, Tim e Pato 750, Atlas 650, Brobos 450, Edu 300 e Valentina 250.</p></div>
   <div class="nw"><b>🎨 Novas skins</b><p>Doutor Tim e Pato o Ornitorrinco, Guerreiro Esqueleto Real e <b>Tobias, o Cachorro</b> (Edu, 250 moedas).</p></div>
