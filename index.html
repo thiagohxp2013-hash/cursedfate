@@ -1394,6 +1394,23 @@ function equipSkin(p,card,sid){if(!p.skin)p.skin={};if(!sid)delete p.skin[card];
 function item(id){return AVATARS.find(x=>x.id===id)||FRAMES.find(x=>x.id===id)||TITLES.find(x=>x.id===id)||null;}
 function kindOf(id){return id[0]==='a'?'avatar':(id[0]==='f'?'frame':'title');}
 function itemName(id){const x=item(id);return x?x.name:id;}
+function itemLegit(id,points,cp){
+ const t=TRACK.find(x=>x[1]===id);if(t)return (points||0)>=t[0];
+ const mm=/^(a_c_|m_|f_c_|tx_)(.+)$/.exec(id);
+ if(mm&&IDS.includes(mm[2])&&cp&&typeof cp==='object'){const n={'a_c_':2,'m_':3,'f_c_':4,'tx_':6}[mm[1]];return (cp[mm[2]]||0)>=MARKS[n-1][0];}
+ return true;
+}
+// ordem das listas de personalização: disponíveis, trilha, missões, loja, por personagem, outros
+function itemSort(list){
+ const key=it=>{const id=it.id;
+  if(FREE.includes(id))return [0,0];
+  const t=TRACK.findIndex(x=>x[1]===id);if(t>=0)return [1,t];
+  const mi=MISSIONS.findIndex(m=>m.reward.includes(id));if(mi>=0)return [2,mi];
+  if(SHOPITEMS.includes(id)||SHOP_FRAMES[id])return [3,priceOf(id)||SHOP_FRAMES[id]||0];
+  const mm=/^(a_c_|m_|f_c_|tx_)(.+)$/.exec(id);if(mm&&IDS.includes(mm[2]))return [4,IDS.indexOf(mm[2])*10+({'a_c_':0,'m_':1,'f_c_':2,'tx_':3})[mm[1]]];
+  return [5,0];};
+ return list.map((it,i)=>({it,k:key(it),i})).sort((a,b)=>a.k[0]-b.k[0]||a.k[1]-b.k[1]||a.i-b.i).map(x=>x.it);
+}
 function itemHow(id){
  if(FREE.includes(id))return 'Já disponível';
  if(SHOPITEMS.includes(id))return 'Loja: '+priceOf(id)+' moedas';
@@ -1667,7 +1684,7 @@ function fix(p){
  if(typeof p.trkn!=='number'&&Array.isArray(p.unlocked)){p.trkn=0;checkTrack(p);p.upd=NOW();}
  if(!p.mig5){p.mig5=1;if((p.games||0)>0||(p.wins||0)>0||(p.points||0)>0){p.coins+=MIG_COINS;p.migc=MIG_COINS;p.upd=NOW();}}
  if(!p.mig3&&p.cpm){p.mig3=1;for(const g of GOLD)if((p.cpm[g[0]]||0)>=5&&!p.skins.includes('sk_g_'+g[0]))p.skins.push('sk_g_'+g[0]);p.upd=NOW();}
- if(!p.purge12){p.purge12=1;purgeItems(p);}
+ if(!p.purge12b){p.purge12b=1;purgeItems(p);}
  return p;
 }
 function hasCard(p,id){return !p||p.guest||!Array.isArray(p.cards)||p.cards.includes(id)||!!(CARD_PTS[id]&&(p.points||0)>=CARD_PTS[id]);}
@@ -1978,7 +1995,7 @@ function cleanRow(id,d){
  const n=v=>Math.max(0,Math.min(100000,Math.floor(+v||0)));
  const mast={};if(d.mast&&typeof d.mast==='object')for(const k of Object.keys(d.mast).slice(0,60)){if(IDS.includes(k))mast[k]=n(d.mast[k]);}
  let cp=null;if(d.cp&&typeof d.cp==='object'){cp={};for(const k of Object.keys(d.cp).slice(0,60)){if(IDS.includes(k))cp[k]=n(d.cp[k]);}}
- return{id,real:true,dv:/^[0-9a-f]{16}$/.test(d.dv)?d.dv:'',fp:/^[0-9a-f]{16}$/.test(d.fp)?d.fp:'',name:String(d.name||'Jogador').slice(0,24),avatar:item(d.avatar)?d.avatar:AVATARS[0].id,frame:FRAMES.some(f=>f.id===d.frame)?d.frame:'f_none',title:TITLES.some(t=>t.id===d.title)?d.title:'',points:n(d.points),wins:n(d.wins),losses:n(d.losses),best:n(d.best),fav:IDS.includes(d.fav)?d.fav:'',mast,cp,mis:Math.min(500,n(d.mis)),tp:n(d.tp),skin:(()=>{const m={};if(d.skin&&typeof d.skin==='object')for(const k of Object.keys(d.skin).slice(0,60)){const sd=skinData(d.skin[k]);if(sd&&sd.card===k)m[k]=sd.id;}return m;})(),cards:Array.isArray(d.cards)?d.cards.filter(c=>IDS.includes(c)).slice(0,80):null};
+ return{id,real:true,dv:/^[0-9a-f]{16}$/.test(d.dv)?d.dv:'',fp:/^[0-9a-f]{16}$/.test(d.fp)?d.fp:'',name:String(d.name||'Jogador').slice(0,24),avatar:item(d.avatar)&&itemLegit(d.avatar,n(d.points),cp)?d.avatar:AVATARS[0].id,frame:FRAMES.some(f=>f.id===d.frame)&&itemLegit(d.frame,n(d.points),cp)?d.frame:'f_none',title:TITLES.some(t=>t.id===d.title)&&itemLegit(d.title,n(d.points),cp)?d.title:'',points:n(d.points),wins:n(d.wins),losses:n(d.losses),best:n(d.best),fav:IDS.includes(d.fav)?d.fav:'',mast,cp,mis:Math.min(500,n(d.mis)),tp:n(d.tp),skin:(()=>{const m={};if(d.skin&&typeof d.skin==='object')for(const k of Object.keys(d.skin).slice(0,60)){const sd=skinData(d.skin[k]);if(sd&&sd.card===k)m[k]=sd.id;}return m;})(),cards:Array.isArray(d.cards)?d.cards.filter(c=>IDS.includes(c)).slice(0,80):null};
 }
 function leaderboard(){
  const loc=Object.values(S.accs).map(a=>Object.assign({},a,{local:true}));
@@ -2098,7 +2115,7 @@ function itemChip(id,img){
  if(id.startsWith('f_'))return `<div class="avatar ${id}" style="--s:34px"><span>🙂</span></div><span>Moldura ${esc(it.name)}</span>`;
  return `<span class="ttl">🏷️ ${esc(it.name)}</span>`;
 }
-return{GA_START,GA_END,gaOpen,gaLeft,gaList,gaDone,gaUnlocked,RANKS,MARK_COINS,frOf,frList,searchPlayers,inboxSend,friendRequest,friendAccept,friendRemove,setHide,pingOnline,fetchOnline,inboxPoll,addPlayMin,fmtTime,misDone,skinFor,skinMap,isAdm,admApply,admSend,admPoll,admLogout,syncClock,secDiag,NOW,banCheck,banStatus,banSend,banList,devKey,devFp,vsLevel,streakBonus,codeRead,codeInfo,redeemCode,codeHash,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,skinShop,skinShopLeft,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CARD_PTS,purgeItems,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,fetchBoard,pubQueue,MAXM,MARKS,CP_WIN,CP_LOSS,CP_LOSS2,CP_T2,cpOf,lossPer,MAXT,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,awardFFA,trkReward,takeTrk,winPer,syncPts,CP_WIN3,CP_T4,CP_LOSS3,CP_T3,dailyPack,pkOpen,PK_NEED,PK_EVO,PK_TAB,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
+return{itemSort,itemLegit,GA_START,GA_END,gaOpen,gaLeft,gaList,gaDone,gaUnlocked,RANKS,MARK_COINS,frOf,frList,searchPlayers,inboxSend,friendRequest,friendAccept,friendRemove,setHide,pingOnline,fetchOnline,inboxPoll,addPlayMin,fmtTime,misDone,skinFor,skinMap,isAdm,admApply,admSend,admPoll,admLogout,syncClock,secDiag,NOW,banCheck,banStatus,banSend,banList,devKey,devFp,vsLevel,streakBonus,codeRead,codeInfo,redeemCode,codeHash,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,skinShop,skinShopLeft,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CARD_PTS,purgeItems,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,fetchBoard,pubQueue,MAXM,MARKS,CP_WIN,CP_LOSS,CP_LOSS2,CP_T2,cpOf,lossPer,MAXT,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,awardFFA,trkReward,takeTrk,winPer,syncPts,CP_WIN3,CP_T4,CP_LOSS3,CP_T3,dailyPack,pkOpen,PK_NEED,PK_EVO,PK_TAB,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
 })();
 if(typeof module!=='undefined')module.exports=PF;
 </script>
@@ -2619,7 +2636,7 @@ window.addEventListener('error',ev=>{if(typeof ST!=='undefined'&&ST.mode==='onli
 window.addEventListener('unhandledrejection',ev=>{if(typeof ST!=='undefined'&&ST.mode==='online'){const r=ev.reason;showErr(String(r&&r.stack||r).slice(0,300));}});
 async function startBattle(t0,t1,seat){
   const df=DIFFS[ST.kind==='mission'?'adv':ST.diff];CF.LOOK.K=df.K;CF.LOOK.M=df.M;CF.LOOK.D=df.D;
-  ST.seat=seat;ST.teams=[t0,t1];ST.lastTeams=[t0,t1];ST.tok++;ST.recorded=false;const tok0=ST.tok;if(ST.mode==='ai'&&ST.kind==='draft'&&ST.me){ST.me.pend={t:(ST.lastTeams[ST.seat]||[]).slice(),at:Date.now()};PF.save();}
+  ST.seat=seat;ST.teams=[t0,t1];ST.lastTeams=[t0,t1];ST.tok++;ST.recorded=false;const tok0=ST.tok;if(ST.mode==='ai'&&ST.kind==='draft'&&ST.me){ST.me.pend={t:(ST.lastTeams[ST.seat]||[]).slice(),at:Date.now()};PF.save();}else if(ST.mode==='ffa'&&ST.multi&&ST.me&&ST.teams4){ST.me.pend={t:(ST.teams4[seat]||[]).slice(),at:Date.now(),ffa:{n:ST.mp.n,team:!!ST.mp.team}};PF.save();}
   ST.versus={t:ST.multi?ST.teams4:[t0,t1]};ST.game=null;closeModal();if(ST.kind!=='tutorial'){ST.screen='versus';render();}
   await new Promise(r=>{ST.versusRes=r;if(ST.kind==='tutorial')setTimeout(r,10);if(ST.mode==='aivai')setTimeout(()=>{if(ST.versusRes===r)r();},5500);});
   if(tok0!==ST.tok)return;ST.versusRes=null;
@@ -2681,7 +2698,7 @@ async function flush(g){
     if(ev.t==='roll'){
       renderSnap(ev.snap);
       if(ST.anim)await lunge(ev);
-      if(ST.anim)await showDice(ev);ST.log.push(ev.txt);renderLog();
+      if(!ST.fxOff)await showDice(ev);ST.log.push(ev.txt);renderLog();
     }else if(ev.t==='msg'){
       renderSnap(ev.snap);
       if(ev.txt){ST.log.push(ev.txt);renderLog();}
@@ -2914,6 +2931,7 @@ async function abilitiesMenu(){
 }
 // ---------- fim de jogo
 function endScreenFFA(g){
+  if(ST.me&&ST.me.pend){delete ST.me.pend;PF.save();}
   const seat=ST.seat;let place=null;
   const tm=ST.mp.team;
   if(g.winner!==null){if(tm)place=g.grp[g.winner]===g.grp[seat]?1:3;else{place=g.winner===seat?1:g.N-(g.elim||[]).indexOf(seat);if(place>g.N||place<1)place=g.N;}}
@@ -3003,7 +3021,7 @@ async function bkGo(mode){
 }
 function profileHTML(){
   const p=ST.me,rk=PF.rankOf(p.points);const tab=ST.ptab;
-  const list=tab==='avatar'?PF.AVATARS:(tab==='frame'?PF.FRAMES:PF.TITLES);
+  const list=PF.itemSort(tab==='avatar'?PF.AVATARS:(tab==='frame'?PF.FRAMES:PF.TITLES));
   const key=tab==='avatar'?'avatar':(tab==='frame'?'frame':'title');
   const cell=it=>{
     const has=PF.owned?false:false;const own=p.unlocked.includes(it.id);const sel=p[key]===it.id;
@@ -3074,7 +3092,7 @@ function favPicker(){
 }
 function persoHTML(){
   const p=ST.me,tab=ST.ctab||'avatar',M=PF.MAXM;
-  const list=tab==='avatar'?PF.AVATARS:(tab==='frame'?PF.FRAMES:(tab==='title'?PF.TITLES.filter(t=>!t.mast&&!t.maxt):PF.TITLES.filter(t=>t.mast||t.maxt)));
+  const list=PF.itemSort(tab==='avatar'?PF.AVATARS:(tab==='frame'?PF.FRAMES:(tab==='title'?PF.TITLES.filter(t=>!t.mast&&!t.maxt):PF.TITLES.filter(t=>t.mast||t.maxt))));
   const rows=list.map(it=>{
     const own=p.unlocked.includes(it.id);
     const vis=tab==='avatar'?PF.avatarHTML({avatar:it.id,frame:'f_none'},40,img):(tab==='frame'?`<div class="avatar ${it.id}" style="--s:40px"><span>🙂</span></div>`:`<div class="ttlbox sm">🏷️</div>`);
@@ -3803,10 +3821,10 @@ document.addEventListener('click',async e=>{
     const v=await askChoice({title:'Menu',options:[{label:'Ver regras',value:'r'},{label:'Desistir e voltar ao menu',value:'q'}],cancel:'Continuar'});
     if(v==='r')showModal(rulesHTML());else if(v==='q'){
       if(ST.kind==='tutorial'){endTutorial();return;}
-      const loss=ST.mode==='online'||(ST.mode==='ai'&&ST.kind==='draft'&&!ST.recorded&&!ST.over);
-      const ok=await askChoice({title:'Tem certeza que quer sair?',text:loss?'Sair no meio da partida conta como DERROTA.'+(ST.mode==='online'?' Seu oponente vence.':' Sua sequência de vitórias será zerada.'):'Você vai abandonar esta partida e voltar ao menu.',options:[{label:loss?'Sair e aceitar a derrota':'Sair da partida',value:true}],cancel:'Continuar jogando'});
+      const ffaLoss=ST.mode==='ffa'&&ST.multi&&!ST.recorded&&!ST.over;const loss=ST.mode==='online'||ffaLoss||(ST.mode==='ai'&&ST.kind==='draft'&&!ST.recorded&&!ST.over);
+      const ok=await askChoice({title:'Tem certeza que quer sair?',text:loss?(ffaLoss?'Sair no meio da partida do VS Múltiplo conta como ÚLTIMO LUGAR: suas cartas perdem pontos.':'Sair no meio da partida conta como DERROTA.'+(ST.mode==='online'?' Seu oponente vence.':' Sua sequência de vitórias será zerada.')):'Você vai abandonar esta partida e voltar ao menu.',options:[{label:loss?'Sair e aceitar a derrota':'Sair da partida',value:true}],cancel:'Continuar jogando'});
       if(!ok)return;
-      if(ST.mode==='online'){onlineForfeit();return;}if(ST.mode==='ai'&&ST.kind==='draft'&&!ST.recorded&&!ST.over){ST.recorded=true;delete ST.me.pend;PF.awardLoss(ST.me,ST.lastTeams&&ST.lastTeams[ST.seat]);PF.save();}ST.tok++;ST.game=null;ST.T=null;ST.over=false;ST.screen='home';ST.gen=null;ST.quit=true;render();}
+      if(ST.mode==='online'){onlineForfeit();return;}if(ffaLoss){ST.recorded=true;delete ST.me.pend;PF.awardFFA(ST.me,ST.teams4[ST.seat],ST.mp.team?3:ST.mp.n,ST.mp);PF.save();}if(ST.mode==='ai'&&ST.kind==='draft'&&!ST.recorded&&!ST.over){ST.recorded=true;delete ST.me.pend;PF.awardLoss(ST.me,ST.lastTeams&&ST.lastTeams[ST.seat]);PF.save();}ST.tok++;ST.game=null;ST.T=null;ST.over=false;ST.screen='home';ST.gen=null;ST.quit=true;render();}
     return;}
   // ações da batalha
   const T=ST.T;
@@ -3828,8 +3846,8 @@ document.addEventListener('click',async e=>{
     // remove mods que não valem para este atributo
     const valid=g.attackMods(T.c,a).map(m=>m.key);for(const k of Object.keys(T.mods))if(!valid.includes(k))delete T.mods[k];
     T.stage='target';
-    // animações desligadas: se só existe um alvo possível, ataca direto (fora do tutorial)
-    if(!ST.anim&&!tutReq()&&!g.attackMods(T.c,T.attr).length){const sn=g.snap(),cand=[];sn.teams.forEach((tm,q)=>{if(q===ST.seat||(ST.mp&&ST.mp.team&&q%2===ST.seat%2))return;for(const c of tm)if(c.alive&&!(T.ban&&T.ban.uid===c.uid))cand.push(c);});
+    // painel de efeitos escondido (📋✕): se só existe um alvo possível, ataca direto (fora do tutorial)
+    if(ST.fxOff&&!tutReq()&&!g.attackMods(T.c,T.attr).length){const sn=g.snap(),cand=[];sn.teams.forEach((tm,q)=>{if(q===ST.seat||(ST.mp&&ST.mp.team&&q%2===ST.seat%2))return;for(const c of tm)if(c.alive&&!(T.ban&&T.ban.uid===c.uid))cand.push(c);});
       if(cand.length===1){const f=g.cardByUid(cand[0].uid);if(f){finishTurn({t:'atk',c:T.c,attr:T.attr,f,mods:T.mods});return;}}}
     renderSnap(g.snap());return;}
   if(act==='mod'&&T){const k=el.dataset.key;T.mods[k]=!T.mods[k];if(T.mods[k]&&k==='furia')delete T.mods.furiapc;if(T.mods[k]&&k==='furiapc')delete T.mods.furia;renderSnap(g.snap());return;}
@@ -4110,8 +4128,8 @@ function initSocial(){
   setInterval(()=>{if(!document.hidden&&ST.me&&!ST.me.guest)PF.addPlayMin();},60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){friendsRefresh();socialCheck();}});
 }
-function settlePend(){const p=ST.me;if(!p||!p.pend)return null;const t=p.pend.t;delete p.pend;if(!t||!t.length){PF.save();return null;}const r=PF.awardLoss(p,t);PF.save();return r;}
-function pendNotice(n){const r=ST.pendMsg;if(!r)return;const m=$('#modal');if(m&&m.className.indexOf('on')>=0&&(n||0)<8){setTimeout(function(){pendNotice((n||0)+1);},1500);return;}ST.pendMsg=null;render();showModal(`<h3>⚠️ Partida abandonada</h3><p class="mt">Você saiu do jogo no meio de uma partida do VS. Sair no meio conta como <b>derrota</b>.</p>${r.lost?`<div class="gain" style="color:#e5646e">−${r.lost} pontos</div>`:''}<button class="big" data-act="mclose"><b>Ok</b></button>`);}
+function settlePend(){const p=ST.me;if(!p||!p.pend)return null;const t=p.pend.t,ff=p.pend.ffa;delete p.pend;if(!t||!t.length){PF.save();return null;}let r;if(ff){r=PF.awardFFA(p,t,ff.team?3:(ff.n||4),ff);r.lost=r.gain<0?-r.gain:0;r.ffa=true;}else r=PF.awardLoss(p,t);PF.save();return r;}
+function pendNotice(n){const r=ST.pendMsg;if(!r)return;const m=$('#modal');if(m&&m.className.indexOf('on')>=0&&(n||0)<8){setTimeout(function(){pendNotice((n||0)+1);},1500);return;}ST.pendMsg=null;render();showModal(`<h3>⚠️ Partida abandonada</h3><p class="mt">${r.ffa?'Você saiu do jogo no meio de uma partida do VS Múltiplo. Sair no meio conta como <b>último lugar</b>.':'Você saiu do jogo no meio de uma partida do VS. Sair no meio conta como <b>derrota</b>.'}</p>${r.lost?`<div class="gain" style="color:#e5646e">−${r.lost} pontos</div>`:''}<button class="big" data-act="mclose"><b>Ok</b></button>`);}
 function initApp(){
   PF.initMastery(CF.DATA);PF.loadLocal();ST.me=PF.me();render();ST.pendMsg=settlePend();setTimeout(pendNotice,1200);PF.pubQueue(true);
   if(PF.S.fresh){PF.S.fresh=false;setTimeout(()=>nameModal(true),400);}else if(ST.me&&ST.me.tut===1&&!ST.me.guest)setTimeout(startTutorial,700);
