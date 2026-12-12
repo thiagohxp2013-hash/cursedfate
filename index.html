@@ -430,6 +430,12 @@ img[src^="data:image/webp"]{background:linear-gradient(160deg,#ecdcf7,#d6b3ea)}
 @media (min-width:900px){.draft.dg>.flt{grid-column:1;grid-row:3}.draft.dg>.grid{grid-row:4/span 12}.flt{grid-template-columns:2fr 1fr 1fr}.flt input{grid-column:auto}}
 
 .prev em.bn{display:block;font-size:11px;font-style:normal;font-weight:800;color:#ffe08a;line-height:1.1}
+
+.dice em.pcr{color:#ffd166;text-shadow:0 0 10px #ff9f1c}
+.dice.pcg .box{border-color:#ffb703;animation:pcbox .7s ease-out}
+.pcflash{animation:pcpulse .7s ease-out}
+@keyframes pcbox{0%{transform:scale(.8) rotate(-4deg);box-shadow:0 0 0 #ffb70000}40%{transform:scale(1.12) rotate(3deg);box-shadow:0 0 40px #ffb703}100%{transform:scale(1) rotate(0);box-shadow:0 8px 30px #000c}}
+@keyframes pcpulse{0%{filter:none}30%{filter:sepia(1) saturate(4) hue-rotate(-12deg) brightness(1.25)}100%{filter:none}}
 </style></head>
 <body><div id="app"></div><div id="modal"></div>
 <script>// Cursed Fate — motor do jogo (geradores: o mesmo código roda para IA, simulação e jogador humano)
@@ -916,7 +922,7 @@ class Game{
   if(this.diceHook){const fr=this.diceHook(p,c,attr,f,r);if(fr>=2&&fr<=12){r=fr;r1=Math.floor(r/2);r2=r-r1;}}
   }
   if(forcePc){if(this.rec)this.msg(`${mods.ultima?'🏹':(mods.furiapc?'🗡️':(n==='brobos'&&attr==='mald'?'🎯':'🍀'))} Pequeno Crítico garantido: ${this.nm(c)} não rola os dados`,{uid:c.uid,kind:'buff',txt:'⭐'});}
-  else if(this.rec)this.emit({t:'roll',p,a:r1,b:r2,sum:r,u:c.uid,tu:f.uid,attr,txt:`🎲 ${this.nm(c)} rola ${r1}+${r2} = ${r}`});
+  else if(this.rec)this.emit({t:'roll',p,a:r1,b:r2,sum:r,pc:(n==='fazendeiro'&&r>=9&&r!==2),u:c.uid,tu:f.uid,attr,txt:`🎲 ${this.nm(c)} rola ${r1}+${r2} = ${r}`});
   const bomb=n==='arqueiro'&&c.arqUntil>=this.round();
   let cls;
   if(forcePc)cls='pc';
@@ -2733,14 +2739,15 @@ function floatAnim(a,ev){
 async function showDice(ev){
   const d=$('#dice');if(!d)return;
   const faces=['⚀','⚁','⚂','⚃','⚄','⚅'];
-  const s=ev.sum;let lab=s===2?'Falha crítica!':(s>=11?'Crítico!':'Normal');
-  if(!ST.anim){d.className='dice on quick';d.innerHTML=`<div class="box"><span>${faces[ev.a-1]}</span><span>${faces[ev.b-1]}</span><em class="${s===2?'bad':(s>=11?'good':'')}">${s} — ${lab}</em></div>`;await sleep(350);d.className='dice';return;}
+  const s=ev.sum;const pcr=!!ev.pc;let lab=s===2?'Falha crítica!':(pcr?'Pequeno Crítico!':(s>=11?'Crítico!':'Normal'));
+  if(!ST.anim){d.className='dice on quick';d.innerHTML=`<div class="box"><span>${faces[ev.a-1]}</span><span>${faces[ev.b-1]}</span><em class="${s===2?'bad':(pcr?'pcr':(s>=11?'good':''))}">${s} — ${lab}</em></div>`;await sleep(350);d.className='dice';return;}
   d.className='dice on';
   const rnd=()=>faces[Math.floor(Math.random()*6)];
   for(let i=0;i<9;i++){d.innerHTML=`<div class="box rolling"><span>${rnd()}</span><span>${rnd()}</span></div>`;await sleep(95);}
-  d.innerHTML=`<div class="box"><span class="land">${faces[ev.a-1]}</span><span class="land">${faces[ev.b-1]}</span><em class="${s===2?'bad':(s>=11?'good':'')}">${s} — ${lab}</em></div>`;
-  if(s>=11||s===2){const ap=$('#app');ap.classList.add(s===2?'quake':'flash');setTimeout(()=>ap.classList.remove('quake','flash'),600);}
-  await sleep(s>=11||s===2?1250:900);d.className='dice';
+  d.innerHTML=`<div class="box"><span class="land">${faces[ev.a-1]}</span><span class="land">${faces[ev.b-1]}</span><em class="${s===2?'bad':(pcr?'pcr':(s>=11?'good':''))}">${s} — ${lab}</em></div>`;
+  if(pcr){d.classList.add('pcg');const ap=$('#app');ap.classList.add('pcflash');setTimeout(()=>ap.classList.remove('pcflash'),700);}
+  else if(s>=11||s===2){const ap=$('#app');ap.classList.add(s===2?'quake':'flash');setTimeout(()=>ap.classList.remove('quake','flash'),600);}
+  await sleep(pcr?1100:(s>=11||s===2?1250:900));d.className='dice';
 }
 // ---------- renderização da batalha
 function renderBattle(){
