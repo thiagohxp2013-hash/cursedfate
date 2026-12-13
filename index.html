@@ -4477,7 +4477,7 @@ document.addEventListener('click',async e=>{
   if(act==='profile'){ST.screen='profile';render();return;}
   if(act==='missions'){ST.screen='missions';render();return;}
   if(act==='setlang'){try{localStorage.setItem('cf_lang',el.dataset.v);}catch(e){}if((window.CF_LANG||'pt')!==el.dataset.v)location.reload();return;}
-  if(act==='storyOpen'){if(!PF.isAdm(ST.me)){showModal('<h3>📖 Modo História</h3><p class="mt">Em breve!</p><button class="big" data-act="mclose"><b>Ok</b></button>');return;}ST.screen='story';render();if(ST.me&&!(ST.me.story&&ST.me.story.intro))introOpen();return;}
+  if(act==='storyOpen'){showModal('<h3>📖 Modo História</h3><p class="mt">Em breve!</p><button class="big" data-act="mclose"><b>Ok</b></button>');return;}
   if(act==='introOpen'){introOpen();return;}
   if(act==='storyGo'){const ch=PF.STORY.find(x=>x.id===el.dataset.id);if(!ch)return;const i=PF.STORY.indexOf(ch);if(i>PF.storyN(ST.me))return;comicOpen(ch,'pre');return;}
   if(act==='cmNext'){const c=ST.cm;if(!c)return;if(c.i<c.panels.length-1){c.i++;$('#modal').innerHTML=comicHTML();}else comicEnd(c.ch,c.phase);return;}
