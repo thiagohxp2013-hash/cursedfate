@@ -90,6 +90,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 #lobby{height:100%}#lobby header{padding:4px 10px}#lobby .mid{padding:2px 8px;overflow:hidden}#lobby nav button{padding:2px}#lobby nav i{font-size:20px}#lobby #hero{gap:1px}#lobby #hero img{max-height:28vh;min-height:0}#lobby #hero b{font-size:15px}#fsm{min-height:0}#lobby footer{padding:4px 8px}#event i{font-size:20px}#go{padding:5px 44px;font-size:22px}}
 @media (orientation:portrait){#lobby header h1{display:none}}
 .seat img.pi{width:26px;height:26px;border-radius:6px;object-fit:cover;margin-top:-20px;align-self:flex-end;margin-right:4px}.seat img.pi[src=""]{display:none}
+.by{margin:0!important}#cxby{display:block;margin:6px auto;font-size:16px;font-weight:800;text-align:center;padding:8px;border-radius:9px;border:3px solid #000;width:230px}.vc em{display:block;font-size:10px;font-style:normal;color:#9fd3ff;white-space:nowrap;overflow:hidden}
 </style></head><body>
 <canvas id="cv"></canvas>
 <div id="result"><h2 id="rt"></h2><p id="rs"></p><div id="rb"></div><div class="rbt"><button id="openbox" style="display:none">📦 ABRIR CAIXA</button><button id="again">JOGAR DE NOVO</button><button id="back">MENU</button></div></div>
@@ -1609,11 +1610,11 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+
 /* 1 lançamento novo por dia por jogador (neste aparelho) */
 const canPub=()=>{try{return localStorage.getItem('cfb-lastpub')!==today();}catch(e){return true;}},markPub=()=>{try{localStorage.setItem('cfb-lastpub',today());}catch(e){}};
 function pubNote(){const m=cxMeta[cxId]||{};if(m.imp||cxFromShare===cxId)return['','💾 Salvar'];if(m.pub)return['A versão lançada será atualizada.','💾 Salvar'];
- return canPub()?['Ao salvar ele é lançado: o nome e a imagem ficam visíveis para outros jogadores.','🚀 Salvar e lançar']:['Você já lançou um hoje. Ele fica salvo para você e pode ser lançado amanhã.','💾 Salvar'];}
+ return canPub()?['Ao salvar ele é lançado: nome, imagem e o seu nome'+(nick?' ('+nick+')':'')+' ficam visíveis para outros jogadores.','🚀 Salvar e lançar']:['Você já lançou um hoje. Ele fica salvo para você e pode ser lançado amanhã.','💾 Salvar'];}
 let cxFromShare=null,cxMeta={};try{cxMeta=JSON.parse(localStorage.getItem('cfb-meta'))||{};}catch(e){}
 const cxSaveMeta=()=>{try{localStorage.setItem('cfb-meta',JSON.stringify(cxMeta));}catch(e){}};
 const cxReady=id=>!!(cxAll[id]&&cxMeta[id]&&cxMeta[id].k===cxKey(cxUp(cxAll[id])));
-function cxCards(){for(const id of CX_IDS)if(cxAll[id])cxRegister(id,cxUp(cxAll[id]));}
+function cxCards(){for(const id of CX_IDS)if(cxAll[id]){cxRegister(id,cxUp(cxAll[id]));CH[id].by=(cxMeta[id]||{}).by||'';}}
 /* raridade do personagem criado: quanto mais peças e mecânicas, mais rara */
 function cxRarity(s){
  const parts=[[s.mods.length*1.5,s.mods.length+' movimento(s) no tiro'],[s.tipo!=='tiro'?1:0,'tipo de ataque diferente'],[s.n!==3||s.ang||s.gap?.5:0,'formato do tiro ajustado'],
@@ -1851,13 +1852,15 @@ let cxOk='',cxWork=null;
 function cxFinish(){
  if(cxKey(cxS)!==cxOk)return cxAnalyze();
  const old=cxMeta[cxId]||{},imp=old.imp||cxFromShare===cxId,pub=!imp&&(!!old.pub||canPub()),wait=!imp&&!pub;if(pub&&!old.pub)markPub();
- cxAll[cxId]=cxS;const ok=cxSave();cxMeta[cxId]={k:cxOk,r:cxRarity(cxS).r,imp,pub,uid:old.uid||rid(12)};cxSaveMeta();pick=cxId;cxCards();cxShut();cxClose();netPublish();partyRefresh();
+ /* o nome de quem lançou fica no personagem */
+ const typed=cxEl('cxby')?cxClean(cxEl('cxby').value,12):'';if(typed){nick=typed;lsSet('cfb-nick',nick);}const by=old.by||(pub?nick||'Jogador':'');
+ cxAll[cxId]=cxS;const ok=cxSave();cxMeta[cxId]={k:cxOk,r:cxRarity(cxS).r,imp,pub,by,uid:old.uid||rid(12)};cxSaveMeta();pick=cxId;cxCards();cxShut();cxClose();netPublish();partyRefresh();
  cxEl('fsm').textContent=ok?(wait?'Salvo. Limite de 1 lançamento por dia: lance amanhã pela ficha dele.':imp?'Personagem salvo. Toque em JOGAR.':'Lançado! Outros jogadores já podem ganhar nas caixas.'):'Criado, mas este navegador não deixou salvar.';
 }
 /* cartão final: passou, e qual é a raridade */
 function cxReveal(win,extra){const q=cxRarity(cxS),k=q.r;
  cxPop(`<b>✅ Equilibrado!</b><p>${win===null?'Já passou na análise.':'Venceu '+win+'% das partidas de teste.'}</p>${extra||''}<div class="reveal" style="${rarStyle(k)}"><small>RARIDADE</small><b>${RAR[k][0]}</b></div><p><small>${q.why.length?'Complexidade: '+q.why.join(', ')+'.':'Kit simples, direto ao ponto.'}</small></p>
- <p><small>${pubNote()[0]}</small></p><button class="btn go" data-s="save">${pubNote()[1]}</button><button class="btn" data-s="back">Voltar e mexer</button>`);}
+ <p><small>${pubNote()[0]}</small></p>${pubNote()[1].startsWith('🚀')&&!nick?'<input id="cxby" maxlength="12" placeholder="Seu nome (fica no personagem)">':''}<button class="btn go" data-s="save">${pubNote()[1]}</button><button class="btn" data-s="back">Voltar e mexer</button>`);}
 const cxBar=(title,txt)=>cxPop(`<b>${title}</b><p id="cxprog">${txt}</p><div class="prog"><i id="cxfill"></i></div><button class="btn" data-s="back">Cancelar</button>`);
 const cxStep=label=>(i,n)=>{const p=cxEl('cxprog'),f=cxEl('cxfill');if(p)p.textContent=label+' '+i+'/'+n;if(f)f.style.width=100*i/n+'%';};
 /* a análise usa o mesmo motor do jogo, então a prévia é montada de novo depois */
@@ -1963,12 +1966,12 @@ function menuRender(){
  $('count').textContent=l.filter(x=>owned(x[0])).length+'/'+l.length;$('boxbadge').textContent=boxes||'';$('boxbadge').style.display=boxes?'':'none';
  $('go').textContent=NET.role==='guest'?'AGUARDE':'JOGAR';
  if(window.cfbReady)headRender();
- $('grid').innerHTML=l.map(([k])=>{const c=CH[k],wait=isMine(k)&&!cxReady(k),r=rarOf(k),lk=!owned(k);return `<button class="bc${k===pick?' on':''}${wait?' wait':''}${lk?' lock':''}" data-k="${k}" style="${rarStyle(r)}"><em>${wait?'⚠️ Falta analisar':(lk?'🔒 ':'')+RAR[r][0]}</em><img src="${SRC[k]}" alt=""><b>${c.n}</b><small>${isMine(k)?'⭐ Criado':NET_RAR[k]?'🌐 Comunidade':c.r}</small></button>`;}).join('');
+ $('grid').innerHTML=l.map(([k])=>{const c=CH[k],wait=isMine(k)&&!cxReady(k),r=rarOf(k),lk=!owned(k);return `<button class="bc${k===pick?' on':''}${wait?' wait':''}${lk?' lock':''}" data-k="${k}" style="${rarStyle(r)}"><em>${wait?'⚠️ Falta analisar':(lk?'🔒 ':'')+RAR[r][0]}</em><img src="${SRC[k]}" alt=""><b>${c.n}</b><small>${c.by?'👤 '+c.by:isMine(k)?'⭐ Criado':NET_RAR[k]?'🌐 Comunidade':c.r}</small></button>`;}).join('');
 }
 function screenTo(name){for(const s of['lobby','brawlers','events','help','boxes','party','profile','road','cfg'])$(s).style.display=s===name?'flex':'none';$('detail').style.display='none';$('menu').scrollTop=0;if(name==='lobby')menuRender();}
 function showDetail(k){
  const c=CH[k],mine=isMine(k),wait=mine&&!cxReady(k),r=rarOf(k),hy=c.my?CX_HIPER[c.my.hiper][1]:HYP[k][0],lk=!owned(k),m=mine&&!wait&&cxMeta[k];
- $('detail').innerHTML=`<div style="${rarStyle(r)}"><button class="dx" data-d="x">✕</button><div class="art"><img src="${SRC[k]}" alt=""></div><h2>${c.n}</h2>${wait?'<span class="rar">⚠️ Falta analisar</span>':rarTag(r)}
+ $('detail').innerHTML=`<div style="${rarStyle(r)}"><button class="dx" data-d="x">✕</button><div class="art"><img src="${SRC[k]}" alt=""></div><h2>${c.n}</h2>${c.by?'<p class="by">👤 Criado por <b>'+c.by+'</b></p>':''}${wait?'<span class="rar">⚠️ Falta analisar</span>':rarTag(r)}
  <p class="stats">🏆 ${tro[k]||0} &nbsp; ❤️ ${c.hp} &nbsp; ⚔️ ${c.n_>1?c.n_+'×':''}${c.dmg}</p><p><b>Ataque e super</b><br>${c.d}</p><p><b>✚ ${GAD[k].n}</b>${GAD[k].d?'<br>'+GAD[k].d:''}</p><p><b>⚡ Hipercarga</b><br>${hy}</p>
  ${wait?'<button class="big" data-d="analyze">⚖️ Analisar agora</button>':lk?'<p class="stats">🔒 Ganhe nas caixas</p>':'<button class="big" data-d="pick">SELECIONAR</button>'}${mine?'<button class="sec" data-d="edit">✏️ Editar</button>':''}${m&&!m.pub&&!m.imp?' <button class="sec" data-d="launch">🚀 Lançar</button>':''}${m&&m.pub?'<p>🚀 Lançado: outros jogadores podem ganhar.</p>':''}${NET_RAR[k]?'<button class="sec" data-d="hide">🚫 Esconder</button>':''}</div>`;
  $('detail').dataset.k=k;$('detail').style.display='flex';$('detail').scrollTop=0;
@@ -1976,7 +1979,7 @@ function showDetail(k){
 $('grid').addEventListener('click',e=>{const b=e.target.closest('.bc');if(b)showDetail(b.dataset.k);});
 $('detail').addEventListener('click',e=>{const d=e.target.dataset.d,k=$('detail').dataset.k;if(e.target===$('detail')||d==='x'){$('detail').style.display='none';return;}
  if(d==='pick'){pick=k;$('fsm').textContent='';screenTo('lobby');partyRefresh();}
- if(d==='launch'){if(!canPub()){e.target.textContent='Só 1 por dia: tente amanhã';return;}markPub();cxMeta[k].uid=cxMeta[k].uid||rid(12);cxMeta[k].pub=true;cxSaveMeta();netPublish();showDetail(k);}
+ if(d==='launch'){if(!canPub()){e.target.textContent='Só 1 por dia: tente amanhã';return;}markPub();cxMeta[k].uid=cxMeta[k].uid||rid(12);cxMeta[k].pub=true;cxMeta[k].by=cxMeta[k].by||nick||'Jogador';CH[k].by=cxMeta[k].by;cxSaveMeta();netPublish();showDetail(k);}
  if(d==='hide'){netForget(k);$('detail').style.display='none';menuRender();}
  if(d==='edit'||d==='analyze'){$('detail').style.display='none';cxOpen(k);if(d==='analyze')cxAnalyze();}});
 $('hero').onclick=()=>showDetail(pick);
@@ -2013,7 +2016,7 @@ function openBox(){
  const b=$('boxart');if(b.classList.contains('shake')||!boxes||!locked().length)return;
  $('boxprize').innerHTML='';b.style.display='block';b.classList.add('shake');$('boxopen').disabled=true;
  setTimeout(()=>{b.classList.remove('shake');const r=rollBox();if(!r)return boxScreen();b.style.display='none';
-  if(r.got){const k=r.got,q=rarOf(k);$('boxprize').innerHTML=`<div class="prize" style="${rarStyle(q)}"><small>NOVO PERSONAGEM!</small><img src="${SRC[k]}" alt=""><b>${CH[k].n}</b>${rarTag(q)}<br><button data-k="${k}">Jogar com ele</button></div>`;}
+  if(r.got){const k=r.got,q=rarOf(k);$('boxprize').innerHTML=`<div class="prize" style="${rarStyle(q)}"><small>NOVO PERSONAGEM!</small><img src="${SRC[k]}" alt=""><b>${CH[k].n}</b>${CH[k].by?'<small>👤 por '+CH[k].by+'</small>':''}${rarTag(q)}<br><button data-k="${k}">Jogar com ele</button></div>`;}
   else $('boxprize').innerHTML='<div class="none">💨<br>Não veio personagem dessa vez.</div>';
   boxScreen();},900);
 }
@@ -2027,7 +2030,7 @@ showResult=function(win,title,sub){
 };
 /* ===== online: catálogo de personagens lançados + equipe de até 3 ===== */
 const NETCFG=Object.assign({mqtt:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],peer:{}},window.CF_NET||{});
-const VER=63,TOPIC='cursedfate-brawl/v1/chars/';
+const VER=64,TOPIC='cursedfate-brawl/v1/chars/';
 const rid=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(v=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[v%31]).join('');
 
 /* --- catálogo: um MQTT mínimo com mensagens retidas --- */
@@ -2052,8 +2055,11 @@ function mqOpen(url){
 }
 const netStatus=()=>{const e=$('netst');if(e)e.textContent=netSocks.size?'🌐 catálogo online':'📴 catálogo offline';};
 const myUids=()=>new Set(Object.values(cxMeta).map(m=>m.uid).filter(Boolean));
+/* o nome de quem lançou viaja junto do código: CF1.xxx~Nome */
+const withBy=(code,by)=>by?code+'~'+encodeURIComponent(by):code;
+const byOf=code=>{try{return cxClean(decodeURIComponent(String(code).split('~')[1]||''),12);}catch(e){return'';}};
 async function netAdd(uid,code){
- const s=await cxDecode(code),k='on_'+uid;cxRegister(k,s);CH[k].r='Da comunidade';CH_RAR[k]=undefined;NET_RAR[k]=cxRarity(s).r;
+ const s=await cxDecode(code),k='on_'+uid;cxRegister(k,s);CH[k].r='Da comunidade';CH[k].by=byOf(code);CH_RAR[k]=undefined;NET_RAR[k]=cxRarity(s).r;
 }
 async function netIn(uid,code){
  if(!/^[A-Z0-9]{8,16}$/.test(uid)||myUids().has(uid)||netDel.includes(uid))return;
@@ -2065,7 +2071,7 @@ let netT=0;const netRefresh=()=>{clearTimeout(netT);netT=setTimeout(()=>{if(stat
 /* (re)envia os meus lançados: o servidor público pode esquecer */
 async function netSync(ws){
  for(const uid of netDel)netPub(ws,uid,'');
- for(const id of CX_IDS){const m=cxMeta[id];if(m&&m.pub&&cxReady(id))netPub(ws,m.uid,await cxEncode(cxUp(cxAll[id])));}
+ for(const id of CX_IDS){const m=cxMeta[id];if(m&&m.pub&&cxReady(id)){if(!m.by&&nick){m.by=nick;cxSaveMeta();CH[id].by=m.by;}netPub(ws,m.uid,withBy(await cxEncode(cxUp(cxAll[id])),m.by));}}
 }
 function netPublish(){for(const ws of netSocks)netSync(ws);}
 function netRemove(uid){netDel.push(uid);netDel=netDel.slice(-50);lsSet('cfb-del',netDel);for(const ws of netSocks)netPub(ws,uid,'');}
@@ -2080,12 +2086,12 @@ const cast=o=>{for(const c of NET.conns)send(c,o);};
 const partyMsg=t=>{$('pmsg').textContent=t;};
 async function myInfo(){
  const custom=!BASE.includes(pick)&&!CH_RAR[pick];
- return{t:'me',v:VER,nick:cxClean(nick,12),icon:myIcon(),tro:total(),k:custom?null:pick,code:custom?await cxEncode(cxUp(Object.assign(JSON.parse(JSON.stringify(CH[pick].my)),{img:SRC[pick],pimg:PIMG[pick]?PIMG[pick].src:null}))):null};
+ return{t:'me',v:VER,nick:cxClean(nick,12),icon:myIcon(),tro:total(),k:custom?null:pick,code:custom?withBy(await cxEncode(cxUp(Object.assign(JSON.parse(JSON.stringify(CH[pick].my)),{img:SRC[pick],pimg:PIMG[pick]?PIMG[pick].src:null}))),CH[pick].by):null};
 }
 /* o personagem criado de cada jogador vira net0, net1 ou net2 em todos os celulares */
 async function seat(i,m){
  const p={nick:cxClean(m.nick,12)||'Jogador '+(i+1),k:m.k,code:null,icon:okIcon(m.icon),tro:Math.max(0,Math.min(1e6,m.tro|0))};
- if(m.code){const s=await cxDecode(m.code);cxRegister('net'+i,s);p.k='net'+i;p.code=m.code;}
+ if(m.code){const s=await cxDecode(m.code);cxRegister('net'+i,s);CH['net'+i].by=byOf(m.code);p.k='net'+i;p.code=m.code;}
  if(!CH[p.k]||p.k==='boneco')p.k='mago';return p;
 }
 function party(){
@@ -2125,7 +2131,7 @@ function hostRoom(){
    for(const u of U||[])if(u.net){if(u.net.slot===i+1)u.net=null,u.nick=null;else if(u.net.slot>i+1)u.net.slot--;}
    NET.conns.splice(i,1);NET.players.splice(i+1,1);
    /* reposiciona os personagens criados nas vagas */
-   NET.players.forEach((p,k)=>{if(p.code&&!NET.inGame&&p.k!=='net'+k)cxDecode(p.code).then(s=>{cxRegister('net'+k,s);p.k='net'+k;sendParty();});});sendParty();};
+   NET.players.forEach((p,k)=>{if(p.code&&!NET.inGame&&p.k!=='net'+k)cxDecode(p.code).then(s=>{cxRegister('net'+k,s);CH['net'+k].by=byOf(p.code);p.k='net'+k;sendParty();});});sendParty();};
   c.on('close',gone);c.on('iceStateChanged',s=>{if(s==='failed'||s==='closed')gone();});
  });
 }
@@ -2151,7 +2157,7 @@ async function guestMsg(m,code,fail){
  if(!NET.peer)return;
  if(m.t==='no')return fail(m.why);
  if(m.t==='party'){const first=!NET.role;NET.role='guest';NET.code=code;NET.slot=m.slot;
-  for(let i=0;i<m.players.length;i++)if(m.players[i].code){cxRegister('net'+i,await cxDecode(m.players[i].code));}
+  for(let i=0;i<m.players.length;i++)if(m.players[i].code){cxRegister('net'+i,await cxDecode(m.players[i].code));CH['net'+i].by=byOf(m.players[i].code);}
   NET.players=m.players;mode=m.mode;mapSel=m.map;if(first)screenTo('party');party();menuRender();partyMsg(first?'Pronto! Espere o dono tocar em JOGAR.':'');}
  if(m.t==='start'){NET.inGame=true;NET.slot=m.slot;NET.fresh=true;U=null;feed=[];dims(m.mode);mapId=m.mapId;WALLS=[];hedges=[];pets=[];shots=[];fx=[];bushes=new Set();state='wait';
   Object.assign(joy,{id:null,dx:0,dy:0});for(const k in btn)btn[k].id=null;shut();$('detail').style.display='none';$('menu').style.display='none';size();}
@@ -2431,7 +2437,7 @@ function showVS(){
  const combate=mode==='combate',base=total();
  const card=(u,i)=>{const hu=u===me?{nick:nick||'Você',icon:myIcon(),tro:base}:NET.players[i]&&NET.role&&!combate?NET.players[i]:null;
   const bot=Math.max(0,Math.round(base+((i*53)%37)-18));
-  return `<div class="vc${u===me?' eu':''}"><div class="vart" style="${rarStyle(rarOf(u.k)||'r')}"><img src="${SRC[u.k]}" alt=""></div><b>${u.c.n}</b><div class="vp"><img src="${hu?okIcon(hu.icon)||charIcon(u.k):charIcon(u.k)}" alt=""><span>${hu?safe(hu.nick):'Bot'}</span></div><small>🏆 ${hu?hu.tro|0:bot}</small></div>`;};
+  return `<div class="vc${u===me?' eu':''}"><div class="vart" style="${rarStyle(rarOf(u.k)||'r')}"><img src="${SRC[u.k]}" alt=""></div><b>${u.c.n}</b>${u.c.by?'<em>por '+u.c.by+'</em>':''}<div class="vp"><img src="${hu?okIcon(hu.icon)||charIcon(u.k):charIcon(u.k)}" alt=""><span>${hu?safe(hu.nick):'Bot'}</span></div><small>🏆 ${hu?hu.tro|0:bot}</small></div>`;};
  const team=t=>U.map((u,i)=>[u,i]).filter(x=>x[0].team===t).map(x=>card(...x)).join('');
  const ev=EV[mode]||EV.fut,title=ev[0]+' '+ev[1]+(mode==='fut'?' · '+MAPS[mapId].n:'');
  $('vs').className=combate?'solo':'';
