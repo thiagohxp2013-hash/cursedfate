@@ -213,7 +213,8 @@ function arenaHud(){
 }
 let pauseMsg='';
 /* ===== Impacto (Colt), Salamandra (Crow + Mr. P), Ella (Amber), Guardi Pedras (Frank) e Cresciboca (Spike) ===== */
-let thorns=[];
+let thorns=[],blooms=[];
+const BLOOM=190;
 const heal=(v,h)=>{h=Math.round(Math.min(v.poison?h*.6:h,v.max-v.hp));if(h>0){v.hp+=h;fx.push({t:'num',x:v.x,y:v.y-80,v:'+'+h,l:.7,m:.7,c:'#6f6'});}};
 const poison=(v,by)=>{if(!v.dead&&!(v.dash>0||v.jump||v.inv>0||v.burrow>0))v.poison={n:4,t:1,by};};
 const SKEL={n:'Esqueleto',sp:700,hp:2200,dmg:600,chg:1e9},TOMB={n:'Lápide',sp:0,hp:4500,chg:1e9};
@@ -246,9 +247,10 @@ function thornStep(dt){
   for(const v of foes(z.u))if(!v.jump&&Math.hypot(v.x-z.x,v.y-z.y)<200+R){damage(v,450,z.u,false);v.slow=Math.max(v.slow,.7);}
   for(const v of mates(z.u))if(!v.jump&&Math.hypot(v.x-z.x,v.y-z.y)<200+R)heal(v,450);}
  thorns=thorns.filter(z=>z.t>0);
+ for(const z of blooms){z.t-=dt;z.tick-=dt;if(z.tick>0)continue;z.tick=1;for(const v of mates(z.u))if(!v.jump&&dist(z,v)<BLOOM+R)heal(v,600);}
+ blooms=blooms.filter(z=>z.t>0);
 }
 function hop(u,a,d,land,T2=.55){const to={x:clamp(u.x+Math.cos(a)*d,R,W-R),y:clamp(u.y+Math.sin(a)*d,R,H-R)};walls(to,R);u.face=a;u.jump={x0:u.x,y0:u.y,x1:to.x,y1:to.y,t:0,T:T2,land};}
-const biteT=u=>foes(u).filter(v=>!v.pet&&!v.jump&&v.inv<=0&&dist(u,v)<190+R&&los(u,v)).sort((a,b)=>dist(u,a)-dist(u,b))[0];
 const zapAt=(u,a,d)=>{d=clamp(d||280,0,420);return{x:clamp(u.x+Math.cos(a)*d,0,W),y:clamp(u.y+Math.sin(a)*d,0,H)};};
 /* fogo contínuo da Ella: gasta a barra de munição aos poucos; de perto dói mais */
 function burstStep(u,dt){
@@ -317,7 +319,7 @@ function botFight(u,dt){
 }
 function unit(k,team,i){const c=k==='goblin'?GOB[0]:CH[k];return{form:0,sel:null,selT:0,kills:0,deaths:0,dealt:0,killer:null,k,c,team,i,x:0,y:0,hp:c.hp,max:c.hp,ammo:3,cd:0,sup:0,dead:0,stun:0,shell:0,burn:0,burnT:0,burnBy:null,dash:0,fuse:0,hurt:9,face:team?Math.PI/2:-Math.PI/2,flip:team?-1:1,aimT:0,strafe:1,think:0,mx:0,my:0,hit:[]};}
 function spawn(u){if(u.sel!=null){u.sel=null;u.sup=1;}u.q=[];u.out=false;u.jump=u.ram=u.kb=null;u.abs=u.absT=u.boost=0;u.gcd=u.gcd||0;u.x=W/2+[0,-120,120][u.i];u.y=u.team?FT-150:FB+150;u.inv=1.5;u.hp=u.max;u.dead=0;u.stun=u.shell=u.burn=u.dash=u.fuse=0;u.ammo=3;u.charge=null;u.healNext=false;u.slow=0;u.buff=0;u.life=0;u.rev=null;u.swing=null;u.spin=0;u.combo=0;u.bleed=0;u.mark=null;u.burrow=0;u.haste=0;u.regenN=0;u.sw=null;u.guard=0;u.mag=null;u.poison=u.slam=null;u.burst=0;u.boostNext=false;u.face=u.team?Math.PI/2:-Math.PI/2;u.reveal=0;u.gems=0;if(isArena(mode))u.y=u.team?2*T:H-2*T;if(mode==='combate'){u.x=u.sx;u.y=u.sy;walls(u,R);surface(u);}}
-function kickoff(){U.forEach(spawn);ball={x:mode!=='fut'?-999:W/2,y:mode!=='fut'?-999:H/2,vx:0,vy:0,own:null,no:null,noT:0};shots=[];fx=[];pets=[];feed.forEach(f=>f.t=Math.min(f.t,2.5));thorns=[];if(hedges.length){WALLS=WALLS.filter(w=>!w.hedge);hedges=[];navFor=-1;}pause=1.6;}
+function kickoff(){U.forEach(spawn);ball={x:mode!=='fut'?-999:W/2,y:mode!=='fut'?-999:H/2,vx:0,vy:0,own:null,no:null,noT:0};shots=[];fx=[];pets=[];feed.forEach(f=>f.t=Math.min(f.t,2.5));thorns=[];blooms=[];if(hedges.length){WALLS=WALLS.filter(w=>!w.hedge);hedges=[];navFor=-1;}pause=1.6;}
 function start(){
  if(mode==='combate'){const o=Object.keys(CH).filter(k=>k!==pick).sort(()=>Math.random()-.5).slice(0,9);
   dims('combate');WALLS=mkFight();hedges=[];navFor=-1;const sp=SPAWN.slice().sort(()=>Math.random()-.5);
@@ -519,12 +521,12 @@ function explode(x,y,r,dmg,u,burn,charge=false){
 
 /* acessórios */
 const GAD={mago:{n:'Gole Arcano',d:'cura e recarrega rápido por 3s'},princesa:{n:'Investida',d:'quebra caixas e avanço que empurra'},leo:{n:'Salto',d:'pula longe, por cima das paredes'},
- novato:{n:'Estrela Repulsora',d:'estrela que empurra'},valentina:{n:'Pulso Elétrico',d:'paralisa quem está perto por 1s'},hipo:{n:'Arremesso',d:'agarra quem está perto e joga para trás'},anjo:{n:'Vendaval',d:'rajada de vento que empurra e deixa lentos'},guerreiro:{n:'Segundo Fôlego',d:'recupera um pouco de vida 3 vezes'},arqueiro:{n:'Pulo Recuado',d:'salta para trás e ganha uma flecha'},coelho:{n:'Toca Maldita',d:'some na terra: ninguém o acerta e passa pelas paredes'},curildo:{n:'Sorte Grande',d:'cura aliados dentro da área da torre'},brobos:{n:'Gosma Vital',d:'a próxima bolha cura por inimigo acertado'},impacto:{n:'Curto-Circuito',d:'paralisa os inimigos numa área mirada'},salamandra:{n:'Bote',d:'pula; ao cair deixa lentos e envenenados'},ella:{n:'Anel de Fogo',d:'queima e empurra quem está perto'},guardi:{n:'Pedra Pesada',d:'próximo golpe vai mais longe e deixa lento'},cresciboca:{n:'Mordida',d:'morde quem está perto e se cura'},goblin:{n:'Bomba Improvisada',d:'empurra (Ataque), atrasa (Distância) ou queima (Magia)'},
+ novato:{n:'Estrela Repulsora',d:'estrela que empurra'},valentina:{n:'Pulso Elétrico',d:'paralisa quem está perto por 1s'},hipo:{n:'Arremesso',d:'agarra quem está perto e joga para trás'},anjo:{n:'Vendaval',d:'rajada de vento que empurra e deixa lentos'},guerreiro:{n:'Segundo Fôlego',d:'recupera um pouco de vida 3 vezes'},arqueiro:{n:'Pulo Recuado',d:'salta para trás e ganha uma flecha'},coelho:{n:'Toca Maldita',d:'some na terra: ninguém o acerta e passa pelas paredes'},curildo:{n:'Sorte Grande',d:'cura aliados dentro da área da torre'},brobos:{n:'Gosma Vital',d:'a próxima bolha cura por inimigo acertado'},impacto:{n:'Curto-Circuito',d:'paralisa os inimigos numa área mirada'},salamandra:{n:'Bote',d:'pula; ao cair deixa lentos e envenenados'},ella:{n:'Anel de Fogo',d:'queima e empurra quem está perto'},guardi:{n:'Pedra Pesada',d:'próximo golpe vai mais longe e deixa lento'},cresciboca:{n:'Flor de Cura',d:'planta uma flor que cura quem ficar perto'},goblin:{n:'Bomba Improvisada',d:'empurra (Ataque), atrasa (Distância) ou queima (Magia)'},
  mineiro:{n:'Picareta Veloz',d:'vai mais longe; se acertar: inimigo lento e Mineiro rápido'},tim:{n:'Penas de Ferro',d:'o Pato ganha um escudo temporário'},morte:{n:'Foice Giratória',d:'gira e fere todos em volta'}};
 function push(v,a,power){drop(v);v.q=[];v.kb={vx:Math.cos(a)*power,vy:Math.sin(a)*power,t:.22};}
 const GCD={mago:18,princesa:17,leo:17,novato:13,valentina:20,hipo:18,brobos:15,mineiro:13,tim:15,morte:15,curildo:15,coelho:16,guerreiro:16,arqueiro:14,anjo:15,impacto:17,salamandra:15,ella:15,guardi:14,cresciboca:14,goblin:14};
 const grabT=u=>foes(u).filter(v=>!v.pet&&!v.dead&&!v.jump&&!(v.burrow>0)&&v.inv<=0&&v.dash<=0&&dist(u,v)<130+R*2).sort((a,b)=>dist(u,a)-dist(u,b))[0];
-const canGad=u=>!((u.k==='hipo'&&!grabT(u))||u.regenN>0||u.burrow>0||u.swing||u.dead||u.stun>0||u.gcd>0||u.dash>0||u.fuse>0||u.jump||u.ram||u.kb||pause>0||ball.own===u||u.healNext||u.boostNext||u.slam||u.sel!=null||(u.k==='cresciboca'&&!biteT(u))||((u.k==='tim'||u.k==='curildo')&&!duckOf(u)));
+const canGad=u=>!((u.k==='hipo'&&!grabT(u))||u.regenN>0||u.burrow>0||u.swing||u.dead||u.stun>0||u.gcd>0||u.dash>0||u.fuse>0||u.jump||u.ram||u.kb||pause>0||ball.own===u||u.healNext||u.boostNext||u.slam||u.sel!=null||((u.k==='tim'||u.k==='curildo')&&!duckOf(u)));
 function gadget(u,a,d){
  if(!canGad(u))return;u.gcd=GCD[u.k];u.hurt=Math.min(u.hurt,1.5);const K=u.k;
  const ring=(r,c)=>fx.push({t:'boom',x:u.x,y:u.y,r,l:.45,m:.45,c});
@@ -545,7 +547,7 @@ function gadget(u,a,d){
  if(K==='salamandra')hop(u,a,clamp(d||300,100,330),()=>{fx.push({t:'boom',x:u.x,y:u.y,r:190,l:.5,m:.5,c:'#7dd84a'});for(const v of foes(u))if(!v.jump&&dist(u,v)<190+R){poison(v,u);v.slow=2.5;}},.5);
  if(K==='ella'){ring(200,'#ff7a1a');for(const v of foes(u))if(!v.jump&&dist(u,v)<200+R){damage(v,500,u,false);if(!v.dead){v.burn=3;v.burnT=.6;v.burnBy=u;if(!v.pet&&v.dash<=0)push(v,Math.atan2(v.y-u.y,v.x-u.x),1100);}}}
  if(K==='guardi'){u.boostNext=true;ring(100,'#8dff6a');}
- if(K==='cresciboca'){const v=biteT(u);u.face=Math.atan2(v.y-u.y,v.x-u.x);fx.push({t:'boom',x:v.x,y:v.y,r:90,l:.4,m:.4,c:'#c44bff'});damage(v,1800,u,false);heal(u,2000);}
+ if(K==='cresciboca'){blooms.push({x:u.x,y:u.y,t:3.5,tick:0,u});ring(BLOOM,'#6dff7a');}
  if(K==='arqueiro'){const b=a+Math.PI,to={x:clamp(u.x+Math.cos(b)*240,R,W-R),y:clamp(u.y+Math.sin(b)*240,R,H-R)};walls(to,R);u.face=a;u.jump={x0:u.x,y0:u.y,x1:to.x,y1:to.y,t:0,T:.4};u.ammo=Math.min(3,u.ammo+1);ring(80,'#7de36a');}
  if(K==='coelho'){u.burrow=1.6;fx.push({t:'boom',x:u.x,y:u.y,r:90,l:.4,m:.4,c:'#a9743f'});}
  if(K==='curildo'){const t=duckOf(u);fx.push({t:'boom',x:t.x,y:t.y,r:TR,l:.6,m:.6,c:'#6dff7a'});for(const v of mates(u))if(dist(t,v)<TR+R){const h=Math.round(Math.min(v.poison?HEAL*.6:HEAL,v.max-v.hp));v.hp+=h;fx.push({t:'num',x:v.x,y:v.y-80,v:'+'+h,l:.9,m:.9,c:'#6f6'});}}
@@ -703,7 +705,7 @@ function botAct(u,near,nd){
   if(u.k==='salamandra'&&nd<330&&nd>120)gadget(u,hurt?away:to,hurt?300:nd);
   if(u.k==='ella'&&nd<200)gadget(u,to);
   if(u.k==='guardi'&&nd>300&&nd<490)gadget(u,to);
-  if(u.k==='cresciboca')gadget(u,to);
+  if(u.k==='cresciboca'&&mates(u).some(m=>m.hp<m.max*.65&&dist(u,m)<BLOOM))gadget(u,to);
   if(u.k==='goblin'&&nd<360)gadget(u,to,nd);
   if(u.k==='tim'){const p=duckOf(u);if(p&&p.hurt<.6)gadget(u,to);}
   if(u.k==='curildo'){const t=duckOf(u);if(t&&mates(u).some(m=>dist(t,m)<TR+R&&m.hp<m.max*.65))gadget(u,to);}
@@ -981,7 +983,7 @@ function gadShape(b){
  if(K==='leo'){c(me.x,me.y,110);const x=clamp(me.x+Math.cos(a)*300,R,W-R),y=clamp(me.y+Math.sin(a)*300,R,H-R);g.beginPath();g.moveTo(me.x,me.y);g.quadraticCurveTo((me.x+x)/2,(me.y+y)/2-180,x,y);g.stroke();c(x,y,R+8);}
  if(K==='impacto'){const p=zapAt(me,a,aimOf('g',b).d);c(p.x,p.y,170);}
  if(K==='salamandra'){const d=clamp(aimOf('g',b).d,100,330),x=clamp(me.x+Math.cos(a)*d,R,W-R),y=clamp(me.y+Math.sin(a)*d,R,H-R);g.beginPath();g.moveTo(me.x,me.y);g.quadraticCurveTo((me.x+x)/2,(me.y+y)/2-150,x,y);g.stroke();c(x,y,190);}
- if(K==='ella')c(me.x,me.y,200);if(K==='guardi')c(me.x,me.y,90);if(K==='cresciboca')c(me.x,me.y,190+R);
+ if(K==='ella')c(me.x,me.y,200);if(K==='guardi')c(me.x,me.y,90);if(K==='cresciboca')c(me.x,me.y,BLOOM);
  if(K==='tim'){const p=duckOf(me);if(p)c(p.x,p.y,90);}if(K==='curildo'){const p=duckOf(me);if(p)c(p.x,p.y,TR);}if(K==='morte')c(me.x,me.y,130);if(K==='hipo')c(me.x,me.y,130+R*2);if(K==='coelho')c(me.x,me.y,90);if(K==='guerreiro')c(me.x,me.y,90);if(K==='anjo'){g.beginPath();g.moveTo(me.x,me.y);g.arc(me.x,me.y,380,a-.6,a+.6);g.closePath();g.fill();g.stroke();}if(K==='arqueiro')c(clamp(me.x-Math.cos(a)*240,R,W-R),clamp(me.y-Math.sin(a)*240,R,H-R),R+8);if(K==='valentina')c(me.x,me.y,175);if(K==='mago'||K==='hipo'||K==='brobos')c(me.x,me.y,90);
 }
 function aimShape(k,b){
@@ -1059,6 +1061,7 @@ function draw(){
  for(const p of pets)if(p.k==='torre'&&!p.dead){circle(p.x,p.y,TR,p.team?'#ff6b4a22':'#ffd84a22',p.team?'#ff6b4a':'#ffd84a',4);}
  for(const u of U)if(u.guard>0&&!u.dead&&seen(me,u)){circle(u.x,u.y,AURA,'#fff6a026','#ffe97a',5);circle(u.x,u.y-8,R+30,'#fff6a033','#ffd21f',6);}
  drawHedges();
+ for(const z of blooms){circle(z.x,z.y,BLOOM,z.u.team?'#ff6b8a30':'#6dff7a30',z.u.team?'#ff6b8a':'#6dff7a',5);for(let i=0;i<8;i++){const a=i*Math.PI/4;circle(z.x+Math.cos(a)*22,z.y+Math.sin(a)*22,14,'#ff8ad8','#000',3);}circle(z.x,z.y,15,'#ffe45c','#000',3);text('✚',z.x,z.y-48,30,'#6f6');}
  for(const z of thorns){circle(z.x,z.y,200,z.u.team?'#c43b7a55':'#8a3bd855','#c44bff',6);for(let i=0;i<22;i++){const a=i*2.4,d=30+(i*37)%165;text('✶',z.x+Math.cos(a)*d,z.y+Math.sin(a)*d,26,'#ffe45c');}}
  if(mode==='fut')goals();
  else if(mode==='gema')drawGems();
