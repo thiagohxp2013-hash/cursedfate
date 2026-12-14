@@ -105,6 +105,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
  <button id="roadbar"></button>
  <div class="mid"><nav><button id="bt-brawlers"><i>👥</i>Personagens</button><button id="mk"><i>🛠️</i>Criar</button><button id="imp"><i>📥</i>Receber</button></nav><button id="hero"></button><nav><button id="bt-boxes"><i>📦</i>Caixas <em id="boxbadge"></em></button><button id="bt-party"><i>🤝</i>Equipe</button><small id="netst"></small></nav></div>
  <p id="fsm"></p>
+ <div id="ver" style="text-align:center;font:700 12px/14px sans-serif;color:#ffd84a">versão 67</div>
  <footer><button id="event"></button><button id="go">JOGAR</button></footer>
 </div>
 <div id="brawlers"><header><button class="voltar ic">◀</button><h2>PERSONAGENS <span id="count"></span></h2></header><div id="grid"></div></div>
@@ -2072,7 +2073,7 @@ showResult=function(win,title,sub){
 };
 /* ===== online: catálogo de personagens lançados + equipe de até 3 ===== */
 const NETCFG=Object.assign({mqtt:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],peer:{}},window.CF_NET||{});
-const VER=66,TOPIC='cursedfate-brawl/v1/chars/';
+const VER=67,TOPIC='cursedfate-brawl/v1/chars/';
 const rid=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(v=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[v%31]).join('');
 
 /* --- catálogo: um MQTT mínimo com mensagens retidas --- */
@@ -2561,4 +2562,4 @@ cfgRender();menuRender();
 addEventListener('load',()=>{if(state!=='play')headRender();});
 window.cfbReady=1;headRender();
 
-</script></body></html>
+</script><script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(+t>67&&sessionStorage.upd!==t){sessionStorage.upd=t;location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{})</script></body></html>
