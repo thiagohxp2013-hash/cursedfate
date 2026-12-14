@@ -62,7 +62,7 @@ const CH={
  coelho:{n:'Coelho Maldito',r:'Assassino',d:'Dash e corte se alternam · Super: Investida Ninja',hp:6900,sp:890,rng:200,cd:.3,rel:1.1,dmg:1600,n_:1,chg:6000},
  guerreiro:{n:'Guerreiro',r:'Lutador',d:'Golpe largo, mais rápido com pouca vida · Super: pulo e fúria',hp:9400,sp:790,rng:200,cd:.95,rel:1.7,dmg:2600,n_:1,chg:7500},
  arqueiro:{n:'Arqueiro',r:'Atirador',d:'Flecha mais forte de longe · Super: flecha explosiva',hp:6000,sp:765,rng:520,cd:.45,rel:1.95,dmg:3300,n_:1,chg:8000},
- anjo:{n:'Anjo da Luz',r:'Suporte',d:'3 anéis em órbita · Super: toque = escudo em você, mire no aliado = escudo nele, no rival = olho',hp:9200,sp:750,rng:420,cd:.5,rel:1.9,dmg:1050,n_:3,chg:7000},
+ anjo:{n:'Anjo da Luz',r:'Suporte',d:'3 anéis em órbita · Super: toque = escudo em você, mire no aliado = escudo nele',hp:9200,sp:750,rng:420,cd:.5,rel:1.9,dmg:1050,n_:3,chg:7000},
  impacto:{n:'Impacto',r:'Atirador',d:'6 tiros em fila · Super: 12 tiros que quebram paredes',hp:5800,sp:750,rng:440,cd:.6,rel:1.8,dmg:530,n_:6,chg:8000},
  salamandra:{n:'Salamandra',r:'Assassino',d:'3 adagas com veneno · Super: lápide que solta esqueletos',hp:5600,sp:820,rng:420,cd:.45,rel:1.5,dmg:620,n_:3,chg:5500},
  ella:{n:'Ella',r:'Controle',d:'segure o ataque: fogo contínuo, mais forte de perto · Super: pulo que queima',hp:7800,sp:790,rng:360,cd:.1,rel:1.5,dmg:450,chg:6500},
@@ -481,12 +481,13 @@ function attack(u,a,d){
 function shieldT(u,a){
  const off=o=>{const d=dist(u,o);if(d<1||d>520+R)return 9;const an=Math.abs(angd(Math.atan2(o.y-u.y,o.x-u.x),a));return an<1.2&&d*Math.sin(an)<75?an:9;};
  let m=null,best=9;for(const o of mates(u))if(o!==u&&off(o)<best){m=o;best=off(o);}
- return m&&!foes(u).some(v=>off(v)<best)?m:null;
+ return m;
 }
 function giveShield(u,m){fx.push({t:'halo',x0:u.x,y0:u.y,x:m.x,y:m.y,v:m,l:.3,m:.3});}
 function superUse(u,a,d,tap){
  if(u.dead||u.stun>0||u.sup<1||u.sel!=null||u.dash>0||u.fuse>0||u.jump||u.ram||u.swing||u.burrow>0||pause>0)return;
  if(ball.own===u){u.sup=0;kick(u,a,true);return;}
+ if(u.k==='anjo'&&!tap&&!shieldT(u,a))return;
  u.sup=0;u.face=a;
  if(u.k==='goblin'){u.sel=u.form;u.selT=rnd(.5,.9);u.q=[];fx.push({t:'boom',x:u.x,y:u.y,r:90,l:.4,m:.4,c:'#9be34a'});return;}
  if(u.k==='mago'){d=clamp(d||300,60,340);const tx=clamp(u.x+Math.cos(a)*d,0,W),ty=clamp(u.y+Math.sin(a)*d,0,H);fx.push({t:'fire',x0:u.x,y0:u.y,x:tx,y:ty,l:.55,m:.55,u});}
@@ -501,7 +502,7 @@ function superUse(u,a,d,tap){
  if(u.k==='coelho'){u.face=a;u.inv=.55;u.swing={a,t:520/1100,hit:[],sup:1};fx.push({t:'boom',x:u.x,y:u.y,r:110,l:.4,m:.4,c:'#8b6cff'});}
  if(u.k==='guerreiro'){const dd=clamp(d||280,80,320),to={x:clamp(u.x+Math.cos(a)*dd,R,W-R),y:clamp(u.y+Math.sin(a)*dd,R,H-R)};walls(to,R);u.jump={x0:u.x,y0:u.y,x1:to.x,y1:to.y,t:0,T:.55};u.haste=5;fx.push({t:'boom',x:u.x,y:u.y,r:100,l:.4,m:.4,c:'#ff5a3c'});}
  if(u.k==='arqueiro')shot(u,a,{s:1100,range:560,dmg:0,r:44,kind:'bigarrow',boom:1});
- if(u.k==='anjo'){if(tap){u.guard=5;fx.push({t:'boom',x:u.x,y:u.y,r:AURA,l:.45,m:.45,c:'#ffe97a'});}else{const m=shieldT(u,a);if(m)giveShield(u,m);else shot(u,a,{s:950,range:520,dmg:600,r:24,kind:'magnet',magnet:1,noch:1});}}
+ if(u.k==='anjo'){if(tap){u.guard=5;fx.push({t:'boom',x:u.x,y:u.y,r:AURA,l:.45,m:.45,c:'#ffe97a'});}else giveShield(u,shieldT(u,a));}
  if(u.k==='impacto'){const q=(t,fn)=>u.q.push({t,fn});for(let i=0;i<12;i++)q(i*.065,()=>shot(u,a,{s:1250,range:620,dmg:560,r:18,kind:'bullet',side:i%2?15:-15,pierce:1,brk:1,noch:1,col:'#ffd84a'}));}
  if(u.k==='salamandra')tomb(u,a,d);
  if(u.k==='ella'){const dd=clamp(d||280,80,340);hop(u,a,dd,()=>{fx.push({t:'boom',x:u.x,y:u.y,r:210,l:.5,m:.5,c:'#ff7a1a'});for(const v of foes(u))if(!v.jump&&dist(u,v)<210+R){damage(v,900,u,false);if(!v.dead){v.burn=4;v.burnT=.6;v.burnBy=u;}}});}
@@ -677,7 +678,7 @@ function botAct(u,near,nd){
  if(u.sup>=1&&near&&u.think<.8){
   const a=Math.atan2(near.y-u.y,near.x-u.x);
   if((u.k==='mago'&&nd<350)||(u.k==='valentina'&&nd<360&&los(u,near))||(u.k==='princesa'&&nd<160)||(u.k==='hipo'&&nd<160)||(u.k==='leo'&&nd<220)||(u.k==='brobos'&&nd<330)||(u.k==='mineiro'&&nd<300)||(u.k==='tim'&&!duckOf(u)&&nd<420)||(u.k==='coelho'&&nd<430&&los(u,near))||(u.k==='guerreiro'&&nd<360)||(u.k==='arqueiro'&&nd<520&&los(u,near))||(u.k==='impacto'&&nd<540&&los(u,near))||(u.k==='salamandra'&&nd<520)||(u.k==='ella'&&nd<330)||(u.k==='guardi'&&nd<400&&los(u,near))||(u.k==='cresciboca'&&nd<400)||(u.k==='goblin'&&nd<600&&(nd>280)!==(u.form===1)))superUse(u,a,nd);
-  else if(u.k==='anjo'){const m=mates(u).filter(m=>m!==u&&dist(u,m)<520&&m.hurt<.8&&m.hp<m.max*.6).sort((x,y)=>x.hp/x.max-y.hp/y.max)[0];if(u.hp<u.max*.6&&nd<450&&u.hurt<1)superUse(u,a,nd,true);else if(m){u.sup=0;giveShield(u,m);}else if(mates(u).some(m=>m!==u&&dist(u,m)<AURA&&m.hurt<.8))superUse(u,a,nd,true);else if(nd<430&&los(u,near))superUse(u,a,nd);}
+  else if(u.k==='anjo'){const m=mates(u).filter(m=>m!==u&&dist(u,m)<520&&m.hurt<.8&&m.hp<m.max*.6).sort((x,y)=>x.hp/x.max-y.hp/y.max)[0];if(u.hp<u.max*.6&&nd<450&&u.hurt<1)superUse(u,a,nd,true);else if(m){u.sup=0;giveShield(u,m);}else if(mates(u).some(m=>m!==u&&dist(u,m)<AURA&&m.hurt<.8))superUse(u,a,nd,true);}
   else if(u.k==='curildo'&&!duckOf(u)&&nd<520)superUse(u,a,90);
   else if(u.k==='novato'&&mates(u).some(m=>dist(u,m)<240&&m.hp<m.max*.55))superUse(u,a);
  }
@@ -1032,7 +1033,7 @@ function aimShape(k,b){
  if(K==='ella'){const d=clamp(t.d,80,340),x=clamp(me.x+Math.cos(t.a)*d,R,W-R),y=clamp(me.y+Math.sin(t.a)*d,R,H-R);g.beginPath();g.moveTo(me.x,me.y);g.quadraticCurveTo((me.x+x)/2,(me.y+y)/2-160,x,y);g.stroke();area(x,y,210);}
  if(K==='guardi')fan(460+R*.6,.68);
  if(K==='cresciboca'){const p=zapAt(me,t.a,t.d);area(p.x,p.y,200);}
- if(K==='anjo'){const m=shieldT(me,t.a);if(m){area(m.x,m.y,AURA,'#fff6a033','#ffd21f');area(m.x,m.y,R+22,'#ffe97a88','#ffd21f');}else bar(520,56);}
+ if(K==='anjo'){const m=shieldT(me,t.a);if(m){area(m.x,m.y,AURA,'#fff6a033','#ffd21f');area(m.x,m.y,R+22,'#ffe97a88','#ffd21f');}else{g.globalAlpha=.4;bar(520,56);g.globalAlpha=1;}}
  if(K==='arqueiro'){bar(560,92);area(clamp(me.x+Math.cos(t.a)*560,0,W),clamp(me.y+Math.sin(t.a)*560,0,H),170);}
  if(K==='guerreiro'){const d=clamp(t.d,80,320),x=clamp(me.x+Math.cos(t.a)*d,R,W-R),y=clamp(me.y+Math.sin(t.a)*d,R,H-R);g.beginPath();g.moveTo(me.x,me.y);g.quadraticCurveTo((me.x+x)/2,(me.y+y)/2-160,x,y);g.stroke();area(x,y,R+8);}
  if(K==='curildo'){const d=clamp(t.d,60,300),x=clamp(me.x+Math.cos(t.a)*d,R,W-R),y=clamp(me.y+Math.sin(t.a)*d,FT+R,FB-R);area(x,y,TR,'#ffd84a22');area(x,y,R+10);}
