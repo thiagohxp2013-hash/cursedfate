@@ -91,6 +91,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 @media (orientation:portrait){#lobby header h1{display:none}}
 .seat img.pi{width:26px;height:26px;border-radius:6px;object-fit:cover;margin-top:-20px;align-self:flex-end;margin-right:4px}.seat img.pi[src=""]{display:none}
 .by{margin:0!important}#cxby{display:block;margin:6px auto;font-size:16px;font-weight:800;text-align:center;padding:8px;border-radius:9px;border:3px solid #000;width:230px}.vc em{display:block;font-size:10px;font-style:normal;color:#9fd3ff;white-space:nowrap;overflow:hidden}
+#cxbody .box{border:3px solid #ffd84a;border-radius:12px;padding:4px 8px 8px;margin:8px 0}#cxbody .box h3{color:#ffd84a}
 </style></head><body>
 <canvas id="cv"></canvas>
 <div id="result"><h2 id="rt"></h2><p id="rs"></p><div id="rb"></div><div class="rbt"><button id="openbox" style="display:none">📦 ABRIR CAIXA</button><button id="again">JOGAR DE NOVO</button><button id="back">MENU</button></div></div>
@@ -1317,7 +1318,13 @@ const CX_TIPO={tiro:['➡️','Projétil',0],lob:['🌈','Por cima',3],golpe:['�
 const CX_MOD={onda:['〰️','Ondulado',0],espiral:['🌀','Espiral',1],bume:['🪃','Bumerangue',1],tele:['🧲','Teleguiado',5],rico:['↩️','Ricochete',2],explode:['💥','Explode',4],caminho:['✏️','Caminho desenhado',1],divide:['🎆','Se divide',3],poca:['🟣','Deixa poça',3],fantasma:['👻','Atravessa parede',4],zigue:['⚡','Zigue-zague',0],acelera:['🚀','Acelera',1],cresce:['🎈','Vai crescendo',3],longe:['📈','Mais dano longe',0],perto:['📉','Mais dano perto',0]};
 const CX_FX={veneno:['☠️','Veneno',4],fogo:['🔥','Queimadura',4],lento:['🐌','Lentidão',4],empurra:['💨','Empurrão',3],atordoa:['⚡','Atordoa',9],vamp:['🩸','Rouba vida',3],cura:['💚','Cura aliados',2],atravessa:['➶','Atravessa',3],quebra:['🧱','Quebra caixa e moita',2],puxa:['🪝','Puxa',3],sangra:['🔻','Sangramento',4],municao:['🔋','Devolve munição',3],revela:['👁️','Revela',1],enfraquece:['🥱','Enfraquece',3]};
 const CX_MOV={nada:['⛔','Parado',0],investida:['🐂','Investida',0],salto:['🦘','Salto',0],teleporte:['✨','Teleporte',2]};
-const CX_ACT={rajada:['🔫','Rajada tripla',0],explosao:['💣','Explosão',0],zona:['⭕','Zona no chão',2],muralha:['🧱','Muralha',0],meteoros:['☄️','Meteoros',3],gelo:['❄️','Nevasca',5],puxao:['🌪️','Redemoinho',3],laser:['🔱','Raio gigante',1],nova:['🎇','Tiros em volta',2],minas:['💣','Campo minado',2],moitas:['🌿','Criar moitas',1]};
+const CX_ACT={rajada:['🔫','Rajada tripla',0],explosao:['💣','Explosão',0],zona:['⭕','Zona no chão',2],muralha:['🧱','Muralha',0],meteoros:['☄️','Meteoros',3],gelo:['❄️','Nevasca',5],puxao:['🌪️','Redemoinho',3],laser:['🔱','Raio gigante',1],nova:['🎇','Tiros em volta',2],minas:['💣','Campo minado',2],moitas:['🌿','Criar moitas',1],
+ disparo:['🎯','Tiro próprio (monte abaixo)',0],flecha:['🏹','Flecha explosiva',3],cone:['📐','Golpe em leque',1],rolo:['🪨','Bola rolante',2],linha:['💥','Explosões em linha',2],bumer:['🪃','Bumerangue gigante',2]};
+/* tiro só da super: não depende do ataque normal */
+const CX_SHT={reto:['➡️','Reto'],cima:['🌈','Por cima das paredes']};
+const CX_SHF={explode:['💥','Explode no fim',2],quebra:['🧱','Quebra parede',2],fantasma:['👻','Atravessa parede',2],fura:['➶','Atravessa inimigos',1],empurra:['💨','Empurra',1],tele:['🧲','Teleguiado',3],volta:['🪃','Vai e volta',1],rico:['↩️','Ricochete',1],cresce:['🎈','Vai crescendo',1],seq:['🔁','Um atrás do outro',0]};
+/* o que só vale para tiro reto */
+const CX_RETO=['fantasma','fura','tele','volta','rico','cresce'];
 const CX_INV={nada:['⛔','Nada',0],bicho:['🐾','Bichinho',3],torre:['🗼','Torre',3],lapide:['🪦','Esqueletos',5]};
 const CX_PAS={regen:['💗','Regenera rápido',3],furor:['😡','Fúria com pouca vida',2],couraca:['🐢','Couraça',4],espinho:['🌵','Devolve dano',3],sede:['🍖','Cura ao eliminar',2],bomba:['🧨','Explode ao morrer',2],reviver:['👼','Revive 1 vez',8],moita:['🥷','Veloz na moita',1],escudoi:['🔰','Nasce com escudo',2],carga:['🔌','Super carrega sozinha',3],olho:['🦉','Enxerga nas moitas',1],leve:['🪶','Imune a lentidão',2]};
 const CX_HIPER={maior:['🔎','Super maior e mais forte'],dupla:['🔁','Super duas vezes'],chuva:['🎇','Chuva de tiros'],cura:['💖','Cura o time'],escudo:['🛡️','Escudão'],gigante:['🦍','Fica gigante'],
@@ -1328,7 +1335,7 @@ const CX_TRAIL={nada:'🚫',fumaca:'💨',faisca:'✨',coracoes:'💗',bolhas:'�
 const CX_SUP={escudo:['🛡️','Escudo no time',1],cura:['💖','Cura o time',1],furia:['🔥','Fúria',2],sumir:['🕳️','Sumir',1],gigante:['🦍','Ficar gigante',3]};
 const CX_ACC={avanco:['➡️','Avanço',0],recuo:['⬅️','Salto atrás',0],cura:['💚','Cura própria',0],escudo:['🛡️','Escudo',0],atordoa:['⚡','Atordoa perto',2],empurra:['💨','Empurra perto',0],recarga:['🔁','Recarga total',0],flor:['🌸','Flor de cura',0],sumir:['🕳️','Sumir',0],correr:['👟','Correr mais',0],bomba:['💣','Bomba',1],invocar:['🐾','Bichinho',3],imune:['✨','Imune por um instante',4],carga:['⚡','Carrega a super',2],nova:['🎇','Tiros em volta',3],mina:['🧨','Deixa uma mina',1],moita:['🌿','Planta moita',1],gancho:['🪝','Gancho',3]};
 const CX_SHAPE={bola:'⚪',estrela:'⭐',flecha:'➤',lamina:'🌙',chama:'🔥',coracao:'❤️'};
-const cxDef=()=>({v:2,nome:'',img:null,livre:false,st:Object.fromEntries(Object.keys(CX_ST).map(k=>[k,5])),inv:'nada',pas:[],src:null,iz:1,ix:0,iy:0,rot:0,flip:false,hiper:'maior',esc:100,aura:'',chapeu:'',rastro:'nada',tipo:'tiro',n:3,ang:0,gap:0,mods:[],path:null,forma:'bola',cor:'#ffd84a',emoji:'',pimg:null,fx:[],mov:'nada',act:['rajada'],supp:[],sfx:[],acc:['avanco']});
+const cxDef=()=>({v:2,nome:'',img:null,livre:false,st:Object.fromEntries(Object.keys(CX_ST).map(k=>[k,5])),inv:'nada',pas:[],src:null,iz:1,ix:0,iy:0,rot:0,flip:false,hiper:'maior',esc:100,aura:'',chapeu:'',rastro:'nada',tipo:'tiro',n:3,ang:0,gap:0,mods:[],path:null,forma:'bola',cor:'#ffd84a',emoji:'',pimg:null,fx:[],mov:'nada',act:['rajada'],supp:[],sfx:[],acc:['avanco'],sh:{t:'reto',n:1,ang:20,f:['explode','quebra']}});
 /* converte a primeira versão e limpa tudo (também vale para código recebido de um amigo) */
 function cxV1(o){
  const s=cxDef(),t=o.tiro;s.nome=o.nome;s.img=o.img;Object.assign(s.st,o.st);s.st.tam={p:3,m:5,g:8}[o.tam]||5;s.n=o.n;s.forma=o.forma;s.cor=o.cor;s.fx=o.fx||[];s.sfx=o.sfx||[];
@@ -1348,13 +1355,14 @@ function cxUp(o){
  s.src=url(o.src);s.iz=num(o.iz,.3,4,1);s.ix=num(o.ix,-1,1,0);s.iy=num(o.iy,-1,1,0);s.rot=Math.round(num(o.rot,0,3,0));s.flip=o.flip===true;s.esc=Math.round(num(o.esc,60,180,100));
  s.aura=CX_AURA.includes(o.aura)?o.aura:'';s.chapeu=cxHas(CX_HAT,o.chapeu)?o.chapeu:'';if(cxHas(CX_TRAIL,o.rastro))s.rastro=o.rastro;
  if(cxHas(CX_HIPER,o.hiper))s.hiper=o.hiper;
+ if(o.sh&&typeof o.sh==='object')s.sh={t:cxHas(CX_SHT,o.sh.t)?o.sh.t:'reto',n:Math.round(num(o.sh.n,1,12,1)),ang:Math.round(num(o.sh.ang,0,360,20)),f:list(o.sh.f,CX_SHF)||[]};
  if(Array.isArray(o.path)){const p=o.path.slice(0,400);if(p.length>1&&p.every(q=>Array.isArray(q)&&q.length===3&&q.every(v=>Number.isFinite(v)&&Math.abs(v)<=5)))s.path=p;}
  return s;
 }
 const cxParts=s=>(s.mov!=='nada'?1:0)+(s.inv!=='nada'?1:0)+s.act.length+s.supp.length;
 const cxCost=s=>Object.values(s.st).reduce((a,b)=>a+b,0)+CX_TIPO[s.tipo][2]+s.mods.reduce((a,m)=>a+CX_MOD[m][2],0)+s.fx.reduce((a,f)=>a+CX_FX[f][2],0)
  +CX_MOV[s.mov][2]+s.act.reduce((a,m)=>a+CX_ACT[m][2],0)+s.supp.reduce((a,m)=>a+CX_SUP[m][2],0)+3*Math.max(0,cxParts(s)-1)+s.sfx.reduce((a,f)=>a+Math.ceil(CX_FX[f][2]/2),0)
- +s.acc.reduce((a,m)=>a+CX_ACC[m][2],0)+3*Math.max(0,s.acc.length-1)+CX_INV[s.inv][2]+s.pas.reduce((a,m)=>a+CX_PAS[m][2],0);
+ +(s.act.includes('disparo')?s.sh.f.reduce((a,f)=>a+CX_SHF[f][2],0)+(s.sh.t==='cima'?2:0):0)+s.acc.reduce((a,m)=>a+CX_ACC[m][2],0)+3*Math.max(0,s.acc.length-1)+CX_INV[s.inv][2]+s.pas.reduce((a,m)=>a+CX_PAS[m][2],0);
 /* primeiro os atributos normais (até o 3), depois os reforçados, por último os que já estão baixos */
 const cxRank=v=>v>5?1:v>3?0:2;
 /* nivela por cima: tira sempre do maior (usado ao desligar o modo livre) */
@@ -1436,6 +1444,21 @@ function cxFire(u,a,d,sup){
   if(s.gap)q(i*s.gap,fire);else fire();}
 }
 
+/* o tiro que só a super tem */
+function cxOwnShot(u,a,d,list){
+ const s=u.c.my,h=s.sh,K=cxKu(u),n=h.n,has=f=>h.f.includes(f),D=u.c.dmg*K.fo,per=D*1.6/(1+(n-1)*.6),rad=(n===1?36:n<5?24:18)*K.ar,L=520*K.al;
+ const all=h.ang>=360,spread=h.ang*Math.PI/180,angle=i=>all?a+i*6.283/n:a+(n>1?(i/(n-1)-.5)*spread:0),fxl=list.concat(has('quebra')?['quebra']:[],has('empurra')?['empurra']:[]);
+ for(let i=0;i<n;i++){const an=angle(i);
+  const fire=()=>{
+   if(h.t==='cima'){const q=clamp(d||L*.7,60,L),x=clamp(u.x+Math.cos(an)*q,0,W),y=clamp(u.y+Math.sin(an)*q,0,H),t=.3+q/1500;fx.push({t:'cxlob',x0:u.x,y0:u.y,x,y,l:t,m:t,u,r:(has('explode')?150:95)*K.ar,dmg:per*(has('explode')?.95:1),list:fxl,ch:false});return;}
+   const o={s:1100,range:L,dmg:Math.round(per),r:rad,kind:'cx',shape:s.forma,col:s.cor,emoji:s.emoji,pid:u.c.id,cfx:list,cfa:1,noch:1,brk:has('quebra')?1:0,ghost:has('fantasma')?1:0,pierce:has('fura')||has('volta')?1:0,kbk:has('empurra')?800:0,mv:cxMv,d:0};
+   const off=h.ang?0:(i-(n-1)/2)*Math.min(rad*1.8,44),sx=u.x-Math.sin(an)*off,sy=u.y+Math.cos(an)*off;o.side=off;o.bx=sx;o.by=sy;
+   if(has('tele'))o.tele=1;if(has('rico'))o.rico=3;if(has('cresce'))o.grow2=1;if(has('volta'))o.ret=1;
+   if(has('explode')){o.boom=1;o.cxb=1;o.br=130*K.ar;o.bd=per;o.ch=false;o.dmg=0;o.cfx=fxl;}
+   shot(u,an,o);};
+  if(has('seq'))u.q.push({t:i*.09+.01,fn:fire});else fire();}
+}
+
 /* fim do tiro: divide em três e/ou deixa uma poça */
 function cxEnd(u,p,dv,pc,dm,list){
  const x=clamp(p.x,0,W),y=clamp(p.y,0,H),a=Math.atan2(p.vy,p.vx);
@@ -1479,6 +1502,12 @@ function cxSuper(u,a,d,again){
   if(s.act.includes('explosao')){if(moved)cxArea(u,u.x,u.y,190*K.ar,D*1.25,list.concat('quebra'),false);else fx.push({t:'cxlob',x0:u.x,y0:u.y,x:px,y:py,l:.55,m:.55,u,r:170*K.ar,dmg:D*1.25,list:list.concat('quebra'),ch:false});}
   if(s.act.includes('zona'))thorns.push({x:cx(),y:cy(),t:4*K.du,tick:0,u,dm:Math.round(D*.2),r:200*K.ar,hl:list.includes('cura')||s.supp.includes('cura')?Math.round(D*.15):0,cfx:list,col:s.cor});
   if(s.act.includes('muralha'))hedge(u,a,d);
+  if(s.act.includes('disparo'))cxOwnShot(u,a,d,list);
+  if(s.act.includes('flecha'))shot(u,a,{s:1100,range:560*K.al,dmg:0,r:44*K.ar,kind:'bigarrow',boom:1,cxb:1,br:170*K.ar,bd:D*1.2,cfx:list.concat('quebra','empurra'),ch:false});
+  if(s.act.includes('cone')){const h=.75,len=330*K.al;fx.push({t:'cone',x:u.x,y:u.y,a,h,r:len,l:.3,m:.3,c:s.cor});for(const v of foes(u))if(!v.jump&&dist(u,v)<len+R&&Math.abs(angd(Math.atan2(v.y-u.y,v.x-u.x),a))<h+.2&&los(u,v)){damage(v,Math.round(D*1.1),u,false);cxFx(u,v,list,Math.atan2(v.y-u.y,v.x-u.x),D);}if(list.includes('quebra'))smash(u.x+Math.cos(a)*len*.6,u.y+Math.sin(a)*len*.6,120);}
+  if(s.act.includes('rolo'))shot(u,a,{s:620,range:620*K.al,dmg:Math.round(D*.95),r:58*K.ar,kind:'cx',shape:'bola',col:s.cor,pierce:1,brk:1,kbk:900,noch:1,cfx:list,cfa:1});
+  if(s.act.includes('linha'))for(let i=1;i<=5;i++){const q=i*105*K.al,x=clamp(u.x+Math.cos(a)*q,0,W),y=clamp(u.y+Math.sin(a)*q,0,H),t=.2+i*.13;fx.push({t:'cxlob',x0:u.x,y0:u.y,x,y,l:t,m:t,u,r:80*K.ar,dmg:D*.6,list:list.concat('quebra'),ch:false});}
+  if(s.act.includes('bumer'))shot(u,a,{s:950,range:520*K.al,dmg:Math.round(D*.8),r:44*K.ar,kind:'cx',shape:'lamina',col:s.cor,pierce:1,ret:1,brk:1,noch:1,cfx:list,cfa:1});
   if(s.act.includes('nova'))cxNova(u,list,D*.6,380*K.al);
   if(s.act.includes('minas')){const x0=cx(),y0=cy();for(let i=0;i<3;i++)cxMine(u,x0+Math.cos(i*2.094)*110*K.ar,y0+Math.sin(i*2.094)*110*K.ar,D,list);}
   if(s.act.includes('moitas'))cxMoitas(cx(),cy(),170*K.ar);
@@ -1537,6 +1566,14 @@ function cxAim(k,t,A){
  if(s.mov==='investida')A.bar(480*K.al+R,96);
  if(s.act.includes('laser'))A.bar(600*K.al,72*K.ar);
  if(s.act.includes('nova'))A.area(me.x,me.y,380*K.al);
+ if(s.act.includes('disparo')){const h=s.sh,l=520*K.al,sp2=h.ang*Math.PI/180;
+  if(h.t==='cima'){const d=clamp(t.d||l*.7,60,l);for(let i=0;i<h.n;i++){const a=h.ang>=360?t.a+i*6.283/h.n:t.a+(h.n>1?(i/(h.n-1)-.5)*sp2:0),x=clamp(me.x+Math.cos(a)*d,0,W),y=clamp(me.y+Math.sin(a)*d,0,H);arc(x,y);A.area(x,y,(h.f.includes('explode')?150:95)*K.ar);}}
+  else if(h.ang>=200)A.area(me.x,me.y,l);else if(h.n>1&&h.ang)A.fan(l,sp2/2+.08);else{A.bar(l,(h.n===1?72:48+(h.n-1)*40)*K.ar);if(h.f.includes('explode'))A.area(clamp(me.x+Math.cos(t.a)*l,0,W),clamp(me.y+Math.sin(t.a)*l,0,H),130*K.ar);}}
+ if(s.act.includes('flecha')){A.bar(560*K.al,88*K.ar);A.area(clamp(me.x+Math.cos(t.a)*560*K.al,0,W),clamp(me.y+Math.sin(t.a)*560*K.al,0,H),170*K.ar);}
+ if(s.act.includes('cone'))A.fan(330*K.al+R,.75);
+ if(s.act.includes('rolo'))A.bar(620*K.al,116*K.ar);
+ if(s.act.includes('linha'))for(let i=1;i<=5;i++)A.area(clamp(me.x+Math.cos(t.a)*i*105*K.al,0,W),clamp(me.y+Math.sin(t.a)*i*105*K.al,0,H),80*K.ar);
+ if(s.act.includes('bumer'))A.bar(520*K.al,88*K.ar);
  const big=s.act.includes('puxao')?320:s.act.includes('minas')?150:s.act.includes('moitas')?170:s.act.includes('meteoros')?250:s.act.includes('gelo')?210:s.act.includes('zona')?200:s.act.includes('explosao')?170:0;
  if(s.mov==='salto'||s.mov==='teleporte'){arc(px,py);A.area(px,py,s.mov==='salto'?190*K.ar:R+8);}
  else if(big){arc(px,py);A.area(px,py,big*K.ar);}
@@ -1618,7 +1655,7 @@ function cxCards(){for(const id of CX_IDS)if(cxAll[id]){cxRegister(id,cxUp(cxAll
 /* raridade do personagem criado: quanto mais peças e mecânicas, mais rara */
 function cxRarity(s){
  const parts=[[s.mods.length*1.5,s.mods.length+' movimento(s) no tiro'],[s.tipo!=='tiro'?1:0,'tipo de ataque diferente'],[s.n!==3||s.ang||s.gap?.5:0,'formato do tiro ajustado'],
-  [s.fx.length+s.sfx.length*.5,(s.fx.length+s.sfx.length)+' efeito(s)'],[(cxParts(s)-1)*1.5+(s.mov!=='nada'?.5:0)+(s.inv!=='nada'?1.5:0),cxParts(s)+' peça(s) na super'],[s.pas.length*1.2,s.pas.length+' passiva(s)'],[(s.acc.length-1)*1.5,s.acc.length+' acessórios']];
+  [s.fx.length+s.sfx.length*.5,(s.fx.length+s.sfx.length)+' efeito(s)'],[(cxParts(s)-1)*1.5+(s.mov!=='nada'?.5:0)+(s.inv!=='nada'?1.5:0),cxParts(s)+' peça(s) na super'],[s.act.includes('disparo')?.5+s.sh.f.length*.5:0,'tiro próprio na super'],[s.pas.length*1.2,s.pas.length+' passiva(s)'],[(s.acc.length-1)*1.5,s.acc.length+' acessórios']];
  const pts=parts.reduce((a,p)=>a+p[0],0),r=pts<1.5?'r':pts<3?'sr':pts<5?'ep':pts<7.5?'mi':pts<11?'le':'ul';
  return{r,pts,why:parts.filter(p=>p[0]>0).map(p=>p[1])};
 }
@@ -1660,7 +1697,7 @@ function cxDraw(){
   ${s.tipo==='tiro'?`<h3>Movimento (pode juntar vários)</h3>${cxTiles('mods',CX_MOD,k=>s.mods.includes(k))}${s.mods.includes('caminho')?'<p class="tip">Desenhe com o dedo por onde o tiro vai, começando no boneco.</p><canvas id="cxpad" width="260" height="260"></canvas>':''}`:''}
   <h3>Ajuste fino</h3>${['dano','alc','rec','proj','tam'].map(cxStat).join('')}`;
  if(cxTab==='fx')h=`<p class="tip">Efeitos do tiro normal. Pode ligar quantos quiser.</p>${cxTiles('fx',CX_FX,k=>s.fx.includes(k))}`;
- if(cxTab==='super')h=`<p class="tip">Monte a super juntando peças. Cada peça extra custa mais 3.</p><h3>Movimento</h3>${cxTiles('mov',CX_MOV,k=>s.mov===k)}<h3>Ataque</h3>${cxTiles('act',CX_ACT,k=>s.act.includes(k))}<h3>Apoio</h3>${cxTiles('supp',CX_SUP,k=>s.supp.includes(k))}<h3>Invocar</h3>${cxTiles('inv',CX_INV,k=>s.inv===k)}<h3>⚡ Extra na hipercarga</h3>${cxTiles('hiper',Object.fromEntries(Object.entries(CX_HIPER).map(([k,v])=>[k,[v[0],v[1]]])),k=>s.hiper===k)}<h3>Ajustes da super</h3>${['sal','sdano','sarea','sdur','sup'].map(cxStat).join('')}<h3>Efeitos da super</h3>${cxTiles('sfx',CX_FX,k=>s.sfx.includes(k),2)}`;
+ if(cxTab==='super')h=`<p class="tip">Monte a super juntando peças. Cada peça extra custa mais 3.</p><h3>Movimento</h3>${cxTiles('mov',CX_MOV,k=>s.mov===k)}<h3>Ataque</h3>${cxTiles('act',CX_ACT,k=>s.act.includes(k))}${s.act.includes('disparo')?`<div class="box"><h3>🎯 Tiro próprio da super</h3>${cxTiles('sht',CX_SHT,k=>s.sh.t===k)}${cxRange('sh.n','🔢 Quantos tiros')}${s.sh.n>1?cxRange('sh.ang','📐 Abertura'):''}${cxTiles('shf',Object.fromEntries(Object.entries(CX_SHF).filter(([k])=>s.sh.t==='reto'||!CX_RETO.includes(k))),k=>s.sh.f.includes(k))}</div>`:''}<h3>Apoio</h3>${cxTiles('supp',CX_SUP,k=>s.supp.includes(k))}<h3>Invocar</h3>${cxTiles('inv',CX_INV,k=>s.inv===k)}<h3>⚡ Extra na hipercarga</h3>${cxTiles('hiper',Object.fromEntries(Object.entries(CX_HIPER).map(([k,v])=>[k,[v[0],v[1]]])),k=>s.hiper===k)}<h3>Ajustes da super</h3>${['sal','sdano','sarea','sdur','sup'].map(cxStat).join('')}<h3>Efeitos da super</h3>${cxTiles('sfx',CX_FX,k=>s.sfx.includes(k),2)}`;
  if(cxTab==='acc')h=`<p class="tip">Até 3 juntos. Cada um a mais custa 3.</p>${cxTiles('acc',CX_ACC,k=>s.acc.includes(k))}${cxStat('acc')}${cxStat('apot')}`;
  if(cxTab==='pas')h=`<p class="tip">Poderes que funcionam sozinhos. Até 3.</p>${cxTiles('pas',CX_PAS,k=>s.pas.includes(k))}`;
  cxEl('cxbody').innerHTML=h;
@@ -1730,10 +1767,10 @@ function cxUndoBtns(){cxEl('cxundo').disabled=!cxHist.length;cxEl('cxredo').disa
 
 /* ---- controles que não mudam quando a pessoa só está rolando a tela ---- */
 const cxR={n:[1,12,1],ang:[0,360,15],gap:[0,.3,.03],iz:[.3,4,.05],ix:[-1,1,.04],iy:[-1,1,.04],esc:[60,180,5]};
-const cxLim=r=>r.startsWith('st.')?[1,cxS.livre?15:10,1]:cxR[r],cxGet=r=>r.startsWith('st.')?cxS.st[r.slice(3)]:cxS[r];
+const cxLim=r=>r.startsWith('st.')?[1,cxS.livre?15:10,1]:r==='sh.n'?[1,12,1]:r==='sh.ang'?[0,360,5]:cxR[r],cxGet=r=>r.startsWith('st.')?cxS.st[r.slice(3)]:r.startsWith('sh.')?cxS.sh[r.slice(3)]:cxS[r];
 function cxText(r){const x=cxGet(r);
  if(r.startsWith('st.')){const k=r.slice(3),v=cxNums(cxS);return{vida:v.hp,dano:v.dmg,vel:v.sp,alc:v.rng,rec:v.rel+' s',proj:v.ps,tam:v.rad,sup:v.chg,acc:v.gcd+' s'}[k]??cxPct(cxS,k);}
- return r==='ang'?x+'°':r==='gap'?(x?x.toFixed(2)+' s':'juntos'):r==='iz'?Math.round(x*100)+'%':r==='esc'?x+'%':r==='ix'||r==='iy'?Math.round(x*100):x;}
+ return r==='sh.ang'?x+'°':r==='ang'?x+'°':r==='gap'?(x?x.toFixed(2)+' s':'juntos'):r==='iz'?Math.round(x*100)+'%':r==='esc'?x+'%':r==='ix'||r==='iy'?Math.round(x*100):x;}
 const cxFrac=r=>{const[a,b]=cxLim(r);return clamp((cxGet(r)-a)/(b-a),0,1)*100;};
 const cxRange=(r,label)=>`<div class="sl"><span>${label}</span><output id="o_${r}">${cxText(r)}</output><button data-step="${r}:-1">−</button><div class="bar" data-r="${r}"><i style="width:${cxFrac(r)}%"></i><s style="left:${cxFrac(r)}%"></s></div><button data-step="${r}:1">+</button></div>`;
 function cxSyncBars(){for(const el of cxEl('cxbody').querySelectorAll('.bar')){const r=el.dataset.r,f=cxFrac(r)+'%';el.firstChild.style.width=f;el.lastChild.style.left=f;cxEl('o_'+r).textContent=cxText(r);}
@@ -1741,17 +1778,17 @@ function cxSyncBars(){for(const el of cxEl('cxbody').querySelectorAll('.bar')){c
 function cxVal(r,val){
  const[a,b,st]=cxLim(r);val=+clamp(Math.round((val-a)/st)*st+a,a,b).toFixed(2);if(val===cxGet(r))return;
  if(['iz','ix','iy'].includes(r)){cxAdjust(()=>{cxS[r]=val;});return;}
- const before=JSON.stringify(cxS),k=r.startsWith('st.')?r.slice(3):null;if(k)cxS.st[k]=val;else cxS[r]=val;
+ const before=JSON.stringify(cxS),k=r.startsWith('st.')?r.slice(3):null;if(k)cxS.st[k]=val;else if(r.startsWith('sh.'))cxS.sh[r.slice(3)]=val;else cxS[r]=val;
  const lost=cxBalance(cxS,k);if(lost===null){cxS=JSON.parse(before);cxMsg='Não dá: os atributos já estão no mínimo.';}else if(Object.keys(lost).length)cxMsg='⬇️ Diminuiu: '+Object.entries(lost).map(([k,v])=>CX_ST[k][1]+' −'+v).join(', ');
- cxSyncBars();cxPreview();if(r!=='esc')cxShow(['sup','sal','sdano','sarea','sdur'].includes(k)?'super':k==='acc'||k==='apot'?'acc':'tiro');}
+ cxSyncBars();cxPreview();if(r!=='esc')cxShow(r.startsWith('sh.')||['sup','sal','sdano','sarea','sdur'].includes(k)?'super':k==='acc'||k==='apot'?'acc':'tiro');}
 
 function cxToggle(group,k){
- const s=cxS,show={tipo:'tiro',mods:'tiro',fx:'tiro',mov:'super',act:'super',supp:'super',inv:'super',chapeu:null,aura:null,hiper:'hiper',rastro:'tiro',sfx:'super',pas:'tiro',acc:'acc',forma:'tiro',nopimg:'tiro'}[group],tog=l=>l.includes(k)?l.filter(x=>x!==k):l.concat(k);
+ const s=cxS,show={tipo:'tiro',mods:'tiro',fx:'tiro',mov:'super',act:'super',supp:'super',inv:'super',chapeu:null,aura:null,hiper:'hiper',rastro:'tiro',sfx:'super',sht:'super',shf:'super',pas:'tiro',acc:'acc',forma:'tiro',nopimg:'tiro'}[group],tog=l=>l.includes(k)?l.filter(x=>x!==k):l.concat(k);
  if(group==='act'||group==='supp'||group==='mov'||group==='inv'){const n={mov:s.mov,inv:s.inv,act:s.act,supp:s.supp};if(group==='mov'||group==='inv')n[group]=k;else n[group]=tog(n[group]);if(!cxParts(n)){cxMsg='A super precisa de pelo menos uma peça.';cxDraw();return;}}
  if(group==='acc'&&!s.acc.includes(k)&&s.acc.length>=3){cxMsg='No máximo 3 acessórios juntos.';cxDraw();return;}
  if(group==='acc'&&s.acc.includes(k)&&s.acc.length===1){cxMsg='Deixe pelo menos um acessório.';cxDraw();return;}
  if(group==='pas'&&!s.pas.includes(k)&&s.pas.length>=3){cxMsg='No máximo 3 passivas.';cxDraw();return;}
- cxSet(()=>{const t=cxS;if(group==='tipo'){t.tipo=k;if(k!=='tiro')t.mods=[];}else if(group==='mov')t.mov=k;else if(group==='inv')t.inv=k;else if(group==='hiper')t.hiper=k;else if(group==='chapeu'||group==='aura'||group==='rastro')t[group]=k;else if(group==='forma'){t.forma=k;t.emoji='';t.pimg=null;}else if(group==='nopimg')t.pimg=null;else t[group]=tog(t[group]);},null,show);
+ cxSet(()=>{const t=cxS;if(group==='tipo'){t.tipo=k;if(k!=='tiro')t.mods=[];}else if(group==='mov')t.mov=k;else if(group==='inv')t.inv=k;else if(group==='hiper')t.hiper=k;else if(group==='chapeu'||group==='aura'||group==='rastro')t[group]=k;else if(group==='forma'){t.forma=k;t.emoji='';t.pimg=null;}else if(group==='nopimg')t.pimg=null;else if(group==='sht'){t.sh.t=k;if(k==='cima')t.sh.f=t.sh.f.filter(f=>!CX_RETO.includes(f));}else if(group==='shf')t.sh.f=tog(t.sh.f);else t[group]=tog(t[group]);},null,show);
 }
 const cxM=cxEl('maker');
 cxM.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
@@ -1827,7 +1864,7 @@ async function cxMeasure(spec,onStep,n=CX_N){
 const cxPower=(w,d,k)=>50+(w-.5)*60+(d-1.05)*50+(k+1.5)*3;
 const cxVerdict=r=>r.p>=CX_HI?'forte':r.p<=CX_LO?'fraco':'ok';
 /* o que conta para a força (aparência fica de fora) */
-const cxKey=s=>JSON.stringify([s.livre,s.st,s.tipo,s.n,s.ang,s.gap,s.mods,s.mods.includes('caminho')?s.path:0,s.fx,s.sfx,s.mov,s.inv,s.act,s.supp,s.pas,s.acc,s.hiper]);
+const cxKey=s=>JSON.stringify([s.livre,s.st,s.tipo,s.n,s.ang,s.gap,s.mods,s.mods.includes('caminho')?s.path:0,s.fx,s.sfx,s.mov,s.inv,s.act,s.supp,s.pas,s.acc,s.hiper,s.act.includes('disparo')?s.sh:0]);
 /* um passo de ajuste: enfraquece ou fortalece um pouco */
 function cxTune(s,dir,one){
  const t=JSON.parse(JSON.stringify(s));
@@ -2030,7 +2067,7 @@ showResult=function(win,title,sub){
 };
 /* ===== online: catálogo de personagens lançados + equipe de até 3 ===== */
 const NETCFG=Object.assign({mqtt:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],peer:{}},window.CF_NET||{});
-const VER=64,TOPIC='cursedfate-brawl/v1/chars/';
+const VER=65,TOPIC='cursedfate-brawl/v1/chars/';
 const rid=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(v=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[v%31]).join('');
 
 /* --- catálogo: um MQTT mínimo com mensagens retidas --- */
