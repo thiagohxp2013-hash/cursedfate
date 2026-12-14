@@ -75,7 +75,7 @@ const SRC={"mago": "data:image/webp;base64,UklGRhwyAABXRUJQVlA4WAoAAAAQAAAAZwEAA
 const IMG={};for(const k in SRC){IMG[k]=new Image();IMG[k].src=SRC[k];}
 const CH={
  mago:{n:'Mago',r:'Arremessador',d:'Orbe por cima das paredes · Super: Bola de Fogo',hp:6200,sp:750,rng:330,cd:.5,rel:2.0,dmg:980,n_:2,chg:6400},
- princesa:{n:'Princesa Tartaruga',r:'Tanque',d:'3 socos verdes · Super: Casco Real',hp:8800,sp:800,rng:165,cd:.75,rel:1.15,dmg:860,n_:3,chg:7000},
+ princesa:{n:'Princesa Tartaruga',r:'Tanque',d:'3 socos verdes · Super: Casco Real',hp:8800,sp:800,rng:165,cd:.75,rel:1.15,dmg:810,n_:3,chg:7000},
  leo:{n:'Leo',r:'Assassino',d:'4 penas, mais fortes de perto · Super: Agilidade',hp:6900,sp:855,rng:390,cd:.55,rel:1.9,dmg:1010,n_:4,chg:7000},
  novato:{n:'Jovem Novato',r:'Suporte',d:'Leque de estrelas · Super: Cura Mágica',hp:7800,sp:750,rng:310,cd:.45,rel:1.6,dmg:1480,n_:1,chg:6500},
  valentina:{n:'Valentina',r:'Dano',d:'2 mechas brilhantes que atravessam · Super: Lâmina Elétrica',hp:7900,sp:750,rng:265,cd:.45,rel:1.5,dmg:900,n_:2,chg:6500},
@@ -91,7 +91,7 @@ const CH={
  anjo:{n:'Anjo da Luz',r:'Suporte',d:'3 anéis em órbita · Super: toque = escudo em você, mire no aliado = escudo nele',hp:9200,sp:750,rng:420,cd:.5,rel:1.9,dmg:1050,n_:3,chg:7000},
  impacto:{n:'Impacto',r:'Atirador',d:'6 tiros em fila · Super: 12 tiros que quebram paredes',hp:5800,sp:750,rng:440,cd:.6,rel:1.8,dmg:530,n_:6,chg:8000},
  salamandra:{n:'Salamandra',r:'Assassino',d:'3 adagas com veneno · Super: lápide que solta esqueletos',hp:5600,sp:820,rng:420,cd:.45,rel:1.5,dmg:620,n_:3,chg:5500},
- ella:{n:'Ella',r:'Controle',d:'segure o ataque: fogo contínuo, mais forte de perto · Super: pulo que queima',hp:7800,sp:790,rng:360,cd:.1,rel:1.5,dmg:450,chg:6500},
+ ella:{n:'Ella',r:'Controle',d:'segure o ataque: fogo contínuo, mais forte de perto · Super: pulo que queima',hp:9200,sp:790,rng:360,cd:.1,rel:1.3,dmg:580,chg:6000},
  guardi:{n:'Guardi Pedras',r:'Tanque',d:'golpe no chão com onda · Super: onda que atordoa e quebra paredes',hp:12400,sp:750,rng:320,cd:.9,rel:2.1,dmg:2100,chg:8500},
  cresciboca:{n:'Cresciboca',r:'Suporte',d:'bomba de espinhos que cura aliados · Super: área que fere, atrasa e cura',hp:5400,sp:720,rng:380,cd:.55,rel:1.9,dmg:1000,chg:6500},
  goblin:{n:'Goblin',r:'Versátil',d:'começa no Ataque · Super: escolhe Ataque, Distância ou Magia',hp:9000,sp:855,rng:180,cd:.4,rel:1.05,dmg:900,n_:3,chg:6500}
@@ -424,7 +424,7 @@ const petUp=(u,hp,dm)=>{const p=duckOf(u);if(p){p.c=Object.assign({},p.c,{hp:Mat
 const fireAt=(u,a,d,an)=>{d=clamp(d||300,60,340);fx.push({t:'fire',x0:u.x,y0:u.y,x:clamp(u.x+Math.cos(a+an)*d,0,W),y:clamp(u.y+Math.sin(a+an)*d,0,H),l:.6,m:.6,u});};
 const HYP={
  mago:['solta 3 bolas de fogo',(u,a,d)=>{fireAt(u,a,d,.5);fireAt(u,a,d,-.5);}],
- princesa:['casco dura mais e solta uma onda que empurra',u=>{u.shell=6.5;blast(u,u.x,u.y,270,900,'#6ee07a');}],
+ princesa:['casco dura mais e solta uma onda que empurra',u=>{u.shell=5;blast(u,u.x,u.y,240,500,'#6ee07a');}],
  leo:['solta penas para todos os lados',u=>{for(let i=0;i<10;i++)shot(u,i*.628,{s:1000,range:300,dmg:700,r:14,kind:'bullet',col:'#7de36a',noch:1});}],
  novato:['também dá escudo ao time',u=>{for(const v of mates(u))if(dist(u,v)<300)shieldMe(v,2500,4);ringAt(u.x,u.y,300,'#7de3ff');}],
  valentina:['solta 3 mechas em leque',(u,a)=>{for(const o of[-.28,.28])shot(u,a+o,{s:900,range:390,dmg:1200,r:30,col:'#fff36b',pierce:1,kind:'blade',stun:1,noch:1});}],
@@ -439,7 +439,7 @@ const HYP={
  impacto:['solta o dobro de tiros',(u,a)=>{for(let i=0;i<12;i++)later(u,i*.065+.03,()=>shot(u,a+(i%2?.13:-.13),{s:1250,range:620,dmg:420,r:16,kind:'bullet',pierce:1,brk:1,noch:1,col:'#c04dff'}));}],
  mineiro:['solta mais pedras, em volta toda',(u,a)=>{for(let i=1;i<=9;i++)shot(u,a+i*.628,{s:1000,range:330,dmg:560,r:20,kind:'pellet',col:'#c04dff',brk:1,kbk:600,noch:1});}],
  salamandra:['já sai com esqueletos e a lápide é mais forte',u=>{const p=pets[pets.length-1];if(!p||p.owner!==u)return;p.hp=p.max=7000;for(const o of[-60,60]){const s=Object.assign({},p,{k:'esq',c:SKEL,x:p.x+o,hp:SKEL.hp,max:SKEL.hp,cd:.4,q:[],spawnT:0,wpT:0,wp:null});walls(s,R);pets.push(s);}}],
- ella:['o pouso explode maior e deixa escudo',u=>{const j=u.jump;if(j){const old=j.land;j.land=()=>{if(old)old();blast(u,u.x,u.y,320,900,'#ff7a1a');shieldMe(u,2500,4);};}}],
+ ella:['o pouso explode maior, dá escudo e cura',u=>{const j=u.jump;if(j){const old=j.land;j.land=()=>{if(old)old();blast(u,u.x,u.y,340,1500,'#ff7a1a');shieldMe(u,3500,5);heal(u,2500);};}}],
  guardi:['dá uma segunda onda',(u,a)=>later(u,1,()=>{u.slam={a,t:.3,sup:1};})],
  cresciboca:['solta 3 sementes',(u,a,d)=>{for(const o of[-.55,.55]){const p=zapAt(u,a+o,d);fx.push({t:'seed',x0:u.x,y0:u.y,x:p.x,y:p.y,l:.55,m:.55,u});}}],
  morte:['marca o time inteiro por perto',u=>{for(const v of mates(u))if(dist(u,v)<420)v.life=7;ringAt(u.x,u.y,420,'#ffd84a');}],
