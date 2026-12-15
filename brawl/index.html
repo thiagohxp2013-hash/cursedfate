@@ -107,7 +107,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
  <button id="roadbar"></button>
  <div class="mid"><nav><button id="bt-brawlers"><i>👥</i>Personagens</button><button id="mk"><i>🛠️</i>Criar</button></nav><button id="hero"></button><nav><button id="bt-party"><i>🤝</i>Equipe</button><small id="netst"></small></nav></div>
  <p id="fsm"></p>
- <div id="ver" style="text-align:center;font:700 12px/14px sans-serif;color:#ffd84a">versão 70</div>
+ <div id="ver" style="text-align:center;font:700 12px/14px sans-serif;color:#ffd84a">versão 71</div>
  <button id="duelbar" style="display:none"></button>
  <footer><button id="event"></button><button id="go">JOGAR</button></footer>
 </div>
@@ -261,7 +261,7 @@ function botArena(u,dt){
  let near=null,nd=1e9;for(const v of foes(u)){if(!seen(u,v))continue;const d=dist(u,v)-(v===u.tgt?120:0);if(d<nd){nd=d;near=v;}}u.tgt=near;if(near)nd=dist(u,near);
  u.flee=u.hp<u.max*(u.flee?.6:.3);
  const dir=u.team?1:-1,c=mid(),off=[0,-170,170][u.i],home={x:W/2+off,y:u.team?3*T:H-3*T};
- const melee=u.c.rng<260,want=u.k==='morte'&&u.ammo<1?300:u.charge!=null?70:u.c.rng*(u.k==='leo'?.55:melee?.7:.82);
+ const melee=u.c.rng<260;let want=u.k==='morte'&&u.ammo<1?300:u.charge!=null?70:u.c.rng*(u.k==='leo'?.55:melee?.7:.82);
  const kite=(t,clampTo)=>{const d=dist(u,t)||1;let x,y;
   if(d>want+(u.closing?0:70)||!los(u,t,u.closing?R-10:0)){u.closing=true;x=t.x;y=t.y;}
   else{u.closing=false;const ux=(u.x-t.x)/d,uy=(u.y-t.y)/d,back=d<want*.5?90:0;x=u.x+ux*back-uy*u.strafe*110;y=u.y+uy*back+ux*u.strafe*110;}
@@ -292,9 +292,38 @@ function botArena(u,dt){
    u.stkT=(u.stkT||0)+dt;if(u.stkT>.6){const moved=Math.hypot(u.x-(u.sx||0),u.y-(u.sy||0));u.sx=u.x;u.sy=u.y;u.stkT=0;if(moved<30){u.strafe*=-1;u.force=.9;}}
    if(out)go(c.x,c.y);
    else if(!foe)go(c.x,c.y);
-   else if(u.force>0){u.force-=dt;steer(u,foe.x,foe.y);}
-   else if(near&&u.flee&&u.ammo<1&&nd<430)go(u.x+(u.x-near.x),u.y-dir*260);
-   else{u.moving=false;kite(foe,keep);}
+   else{
+    const fd=dist(u,foe),fr=foe.c.rng,mr=u.c.rng;
+    /* alcance: quem tem mais mantém a distância; quem tem menos cola no rival */
+    if(mr>fr*1.25)want=Math.max(want,mr*.9);else if(fr>mr*1.25)want=mr*.45;
+    /* desvia de tiros que vêm na sua direção */
+    u.dgT=(u.dgT||0)-dt;u.dgU=(u.dgU||0)-dt;
+    if(u.dgT<=0&&u.charge==null&&!u.slam&&u.stun<=0){
+     for(const s of shots){if(s.u.team===u.team)continue;const sp=Math.hypot(s.vx,s.vy);if(sp<80)continue;
+      const tt=((u.x-s.x)*s.vx+(u.y-s.y)*s.vy)/(sp*sp);if(tt<0||tt>.5||tt*sp>s.left+40)continue;
+      if(Math.hypot(s.x+s.vx*tt-u.x,s.y+s.vy*tt-u.y)>R+s.r+22)continue;
+      u.dgT=.3;if(Math.random()<.2)break;
+      const px=-s.vy/sp,py=s.vx/sp;let sg=u.strafe>0?1:-1;
+      const free=k=>{const x=u.x+px*k*sg*150,y=u.y+py*k*sg*150;return!solidAt(x,y,WR)&&!solidAt(u.x+px*k*sg*75,u.y+py*k*sg*75,WR)&&Math.abs(x-W/2)<h.hx-50&&Math.abs(y-H/2)<h.hy-50;};
+      if(!free(1)){sg=-sg;if(!free(1))break;}
+      u.dgX=u.x+px*sg*150;u.dgY=u.y+py*sg*150;u.dgU=.28;break;}
+    }
+    /* sem munição e o rival ainda tem: esconde atrás de algo para recarregar */
+    if(u.ammo<1&&foe.ammo>=1&&fd<fr+160)u.hideOn=true;if(u.ammo>=1.7||foe.ammo<.6||u.flee&&u.ammo>=1)u.hideOn=false;
+    u.hdT=(u.hdT||0)-dt;
+    if(u.dgU>0)steer(u,u.dgX,u.dgY);
+    else if(u.force>0){u.force-=dt;steer(u,foe.x,foe.y);}
+    else if(u.hideOn&&fd<fr+260&&!u.slam){
+     if(u.hdT<=0||!u.hid){u.hdT=.6;u.hid=null;let best=1e9;
+      for(let i=0;i<20;i++)for(const r of[160,280,400]){const x=u.x+Math.cos(i*.314)*r,y=u.y+Math.sin(i*.314)*r;
+       if(Math.abs(x-W/2)>h.hx-60||Math.abs(y-H/2)>h.hy-60||solidAt(x,y,WR)||los(foe,{x,y},0)&&dist(foe,{x,y})<fr+90)continue;
+       const sc=r+(dist(foe,{x,y})<fd?220:0);if(sc<best){best=sc;u.hid={x,y};}}}
+      if(u.hid)steer(u,u.hid.x,u.hid.y);else go(u.x+(u.x-foe.x),u.y+(u.y-foe.y));}
+    else if(near&&u.flee&&u.ammo<1&&nd<430)go(u.x+(u.x-near.x),u.y-dir*260);
+    /* rival sem munição: aproveita e parte para cima */
+    else if(near&&foe.ammo<.5&&u.ammo>=1&&fd>want*.6&&los(u,foe)){steer(u,foe.x,foe.y);}
+    else{u.moving=false;kite(foe,keep);}
+   }
   }
   else if(out)go(c.x+off*.5,c.y);
   else if(near&&u.flee&&nd<430)go(u.x+(u.x-near.x),u.y-dir*260);
@@ -886,7 +915,7 @@ function botAct(u,near,nd){
   if(u.charge!=null){const b=bub(u);if(u.charge>=FULL||(u.charge>.45&&t&&dist(u,t)<b.r+R-12)){pop(u);u.aimT=rnd(.2,.5);}}
   else if(t&&u.aimT<=0&&u.ammo>=1&&dist(u,t)<u.c.rng+60)attack(u,0);
   return;}
- if(t&&u.aimT<=0&&dist(u,t)<(u.k==='coelho'&&u.combo%2?155:u.c.rng*(u.k==='leo'?.85:1)+10)&&(u.k==='mago'||los(u,t))&&u.ammo>=1){const ld=u.k==='mago'?.35:0,px=t.x+(t.vx||0)*t.c.sp*.265*ld,py=t.y+(t.vy||0)*t.c.sp*.265*ld;attack(u,Math.atan2(py-u.y,px-u.x)+rnd(-.14,.14),Math.hypot(px-u.x,py-u.y)*rnd(.9,1.1));u.aimT=rnd(.55,1.1)*(u.team?1:.95);}
+ if(t&&u.aimT<=0&&dist(u,t)<(u.k==='coelho'&&u.combo%2?155:u.c.rng*(u.k==='leo'?.85:1)+10)&&(u.k==='mago'||los(u,t))&&u.ammo>=1){const du=mode==='duelo',ld=u.k==='mago'?.35:du?Math.min(.5,nd/1000):0,tvx=t.vx!==undefined?t.vx:t.mx||0,tvy=t.vy!==undefined?t.vy:t.my||0,px=t.x+tvx*t.c.sp*.265*ld,py=t.y+tvy*t.c.sp*.265*ld;attack(u,Math.atan2(py-u.y,px-u.x)+rnd(-1,1)*(du?.05:.14),Math.hypot(px-u.x,py-u.y)*rnd(du?.95:.9,du?1.05:1.1));u.aimT=du?rnd(.3,.6):rnd(.55,1.1)*(u.team?1:.95);}
 }
 
 function update(dt){
@@ -2110,7 +2139,7 @@ const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v===n
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
 /* ===== online: catálogo de personagens lançados + equipe de até 3 ===== */
 const NETCFG=Object.assign({mqtt:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],peer:{}},window.CF_NET||{});
-const VER=70,TOPIC='cursedfate-brawl/v1/chars/';
+const VER=71,TOPIC='cursedfate-brawl/v1/chars/';
 const rid=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(v=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[v%31]).join('');
 
 /* --- catálogo: um MQTT mínimo com mensagens retidas --- */
@@ -2728,4 +2757,4 @@ $('maps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 menuRender();
 window.cfbReady=1;headRender();
 
-</script><script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(+t>70&&sessionStorage.upd!==t){sessionStorage.upd=t;location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{})</script></body></html>
+</script><script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(+t>71&&sessionStorage.upd!==t){sessionStorage.upd=t;location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{})</script></body></html>
