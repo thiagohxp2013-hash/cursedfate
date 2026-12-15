@@ -1667,7 +1667,7 @@ const SKINS=[
  {id:'sk_edu',card:'edu',name:'Tobias, o Cachorro',price:250},
  {id:'sk_nyan',card:'jane',name:'Nyan, a Gata',price:400},
  {id:'sk_gobecomico',card:'gobe',name:'Goblin Esqueleto Cômico',price:350},
- {id:'sk_menta',card:'brobos',name:'Menta, o Sapo',price:360},
+ {id:'sk_menta',card:'brobos',name:'Menta, o Sapo',price:0,hide:true,xmas:true},
  {id:'sk_gigantoave',card:'gigantoave',name:'Gigantogalinho',price:0,hide:true},
  {id:'sk_slime',card:'slime',name:'Slime Espadachin',price:0,hide:true}
 ];
@@ -1773,7 +1773,7 @@ function dtBuyUp(p,k){const G=dtState(p.rogue),u=DUP[k];if(!u)return false;const
 // ---- Passe Premium da Dungeon (trilha paga): compra com moedas normais; recompensas extras em cada marco
 const DT_PREM_PRICE=2000; // moedas 🪙 (sugestão; ajustar aqui)
 const DT_PREM_ITEMS={5:'a_e_dgp1',15:'t_dgp1',25:'f_dgp1',35:'a_e_dgp2',45:'t_dgp2',55:'f_dgp2'};
-const DT_PSLOTS=[20,40,60]; // marcos que dão skin exclusiva do passe premium
+const DT_PSLOTS=[1,60]; // marcos que dão skin exclusiva do passe premium
 const DT_PSKINS={}; // marco -> id da skin (preencher quando as artes chegarem; ex.: {20:'sk_xxx'})
 const DSKIN={sk_mineiro:240}; // skins da loja da Dungeon (🔮), sempre disponíveis
 function dtPrem(n){
@@ -2765,7 +2765,6 @@ function newsHTML(){
   <div class="nw"><b>🎨 Novas skins</b><p>Doutor Tim e Pato o Ornitorrinco, Guerreiro Esqueleto Real e <b>Tobias, o Cachorro</b> (Edu, 250 moedas).</p></div>
   <div class="nw"><b>🐱 Nyan, a Gata</b><p>Nova skin da Jane, na loja por 400 moedas.</p></div>
   <div class="nw"><b>🎨 Goblin Esqueleto Cômico</b><p>Nova skin do Goblin Esqueleto, na loja por 350 moedas.</p></div>
-  <div class="nw"><b>🎄 Menta, o Sapo</b><p>Nova skin natalina do Brobos, na loja por 360 moedas.</p></div>
   <div class="nw"><b>🎁 Bônus de veterano</b><p>Quem já jogava recebe as recompensas da trilha de pontos e dos personagens pelo que já tinha, mais 400 moedas pelo novo valor das moedas.</p></div>
   <div class="nw"><b>👥 VS Múltiplo</b><p>Novos modos: 3 jogadores, 4 todos contra todos e 4 em 2 times, contra bots. Os pontos dependem da colocação: o 1º ganha e os últimos perdem. Cartas veteranas ganham menos e perdem mais.</p></div>
   <div class="nw"><b>📈 Trilha de pontos e ranks</b><p>Cada personagem tem seus próprios pontos, com marcos, e a pontuação da conta é a soma deles. A trilha no menu mostra os ranks: Bronze, Prata (500), Ouro (1000), Platina (2000), Diamante (3000), Mestre (4000) e Lenda (5000). Derrotas tiram 1 ou 2 pontos.</p></div>
