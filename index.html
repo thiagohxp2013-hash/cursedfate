@@ -1761,7 +1761,7 @@ function dtBuyPts(p){const G=dtState(p.rogue);if(!dtOpen()||G.dc<DPTS_BUY.price)
 function dtBuyItem(p,id){const G=dtState(p.rogue),pr=DSHOP[id];if(!pr||p.unlocked.includes(id)||G.dc<pr)return false;G.dc-=pr;p.unlocked.push(id);p.upd=NOW();return true;}
 function dtBuyUp(p,k){const G=dtState(p.rogue),u=DUP[k];if(!u)return false;const l=G.dup[k]||0;if(l>=u.max||G.dc<u.price[l])return false;G.dc-=u.price[l];G.dup[k]=l+1;p.upd=NOW();return true;}
 // ---- Passe Premium da Dungeon (trilha paga): compra com moedas normais; recompensas extras em cada marco
-const DT_PREM_PRICE=1500; // moedas 🪙 (sugestão; ajustar aqui)
+const DT_PREM_PRICE=2000; // moedas 🪙 (sugestão; ajustar aqui)
 const DT_PREM_ITEMS={5:'a_e_dgp1',15:'t_dgp1',25:'f_dgp1',35:'a_e_dgp2',45:'t_dgp2',55:'f_dgp2'};
 const DT_PSLOTS=[20,40,60]; // marcos que dão skin exclusiva do passe premium
 const DT_PSKINS={}; // marco -> id da skin (preencher quando as artes chegarem; ex.: {20:'sk_xxx'})
