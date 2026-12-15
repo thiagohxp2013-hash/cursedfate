@@ -93,6 +93,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 .by{margin:0!important}#cxby{display:block;margin:6px auto;font-size:16px;font-weight:800;text-align:center;padding:8px;border-radius:9px;border:3px solid #000;width:230px}.vc em{display:block;font-size:10px;font-style:normal;color:#9fd3ff;white-space:nowrap;overflow:hidden}
 #cxbody .box{border:3px solid #ffd84a;border-radius:12px;padding:4px 8px 8px;margin:8px 0}#cxbody .box h3{color:#ffd84a}
 #duel{display:none;flex-direction:column;align-items:center;gap:6px;padding:8px}#duel header{align-self:stretch}#duel p{margin:4px}#duelgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}#duelgrid button{position:relative;width:76px;padding:4px;border-radius:12px;border:3px solid #000;background:#1c4fb8;color:#fff;font:700 10px sans-serif}#duelgrid img{width:100%;border-radius:8px;display:block}#duelgrid button.on{border-color:#ffd84a;background:#7a4fd0}#duelgrid i{position:absolute;top:-4px;right:-4px;background:#ffd84a;color:#000;border:2px solid #000;border-radius:50%;width:22px;height:22px;font:900 14px/22px sans-serif;font-style:normal}#duelbar{align-self:center;display:flex;align-items:center;gap:6px;margin:4px;padding:3px 10px;border-radius:12px;border:3px solid #000;background:#132f6b;color:#fff;font:700 12px sans-serif}#duelbar img{width:30px;height:30px;border-radius:8px}
+#pfemo{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}#pfemo .emo{width:46px;height:46px;font-size:26px;border-radius:12px;border:3px solid #000;background:#1c4fb8;padding:0}#pfemo .emo.on{border-color:#ffd84a;background:#7a4fd0}#emomsg{margin:2px;font-size:13px}
 </style></head><body>
 <canvas id="cv"></canvas>
 <div id="result"><h2 id="rt"></h2><p id="rs"></p><div id="rb"></div><div class="rbt"><button id="again">JOGAR DE NOVO</button><button id="back">MENU</button></div></div>
@@ -106,7 +107,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
  <button id="roadbar"></button>
  <div class="mid"><nav><button id="bt-brawlers"><i>👥</i>Personagens</button><button id="mk"><i>🛠️</i>Criar</button></nav><button id="hero"></button><nav><button id="bt-party"><i>🤝</i>Equipe</button><small id="netst"></small></nav></div>
  <p id="fsm"></p>
- <div id="ver" style="text-align:center;font:700 12px/14px sans-serif;color:#ffd84a">versão 68</div>
+ <div id="ver" style="text-align:center;font:700 12px/14px sans-serif;color:#ffd84a">versão 69</div>
  <button id="duelbar" style="display:none"></button>
  <footer><button id="event"></button><button id="go">JOGAR</button></footer>
 </div>
@@ -122,7 +123,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 <div class="col" id="pin" style="display:none"><p>Código da sala</p><b id="pcode"></b><div id="plist"></div><button id="pinv" class="big">📤 CONVIDAR</button><button id="bt-duel" class="sec" style="display:none">⚔️ Meu time do duelo</button><button id="pleave" class="sec">Sair da sala</button></div>
 <p id="pmsg"></p></div>
 <div id="duel"><header><button class="voltar ic">◀</button><h2>DUELOS 1x1</h2></header><p>Escolha 3 personagens, na ordem em que vão entrar.</p><button id="duelok" class="big">PRONTO</button><div id="duelgrid"></div></div>
-<div id="profile"><header><button class="voltar ic">◀</button><h2>PERFIL</h2></header><div class="col"><img id="pficon" alt=""><input id="pfname" maxlength="12" placeholder="Seu nome"><label class="sec">📷 Importar meu ícone<input id="pffile" type="file" accept="image/*" hidden></label><p id="pfmsg"></p><p>Ou escolha um personagem:</p><div id="pfgrid"></div></div></div>
+<div id="profile"><header><button class="voltar ic">◀</button><h2>PERFIL</h2></header><div class="col"><img id="pficon" alt=""><input id="pfname" maxlength="12" placeholder="Seu nome"><label class="sec">📷 Importar meu ícone<input id="pffile" type="file" accept="image/*" hidden></label><p id="pfmsg"></p><p>Emojis da partida (até 4):</p><div id="pfemo"></div><p id="emomsg"></p><p>Ou escolha um personagem:</p><div id="pfgrid"></div></div></div>
 <div id="road"><header><button class="voltar ic">◀</button><h2>CAMINHO DE TROFÉUS · 🏆 <span id="roadt"></span></h2></header><p id="roadmsg"></p><div id="roadlist"></div></div>
 <div id="cfg"><header><button class="voltar ic">◀</button><h2>CONFIGURAÇÕES</h2></header><div class="col"><button id="cfgm" class="big"></button><button id="cfgs" class="big"></button><p>Músicas e sons próprios do Cursed Fate.</p></div></div>
 <div id="detail"></div>
@@ -1290,7 +1291,7 @@ function draw(){
   if(clock>27&&clock<35)text('O gás está fechando!',VW/2,60,18,'#b6ff4a');}
  else if(mode!=='fut')arenaHud();
  else{for(const[x,c,n]of[[0,'#0d2b77',score[0]],[VW-92,'#6d1626',score[1]]]){g.fillStyle=c+'ee';g.fillRect(x,8,92,34);text('⚽',x+(x?68:24),25,20);text(n,x+(x?26:66),26,24);}text(golden?'OURO':Math.floor(time/60)+':'+String(Math.floor(time%60)).padStart(2,'0'),VW/2,56,18,'#ffd84a');}
-  feed.forEach((f,i)=>{const w=190,x=VW-w-8,y=48+i*40,who=(u,cx)=>{g.fillStyle=u?(u.team&&mode!=='combate'||mode==='combate'&&u!==me?'#b02a37':'#1d5fd0'):'#3f7d20';g.fillRect(cx,y,76,36);
+  feed.forEach((f,i)=>{const w=190,x=8,y=48+i*40,who=(u,cx)=>{g.fillStyle=u?(u.team&&mode!=='combate'||mode==='combate'&&u!==me?'#b02a37':'#1d5fd0'):'#3f7d20';g.fillRect(cx,y,76,36);
    if(u){const im=IMG[u.k];if(im.complete)g.drawImage(im,cx+14,y-1,48,34);text(u===me?'VOCÊ':u.c.n,cx+38,y+30,u!==me&&u.c.n.length>11?8:10,u===me?'#ffd84a':'#fff');}else text('GÁS',cx+38,y+18,16);};
   g.globalAlpha=Math.min(1,f.t*2);g.fillStyle='#000b';g.fillRect(x-3,y-3,w+6,42);who(f.a,x);who(f.b,x+w-76);text('💀',x+w/2,y+18,22);g.globalAlpha=1;});
  drawPick();
@@ -2020,7 +2021,7 @@ const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v===n
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
 /* ===== online: catálogo de personagens lançados + equipe de até 3 ===== */
 const NETCFG=Object.assign({mqtt:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],peer:{}},window.CF_NET||{});
-const VER=68,TOPIC='cursedfate-brawl/v1/chars/';
+const VER=69,TOPIC='cursedfate-brawl/v1/chars/';
 const rid=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(v=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[v%31]).join('');
 
 /* --- catálogo: um MQTT mínimo com mensagens retidas --- */
@@ -2392,7 +2393,16 @@ function importIcon(file){
  im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;const s=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,96,96);URL.revokeObjectURL(url);prof.icon=c.toDataURL('image/webp',.82);saveProf();profileRender();partyRefresh();};
  im.onerror=()=>{URL.revokeObjectURL(url);$('pfmsg').textContent='Não consegui abrir essa imagem.';};im.src=url;
 }
+function emoRender(msg){
+ const sel=myEmojis();$('pfemo').innerHTML=allEmojis().map(e=>`<button class="emo${sel.includes(e)?' on':''}" data-e="${e}">${e}</button>`).join('');
+ $('emomsg').textContent=msg||sel.length+' de '+EMO_MAX+' escolhidos';
+}
+$('pfemo').addEventListener('click',ev=>{const e=ev.target.dataset.e;if(!e)return;const sel=myEmojis();
+ if(sel.includes(e)){if(sel.length<2)return emoRender('Deixe pelo menos 1.');lsSet('cfb-emos',sel.filter(x=>x!==e));}
+ else{if(sel.length>=EMO_MAX)return emoRender('Só '+EMO_MAX+': toque num marcado para tirar.');lsSet('cfb-emos',sel.concat(e));}
+ emoRender();});
 function profileRender(){
+ emoRender();
  $('pfname').value=nick;$('pficon').src=myIcon();
  $('pfgrid').innerHTML=allChars().map(k=>`<button class="ico${prof.icon==='ch:'+k?' on':''}" data-k="${k}"><img src="${charIcon(k)}" alt="${CH[k].n}"></button>`).join('');
 }
@@ -2412,7 +2422,7 @@ function giveTrophies(k,win){
 }
 function claim(n){
  const r=ROAD.find(x=>x[0]===n);if(!r||bestT<n||claimed.includes(n))return;claimed.push(n);lsSet('cfb-road',claimed);sfx('prize');
- roadRender();$('roadmsg').textContent='Novo emoji: '+r[2];
+ roadRender();$('roadmsg').textContent='Novo emoji: '+r[2]+' (escolha no Perfil)';
 }
 const rewardText=r=>[r[2],'Emoji'];
 function roadRender(){
@@ -2444,10 +2454,13 @@ function hideVS(){clearTimeout(vsT);$('vs').style.display='none';}
 
 /* --- emojis na partida --- */
 const EMO_BASE=['😀','😂','😡','😢','👍','😎'];
-const myEmojis=()=>EMO_BASE.concat(ROAD.filter(r=>r[1]==='emo'&&claimed.includes(r[0])).map(r=>r[2]));
+const allEmojis=()=>EMO_BASE.concat(ROAD.filter(r=>r[1]==='emo'&&claimed.includes(r[0])).map(r=>r[2]));
+/* na partida vão só os 4 escolhidos no perfil */
+const EMO_MAX=4;
+const myEmojis=()=>{const l=lsGet('cfb-emos',[]).filter(e=>allEmojis().includes(e)).slice(0,EMO_MAX);return l.length?l:EMO_BASE.slice(0,EMO_MAX);};
 let wheel=false;
-const epos=()=>({x:34,y:104,r:22});
-const ewheel=()=>myEmojis().map((e,i)=>({e,x:84+(i%6)*50,y:104+(i/6|0)*50,r:23}));
+const epos=()=>({x:VW-34,y:104,r:22});
+const ewheel=()=>myEmojis().map((e,i)=>({e,x:VW-84-i*50,y:104,r:23}));
 function emote(u,e){
  if(!u||u.dead||typeof e!=='string'||e.length>4||u.emoT>0)return;
  if(remote(u)){send(NET.conn,{t:'act',f:'emo',s:e});u.emoT=1;return;}
@@ -2526,4 +2539,4 @@ $('duelok').onclick=()=>{lsSet('cfb-duel',duelSel);screenTo(NET.role?'party':'lo
 $('duelbar').onclick=duelOpen;$('bt-duel').onclick=duelOpen;
 window.cfbReady=1;headRender();
 
-</script><script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(+t>68&&sessionStorage.upd!==t){sessionStorage.upd=t;location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{})</script></body></html>
+</script><script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(+t>69&&sessionStorage.upd!==t){sessionStorage.upd=t;location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{})</script></body></html>
