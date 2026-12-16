@@ -1929,7 +1929,7 @@ function awardFFA(p,team,place,cfg){
  const n=(cfg&&cfg.n)||4,tm=!!(cfg&&cfg.team);
  const ids=[...new Set(team||[])];const before=rankOf(p.points).idx;
  let coins=place===1?20:(place===2?8:3);
- p.games++;if(place===1)p.wins++;
+ p.games++;if(place===1){p.wins++;p.streak++;p.best=Math.max(p.best,p.streak);}else p.streak=0;
  if(!p.cp)p.cp={};if(!p.mast)p.mast={};const marks=[];let gain=0;
  for(const id of ids){if(!hasCard(p,id))continue;if(place===1)p.mast[id]=(p.mast[id]||0)+1;
   let dl=ffaDelta(p,id,place,n,tm);if(dl<0)dl=-Math.min(-dl,cpOf(p,id));
@@ -1937,7 +1937,7 @@ function awardFFA(p,team,place,cfg){
  if(coinCap(p,place===1))coins=place===1?Math.min(coins,10):0;
  if(place===1)coins*=natMul();
  syncPts(p);p.coins+=coins;const items=checkTrack(p);p.upd=NOW();
- return{place,gain,coins,items,marks,ids,rankUp:rankOf(p.points).idx>before?rankOf(p.points):null};
+ return{place,gain,coins,items,marks,ids,streak:p.streak,rankUp:rankOf(p.points).idx>before?rankOf(p.points):null};
 }
 function vsLevel(pts){
  const lerp=(a,b,x0,x1,x)=>a+(b-a)*Math.min(1,Math.max(0,(x-x0)/(x1-x0)));
@@ -2885,7 +2885,7 @@ function homeHTML(){
    ${PF.natOpen()?`<button class="stbtn" data-act="natHub" style="background:linear-gradient(135deg,#a8202a,#1f7a3a)"><span class="sti">🎄</span><div><b>Natal no Coliseu</b><small>${PF.natState(mp).adv.length}/5 janelinhas coletadas · evento até 26/12 06h</small></div><i>›</i></button>`:''}
    <div class="artrow">
     <button class="artcard" data-act="startVS"><img src="${ART.vs}" alt=""><div><b>VS</b><small>1 contra 1, local ou online</small>${mp.streak>0?`<span class="cnt">🔥 ${mp.streak} ${mp.streak===1?'vitória':'vitórias'} seguidas</span>`:''}</div></button>
-    <button class="artcard" data-act="startFFA"><img src="${ART.vs_multiplo}" alt=""><div><b>VS Múltiplo</b><small>3 ou 4 jogadores, times ou todos contra todos</small></div></button>
+    <button class="artcard" data-act="startFFA"><img src="${ART.vs_multiplo}" alt=""><div><b>VS Múltiplo</b><small>3 ou 4 jogadores, times ou todos contra todos</small>${mp.streak>0?`<span class="cnt">🔥 ${mp.streak} ${mp.streak===1?'vitória':'vitórias'} seguidas</span>`:''}</div></button>
     <button class="artcard thcard" data-act="theme"><img src="${ART.tema}" alt=""><div><b>Temático</b><small>Roleta de temas</small></div></button>
     <button class="artcard rgcard" data-act="rogue"><img src="${ART.roguelike}" alt=""><div><b>Dungeon</b><small>${mp.rogue&&mp.rogue.run&&mp.rogue.run.phase!=='over'?'Run em andamento: rodada '+mp.rogue.run.round+' · '+mp.rogue.run.score+' pts':'Vença em sequência, sem cura. Recorde: '+((mp.rogue&&mp.rogue.best)||0)+' pts'}</small></div></button>
    </div>
@@ -3460,7 +3460,7 @@ function endScreenFFA(g){
   if(g.winner!==null){if(tm)place=g.grp[g.winner]===g.grp[seat]?1:3;else{place=g.winner===seat?1:g.N-(g.elim||[]).indexOf(seat);if(place>g.N||place<1)place=g.N;}}
   let extra='';
   if(place&&!ST.recorded&&ST.mode==='ffa'){ST.recorded=true;const r=PF.awardFFA(ST.me,ST.teams4[seat],place,ST.mp);PF.save();
-    extra='<div class="reward">'+(r.gain?`<div class="gain">${r.gain>0?'+':''}${r.gain} pontos</div>`:'')+(r.coins?`<div class="coinbox">+${r.coins} 🪙</div>`:'')+(r.gain>0?'<small>Pontos somados às cartas do seu time.</small>':(r.gain<0?'<small>Pontos perdidos pelas cartas do seu time.</small>':'<small>Sem mudança de pontos neste lugar.</small>'))+(r.rankUp?`<div class="rankup">${r.rankUp.icon} Novo rank: ${esc(r.rankUp.name)}!</div>`:'')+(r.items&&r.items.length?`<div class="unl"><b>🎁 Desbloqueado</b>${r.items.map(id=>`<div class="chip2">${PF.itemChip(id,img)}</div>`).join('')}</div>`:'')+'</div>';
+    extra='<div class="reward">'+(r.gain?`<div class="gain">${r.gain>0?'+':''}${r.gain} pontos</div>`:'')+(r.coins?`<div class="coinbox">+${r.coins} 🪙</div>`:'')+(r.gain>0?'<small>Pontos somados às cartas do seu time.</small>':(r.gain<0?'<small>Pontos perdidos pelas cartas do seu time.</small>':'<small>Sem mudança de pontos neste lugar.</small>'))+(r.streak>0?`<div class="coinbox">🔥 Sequência: ${r.streak} ${r.streak===1?'vitória':'vitórias'}</div>`:'')+(r.rankUp?`<div class="rankup">${r.rankUp.icon} Novo rank: ${esc(r.rankUp.name)}!</div>`:'')+(r.items&&r.items.length?`<div class="unl"><b>🎁 Desbloqueado</b>${r.items.map(id=>`<div class="chip2">${PF.itemChip(id,img)}</div>`).join('')}</div>`:'')+'</div>';
     const ic={coins:'🪙',icon:'🖼️',title:'🏷️',frame:'🔲',skin:'🎨',max:'⭐'};
     for(const m of r.marks)extra+=`<div class="rankup">${ic[m.kind]||'⭐'} ${esc(nm(m.id))} — marco de ${m.pts} pts: ${esc(m.txt)}</div>`;
   }
@@ -3742,7 +3742,7 @@ function versusHTML(){
   const t=ST.versus.t;
   if(ST.multi){
     const side=q=>{const p=ST.prof[q]||PF.guest(q+1);return `<div class="vside">${PF.profCard(p,img,{size:54,cls:'lg'})}<div class="vteam">${t[q].map(id=>`<div><img src="${img(id,q)}" alt=""><small>${esc(nm(id))}</small></div>`).join('')}</div></div>`;};
-    return `<div class="versus"><div class="vtitle">⚔️ ${mpName()}</div>${t.map((_,i)=>i).map(q=>(ST.mp.team&&q===(ST.seat+2)%4?'<div class="vfirst" style="text-align:center">🤝 Seu aliado</div>':'')+side(q)).join('')}<div class="cta static"><button class="big" data-act="goVs"><b>⚔️ Lutar!</b></button></div></div>`;
+    return `<div class="versus"><div class="vtitle">⚔️ ${mpName()}</div>${ST.me.streak>0?`<div class="vfirst" style="text-align:center;margin:8px 0">🔥 Sequência: ${ST.me.streak}</div>`:''}${t.map((_,i)=>i).map(q=>(ST.mp.team&&q===(ST.seat+2)%4?'<div class="vfirst" style="text-align:center">🤝 Seu aliado</div>':'')+side(q)).join('')}<div class="cta static"><button class="big" data-act="goVs"><b>⚔️ Lutar!</b></button></div></div>`;
   }
   const topSeat=solo()?1-ST.seat:1,botSeat=1-topSeat;
   const side=seat=>{
