@@ -1929,7 +1929,7 @@ function awardFFA(p,team,place,cfg){
  const n=(cfg&&cfg.n)||4,tm=!!(cfg&&cfg.team);
  const ids=[...new Set(team||[])];const before=rankOf(p.points).idx;
  let coins=place===1?20:(place===2?8:3);
- p.games++;if(place===1){p.wins++;p.streak++;p.best=Math.max(p.best,p.streak);}else p.streak=0;
+ p.games++;if(place===1){p.wins++;p.streak++;p.best=Math.max(p.best,p.streak);}else if(tm||place!==2)p.streak=0;
  if(!p.cp)p.cp={};if(!p.mast)p.mast={};const marks=[];let gain=0;
  for(const id of ids){if(!hasCard(p,id))continue;if(place===1)p.mast[id]=(p.mast[id]||0)+1;
   let dl=ffaDelta(p,id,place,n,tm);if(dl<0)dl=-Math.min(-dl,cpOf(p,id));
