@@ -2620,11 +2620,7 @@ Object.defineProperty(BASE_STAT,'tim',{get(){const v=DATA.tim.v;return{hp:v[0],a
 const ORDER_KEYS=['atq','dist','mag','mald','res'];
 const nm=id=>(NAT_FORMS[id]&&natFormOn())?(PF.skinData(NAT_FORMS[id])||{name:DATA[id].name}).name:DATA[id].name;
 function mySkinSeat(){return ST.mode==='ai'||ST.mode==='online'||ST.mode==='ffa'?ST.seat:(ST.mode==='local'?0:-1);}
-const NAT_ICE=new Map();
-function natIceLoad(src){if(!src||NAT_ICE.has(src))return;NAT_ICE.set(src,null);const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(120,205,255,0.6)';x.fillRect(0,0,c.width,c.height);const g=x.createLinearGradient(0,0,c.width,c.height);g.addColorStop(0,'rgba(255,255,255,0.5)');g.addColorStop(0.5,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(255,255,255,0.26)');x.fillStyle=g;x.fillRect(0,0,c.width,c.height);NAT_ICE.set(src,c.toDataURL('image/webp',0.92));}catch(e){}};im.src=src;}
-function natIcePrewarm(){try{Object.keys(CF.DATA).forEach(id=>{if(!NAT_FORMS[id]&&id!=='noel')natIceLoad(IMG[id]);});}catch(e){}}
-function img(id,seat){const r=img0(id,seat);if(!r||!natFormOn()||NAT_FORMS[id]||id==='noel'||!CF.DATA[id])return r;const t=NAT_ICE.get(r);if(t)return t;natIceLoad(r);return r;}
-function img0(id,seat){if(SKIMG[id])return SKIMG[id];if(NAT_FORMS[id]&&natFormOn())return SKIMG[NAT_FORMS[id]];let p=null;
+function img(id,seat){if(SKIMG[id])return SKIMG[id];if(NAT_FORMS[id]&&natFormOn())return SKIMG[NAT_FORMS[id]];let p=null;
   if(ST&&ST.kind==='story'&&(ST.screen==='versus'||ST.screen==='battle'||ST.game)){
     if((seat===undefined||seat===mySkinSeat())&&ST.story){const late=PF.STORY.indexOf(ST.story)>=2;
       if(id==='guerreiro')return SKIMG[late?'st_guerreiro2':'st_guerreiro1'];if(id==='mago'&&!late)return SKIMG.st_mago;}
@@ -2634,7 +2630,6 @@ function img0(id,seat){if(SKIMG[id])return SKIMG[id];if(NAT_FORMS[id]&&natFormOn
   else if(ST&&(ST.mode==='ffa'||ST.multi)&&seat>=0&&ST.prof)p=ST.prof[seat];
   if(p&&PF.skinFor){const s=PF.skinFor(p,id);if(s&&SKIMG[s])return SKIMG[s];}return IMG[id]||'';}
 applyAnim();
-try{if(PF.natOpen())setTimeout(natIcePrewarm,800);}catch(e){}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 
 // ---------- efetivo (aura Salamandra, bomba)
