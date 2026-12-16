@@ -2402,7 +2402,7 @@ function homeHTML(){
    <div class="two"><button class="big ghost" data-act="rank"><b>🏆 Ranking</b><small>Jogadores com mais pontos</small></button>
    <button class="big ghost" data-act="shop"><b>🛒 Loja</b><small>Cartas e cosméticos</small></button></div>
    <div class="two"><button class="big ghost" data-act="perso"><b>🎨 Personalizações</b><small>Todas e como ganhar</small></button>
-   <button class="big ghost" data-act="lib"><b>📚 Cartas</b><small>${mp.cards.length}/37 liberadas</small></button></div>
+   <button class="big ghost" data-act="lib"><b>📚 Cartas</b><small>${IDS.filter(id=>PF.hasCard(mp,id)).length}/${IDS.length} liberadas</small></button></div>
    <div class="two"><button class="big ghost" data-act="online"><b>🌐 Online</b><small>Jogue com um amigo em uma sala</small></button>
    <button class="big ghost" data-act="friends"><b>👥 Amigos${PF.frList(mp,'in').length?' <span class="cnt">'+PF.frList(mp,'in').length+' novo'+(PF.frList(mp,'in').length>1?'s':'')+'</span>':''}</b><small>Veja quem está online e convide</small></button></div>
    <button class="big ghost" data-act="rules"><b>📖 Regras</b><small>Resumo do regulamento</small></button>
