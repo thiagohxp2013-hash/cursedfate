@@ -1457,17 +1457,19 @@ function dailyPack(p){const t=today();if(!p||p.guest||dayNum(p.pkDay)>=dayNum(t)
 function takeTrk(p){const a=Array.isArray(p.trkNew)?p.trkNew:[];p.trkNew=[];return a;}
 // ---- Pacote Cursed Fate: toque várias vezes; pode evoluir; recompensa pela raridade final
 const PK_NEED=8,PK_EVO=[.10,.08,.06];
+function pkRng(p,tag){const h=sha256('cfpk|'+((p&&p.id)||'')+'|'+((p&&p.pkn)||0)+'|'+tag);return CF.mkRng(parseInt(h.slice(0,8),16));}
+function pkRoll(p,tag){return pkRng(p,tag)();}
 const PK_TAB=[{p:[.90,.05,.04,.01],c:[25,70]},{p:[.78,.10,.08,.04],c:[60,140]},{p:[.55,.15,.18,.12],c:[150,300]},{p:[.25,.15,.35,.25],c:[300,600]}];
 function pkOpen(p,tier){
  if(!(p.packs>0))return null;tier=Math.max(0,Math.min(3,tier|0));
- const T=PK_TAB[tier];let rr=Math.random(),k=0,acc=0;for(;k<4;k++){acc+=T.p[k];if(rr<acc)break;}
- const pk=a=>a[Math.floor(Math.random()*a.length)];
+ const T=PK_TAB[tier],R=pkRng(p,'o|'+tier);let rr=R(),k=0,acc=0;for(;k<4;k++){acc+=T.p[k];if(rr<acc)break;}
+ const pk=a=>a[Math.floor(R()*a.length)];
  let res=null;
  if(k===3){const pool=IDS.filter(id=>id!=='druida'&&!hasCard(p,id));if(pool.length){const id=pk(pool);p.cards.push(id);res={kind:'card',id};}else k=2;}
  if(!res&&k===2){const pool=SKINS.filter(s=>!s.hide&&!s.mission&&!(p.skins||[]).includes(s.id));if(pool.length){const s=pk(pool);p.skins.push(s.id);res={kind:'skin',id:s.id,card:s.card,name:s.name};}else k=1;}
  if(!res&&k===1){const d=daily(p);const dif=tier>=2?(Math.random()<.5?'Difícil':'Lendária'):(tier===1?'Difícil':'Médio');const ex=d.slots.map(s=>s.id);const m=pickMission(p,dif,ex)||pickMission(p,null,ex);
   if(m){d.slots.push({id:m.id,dif:m.dif,done:false,extra:true});res={kind:'mission',id:m.id,name:m.name,dif:m.dif};}}
- if(!res){const n=T.c[0]+Math.floor(Math.random()*(T.c[1]-T.c[0]+1));p.coins+=n;res={kind:'coins',n};}
+ if(!res){const n=T.c[0]+Math.floor(R()*(T.c[1]-T.c[0]+1));p.coins+=n;res={kind:'coins',n};}
  p.packs--;p.pkS=null;p.pkn=(p.pkn||0)+1;p.upd=NOW();res.tier=tier;return res;
 }
 function awardWin(p,level,team){
@@ -1521,7 +1523,7 @@ function completeMission(p,m){
   if(m.camp){coins=m.coins;if(!p.cards.includes(m.camp)){p.cards.push(m.camp);card=m.camp;}}
   if(m.early){coins=m.coins;if(EARLY.every(i=>i===m.id||(p.missions[i]&&p.missions[i].done))&&!p.cards.includes('druida')){p.cards.push('druida');card='druida';}}
   if(m.skin){coins=m.coins;if(!p.skins.includes(m.skin)){p.skins.push(m.skin);skin=m.skin;}}if(m.ga){coins=m.coins;if(m.gskin&&!p.skins.includes(m.gskin)){p.skins.push(m.gskin);skin=m.gskin;}}}
- if(slot&&!slot.done){slot.done=true;if(!(first&&(m.camp||m.skin||m.early)))coins=m.coins;if(d.slots.every(s=>s.done)&&!d.bonus){d.bonus=true;bonus=30;}}
+ if(slot&&!slot.done){slot.done=true;if(!(first&&(m.camp||m.skin||m.early)))coins=m.coins;if(d.slots.filter(s=>!s.extra).every(s=>s.done)&&!d.bonus){d.bonus=true;bonus=30;}}
  p.coins+=coins+bonus;p.packs=(p.packs||0)+packs;
  p.wins++;p.games++;p.upd=NOW();
  return{first,gain,coins,bonus,packs,card,skin,daily:!!slot,items:out,rankUp:rankOf(p.points).idx>before?rankOf(p.points):null};
@@ -1746,7 +1748,7 @@ async function redeemCode(p,raw){
    const w=await fetch(u,{method:'PUT',headers:{'if-match':'null_etag'},body:JSON.stringify({t:{'.sv':'timestamp'}})});
    if(w.status===412)return{ok:false,msg:'Este código já foi usado.'};
    if(!w.ok&&w.status!==401&&w.status!==403)return{ok:false,msg:'Não foi possível validar o código agora. Tente de novo.'};
-   if(!w.ok){const g2=await fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);if(g2!==null)return{ok:false,msg:'Este código já foi usado.'};}
+   if(!w.ok)return{ok:false,msg:'O servidor não confirmou o código agora. Tente de novo mais tarde (o código não foi gasto).'};
   }catch(e){if(strict)return{ok:false,msg:'Sem conexão. Conecte-se à internet para resgatar o código.'};}
  }
  p.codes.push(c.key);
@@ -1813,7 +1815,7 @@ async function admPoll(){
  return out;
 }
 // ---------- amigos (Firebase REST: /online e /inbox)
-const FR_MAX=50;
+const FR_MAX=50,FR_PEND=30;const frCnt=f=>Object.keys(f).filter(k=>f[k]&&f[k].st!=='in').length;
 function frOf(p){if(!p.fr||typeof p.fr!=='object')p.fr={};return p.fr;}
 function frList(p,st){const f=frOf(p);return Object.keys(f).filter(k=>f[k]&&f[k].st===st).map(k=>Object.assign({id:k},f[k]));}
 function frSave(p){p.upd=NOW();saveLocal();cloudQueue();bkQueue();}
@@ -1828,10 +1830,10 @@ async function friendRequest(id,name){const p=me(),f=frOf(p);
  if(f[id]&&f[id].st==='ok')return{ok:false,msg:'Vocês já são amigos.'};
  if(f[id]&&f[id].st==='out')return{ok:false,msg:'Pedido já enviado. Aguarde a resposta.'};
  if(f[id]&&f[id].st==='in')return friendAccept(id);
- if(Object.keys(f).length>=FR_MAX)return{ok:false,msg:'Limite de '+FR_MAX+' amigos.'};
+ if(frCnt(f)>=FR_MAX)return{ok:false,msg:'Limite de '+FR_MAX+' amigos.'};
  if(!(await inboxSend(id,{k:'fr'})))return{ok:false,msg:'Sem conexão. Tente de novo.'};
  f[id]={n:String(name||'Jogador').slice(0,24),st:'out'};frSave(p);return{ok:true,msg:'Pedido enviado! Ele aparece como amigo quando o outro aceitar.'};}
-async function friendAccept(id){const p=me(),f=frOf(p);if(!f[id]||f[id].st!=='in')return{ok:false,msg:'Pedido não encontrado.'};
+async function friendAccept(id){const p=me(),f=frOf(p);if(!f[id]||f[id].st!=='in')return{ok:false,msg:'Pedido não encontrado.'};if(frCnt(f)>=FR_MAX)return{ok:false,msg:'Limite de '+FR_MAX+' amigos.'};
  if(!(await inboxSend(id,{k:'fa'})))return{ok:false,msg:'Sem conexão. Tente de novo.'};
  f[id].st='ok';frSave(p);return{ok:true,msg:'Agora vocês são amigos!'};}
 async function friendRemove(id){const p=me(),f=frOf(p);if(!f[id])return;delete f[id];frSave(p);await inboxSend(id,{k:'rm'});}
@@ -1856,8 +1858,9 @@ async function inboxPoll(){const u=DB(),p=me();if(!u||!p||!p.id||p.guest)return[
     if(f[m.f]&&f[m.f].st==='ok')continue;
     if(f[m.f]&&f[m.f].st==='out'){f[m.f].st='ok';f[m.f].n=nm;ch=true;inboxSend(m.f,{k:'fa'});out.push({k:'fa',id:m.f,name:nm});continue;}
     if(f[m.f]&&f[m.f].st==='in')continue;
-    if(Object.keys(f).length>=FR_MAX)continue;
-    f[m.f]={n:nm,st:'in'};ch=true;out.push({k:'fr',id:m.f,name:nm});}
+    if(frCnt(f)>=FR_MAX)continue;
+    {const pin=Object.keys(f).filter(k=>f[k]&&f[k].st==='in').sort((a,b)=>(f[a].t||0)-(f[b].t||0));while(pin.length>=FR_PEND)delete f[pin.shift()];}
+    f[m.f]={n:nm,st:'in',t:+m.t||Date.now()};ch=true;out.push({k:'fr',id:m.f,name:nm});}
    else if(m.k==='fa'){if(f[m.f]&&f[m.f].st==='out'){f[m.f].st='ok';ch=true;out.push({k:'fa',id:m.f,name:f[m.f].n||nm});}}
    else if(m.k==='rm'){if(f[m.f]){delete f[m.f];ch=true;}}
    else if(m.k==='inv'){
@@ -2128,7 +2131,7 @@ function itemChip(id,img){
  if(id.startsWith('f_'))return `<div class="avatar ${id}" style="--s:34px"><span>🙂</span></div><span>Moldura ${esc(it.name)}</span>`;
  return `<span class="ttl">🏷️ ${esc(it.name)}</span>`;
 }
-return{itemSort,itemLegit,GA_START,GA_END,gaOpen,gaLeft,gaList,gaDone,gaUnlocked,RANKS,MARK_COINS,frOf,frList,searchPlayers,inboxSend,friendRequest,friendAccept,friendRemove,setHide,pingOnline,fetchOnline,inboxPoll,addPlayMin,fmtTime,misDone,skinFor,skinMap,isAdm,admApply,admSend,admPoll,admLogout,syncClock,secDiag,NOW,banCheck,banStatus,banSend,banList,devKey,devFp,vsLevel,streakBonus,codeRead,codeInfo,redeemCode,codeHash,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,skinShop,skinShopLeft,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CARD_PTS,purgeItems,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,fetchBoard,pubQueue,MAXM,MARKS,CP_WIN,CP_LOSS,CP_LOSS2,CP_T2,cpOf,lossPer,MAXT,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,awardFFA,trkReward,takeTrk,winPer,syncPts,CP_WIN3,CP_T4,CP_LOSS3,CP_T3,dailyPack,pkOpen,PK_NEED,PK_EVO,PK_TAB,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
+return{itemSort,itemLegit,GA_START,GA_END,gaOpen,gaLeft,gaList,gaDone,gaUnlocked,RANKS,MARK_COINS,frOf,frList,searchPlayers,inboxSend,friendRequest,friendAccept,friendRemove,setHide,pingOnline,fetchOnline,inboxPoll,addPlayMin,fmtTime,misDone,skinFor,skinMap,isAdm,admApply,admSend,admPoll,admLogout,syncClock,secDiag,NOW,banCheck,banStatus,banSend,banList,devKey,devFp,vsLevel,streakBonus,codeRead,codeInfo,redeemCode,codeHash,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,skinShop,skinShopLeft,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CARD_PTS,purgeItems,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,fetchBoard,pubQueue,MAXM,MARKS,CP_WIN,CP_LOSS,CP_LOSS2,CP_T2,cpOf,lossPer,MAXT,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,awardFFA,trkReward,takeTrk,winPer,syncPts,CP_WIN3,CP_T4,CP_LOSS3,CP_T3,dailyPack,pkOpen,pkRoll,PK_NEED,PK_EVO,PK_TAB,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
 })();
 if(typeof module!=='undefined')module.exports=PF;
 </script>
@@ -2563,7 +2566,7 @@ function startFFA(cfg){
   const mp=cfg||ST.mp||{n:4,team:false};ST.mp={n:mp.n,team:!!mp.team};const N=ST.mp.n;
   setMode('ai');ST.mode='ffa';ST.multi=true;ST.kind='ffa';ST.diff='adv';ST.seat=Math.floor(Math.random()*N);
   ST.prof=Array.from({length:N},(_,i)=>i).map(i=>i===ST.seat?ST.me:PF.aiProfile('adv'));ST.names=ST.prof.map((p,i)=>i===ST.seat?'Você':p.name);
-  ST.ffa={me:[]};ST.screen='ffa';render();
+  ST.ffa={me:[]};ST.ffaPr=false;ST.screen='ffa';render();
 }
 function ffaGrid(){const c=ST.ffa;return fltIds(IDS.filter(isOwn),(id,show)=>show!=='free'||!c.me.includes(id)).map(id=>libTile(id,{act:'ffaToggle',cls:c.me.includes(id)?'taken':'',tag:c.me.includes(id)?'Você':'',tagc:'me'})).join('')||'<p class="hint" style="grid-column:1/-1">Nenhuma carta encontrada.</p>';}
 function ffaHTML(){
@@ -2571,7 +2574,7 @@ function ffaHTML(){
   const ok=c.me.length===3;
   return `<div class="draft dg"><div class="hdr"><button class="ghost sm" data-act="home">‹ Menu</button><b>VS Múltiplo</b></div>
    <div class="teams"><div><small>Seu time</small><div class="slots">${slots}</div></div></div>
-   <div class="hint"><b>${mpName()}</b><br>Escolha 3 cartas suas. Os ${ST.mp.n-1} bots montam times com as cartas restantes.${ST.mp.team?' Seu aliado joga sozinho e não pode ser atacado por você. A dupla que sobrar vence.':' Último com carta viva vence.'}<br><small>${ST.mp.team?'Recompensa reduzida: vitória da dupla +2 pts por personagem e 20 🪙. Sem perda de pontos.':'Recompensa reduzida: 1º lugar +6 pts e 20 🪙, 2º +2 pts e 8 🪙. Sem perda de pontos.'}</small></div>
+   <div class="hint"><b>${mpName()}</b><br>Escolha 3 cartas suas. Os ${ST.mp.n-1} bots montam times com as cartas restantes.${ST.mp.team?' Seu aliado joga sozinho e não pode ser atacado por você. A dupla que sobrar vence.':' Último com carta viva vence.'}<br><small>${ST.mp.team?'Vitória da dupla: +4 pts por personagem e 20 🪙. Derrota: cada personagem perde pontos e você ganha 3 🪙.':(ST.mp.n===3?'1º lugar: +4 pts por personagem e 20 🪙 · 2º: +1 pt e 8 🪙 · 3º: cada personagem perde pontos e 3 🪙.':'1º lugar: +5 pts por personagem e 20 🪙 · 2º: +2 pts e 8 🪙 · 3º e 4º: cada personagem perde pontos e 3 🪙.')} Sair no meio conta como último lugar.</small></div>
    ${fltBar(true)}<div class="grid">${ffaGrid()}</div>
    <div class="cta"><button class="big ${ok?'':'off'}" data-act="ffaGo">${ok?'Começar batalha':'Escolha 3 cartas'}</button></div></div>`;
 }
@@ -2581,7 +2584,7 @@ function ffaGo(){
   const pool=IDS.filter(id=>!c.me.includes(id)&&!hid.includes(id)).sort(()=>Math.random()-.5);
   const N=ST.mp.n;const t=Array.from({length:N},()=>[]);t[ST.seat]=c.me.slice();let k=0;
   for(let q=0;q<N;q++)if(q!==ST.seat){t[q]=pool.slice(k,k+3);k+=3;}
-  ST.teams4=t;ST.recorded=false;ST.first='player';
+  ST.teams4=t;ST.recorded=false;ST.first='player';ST.ffaPr=false;
   startBattle(t[0],t[1],ST.seat);
 }
 
@@ -2951,6 +2954,7 @@ function endScreenFFA(g){
   const tm=ST.mp.team;
   if(g.winner!==null){if(tm)place=g.grp[g.winner]===g.grp[seat]?1:3;else{place=g.winner===seat?1:g.N-(g.elim||[]).indexOf(seat);if(place>g.N||place<1)place=g.N;}}
   let extra='';
+  if(place&&!ST.recorded&&ST.mode==='ffa'&&ST.ffaPr){ST.recorded=true;extra='<p class="mt">🔁 Revanche: treino, sem pontos nem moedas.</p>';}
   if(place&&!ST.recorded&&ST.mode==='ffa'){ST.recorded=true;const r=PF.awardFFA(ST.me,ST.teams4[seat],place,ST.mp);PF.save();
     extra='<div class="reward">'+(r.gain?`<div class="gain">${r.gain>0?'+':''}${r.gain} pontos</div>`:'')+(r.coins?`<div class="coinbox">+${r.coins} 🪙</div>`:'')+(r.gain>0?'<small>Pontos somados às cartas do seu time.</small>':(r.gain<0?'<small>Pontos perdidos pelas cartas do seu time.</small>':'<small>Sem mudança de pontos neste lugar.</small>'))+(r.streak>0?`<div class="coinbox">🔥 Sequência: ${r.streak} ${r.streak===1?'vitória':'vitórias'}</div>`:'')+(r.rankUp?`<div class="rankup">${r.rankUp.icon} Novo rank: ${esc(r.rankUp.name)}!</div>`:'')+(r.items&&r.items.length?`<div class="unl"><b>🎁 Desbloqueado</b>${r.items.map(id=>`<div class="chip2">${PF.itemChip(id,img)}</div>`).join('')}</div>`:'')+'</div>';
     const ic={coins:'🪙',icon:'🖼️',title:'🏷️',frame:'🔲',skin:'🎨',max:'⭐'};
@@ -2964,7 +2968,7 @@ function endScreenFFA(g){
   const m=$('#modal');m.className='on';
   let title2=title,rk2=rk,won2=place===1;
   if(ST.mode==='local'&&g.winner!==null){const ws=g.seats.filter(q=>g.grp[q]===g.grp[g.winner]);title2='🏆 '+ws.map(nameOf).join(' e ')+(ws.length>1?' venceram!':' venceu!');rk2='';won2=true;}
-  const btns=ST.mode==='online'?'<button class="big" data-act="onBack">Voltar à sala</button><button class="ghost" data-act="home">Sair da sala</button>':(ST.mode==='local'?'<button class="big" data-act="rematch">Revanche (mesmos times)</button><button class="ghost" data-act="home">Menu</button>':'<button class="big" data-act="rematch">Revanche (mesmos times)</button><button class="big alt" data-act="again">Novo jogo</button><button class="ghost" data-act="home">Menu</button>');
+  const btns=ST.mode==='online'?'<button class="big" data-act="onBack">Voltar à sala</button><button class="ghost" data-act="home">Sair da sala</button>':(ST.mode==='local'?'<button class="big" data-act="rematch">Revanche (mesmos times)</button><button class="ghost" data-act="home">Menu</button>':'<button class="big" data-act="rematch">Revanche (treino, sem pontos)</button><button class="big alt" data-act="again">Novo jogo</button><button class="ghost" data-act="home">Menu</button>');
   m.innerHTML=`<div class="sheet end ${won2?'win':'lose'}"><h2>${title2}</h2>${rk2}<p class="mt">${g.round()+1} turnos · ${mpName()}</p>${extra}${btns}</div>`;
 }
 function endScreen(g){
@@ -2993,7 +2997,7 @@ function endScreen(g){
   const m=$('#modal');m.className='on';
   m.innerHTML=ST.mode==='online'?`<div class="sheet end ${won?'win':'lose'}"><h2>${title}</h2><p class="mt">${desc} (${g.round()+1} turnos)</p>
    ${extra}<button class="big" data-act="onBack">Voltar à sala</button><button class="ghost" data-act="home">Sair da sala</button></div>`:`<div class="sheet end ${won?'win':'lose'}"><h2>${title}</h2><p class="mt">${desc} (${g.round()+1} turnos)</p>${extra}
-   <button class="big" data-act="rematch">Revanche (mesmos times)</button><button class="big alt" data-act="again">Novo jogo</button><button class="ghost" data-act="home">Menu</button></div>`;
+   <button class="big" data-act="rematch">${ST.mode==='ai'&&(ST.kind==='draft'||ST.kind==='custom')?'Revanche (treino, sem pontos)':'Revanche (mesmos times)'}</button><button class="big alt" data-act="again">Novo jogo</button><button class="ghost" data-act="home">Menu</button></div>`;
 }
 // ---------- perfil / missões / versus
 function resultHTML(r,kind){
@@ -3031,6 +3035,7 @@ async function bkGo(mode){
     if(mode==='new'){const r=await PF.bkCreate(U,P);if(r.err){M.textContent='Esse nome já existe. Use "Recuperar" ou escolha outro nome.';return;}closeModal();render();return;}
     const r=await PF.bkFetch(U,P);
     if(r.err){M.textContent='Nome ou senha incorretos (ou backup inexistente).';return;}
+    const loc=PF.S.accs[r.acc.id];if(loc&&(loc.upd||0)>(r.acc.upd||r.upd||0)+60000){M.innerHTML='Este aparelho tem um progresso <b>mais novo</b> desta conta do que o backup. Para não perder nada, o backup foi ligado a esta conta e atualizado com o progresso daqui.';PF.switchTo(loc.id);PF.bkSetLink({key:r.key,user:U,t:PF.NOW()});ST.me=PF.me();await PF.bkNow();render();return;}
     PF.bkApply(r,U);ST.me=PF.me();closeModal();render();
   }catch(e){M.textContent='Sem conexão com o servidor. Tente de novo.';}
 }
@@ -3350,7 +3355,7 @@ function nameModal(first){
   const m=$('#modal');m.className='on';
   m.innerHTML=`<div class="sheet"><h3>${first?'👋 Bem-vindo ao Coliseu!':'Seu nome'}</h3><p class="mt">${first?'Uma conta foi criada para você neste aparelho. Escolha seu nome de jogador:':'Escolha o nome que aparece nos perfis.'}</p><input id="nameIn2" maxlength="16" value="${esc(ST.me.name)}" autocomplete="off"><button class="big" data-act="saveName2"><b>Confirmar</b></button></div>`;
 }
-function setName(v){v=String(v||'').replace(/\s+/g,' ').trim().slice(0,16);if(!v)return false;ST.me.name=v;PF.save();return true;}
+function setName(v){v=String(v||'').replace(/\s+/g,' ').trim().slice(0,16);if(!v)return false;{const n=v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'').replace(/0/g,'o').replace(/1/g,'i').replace(/4/g,'a').replace(/3/g,'e');if(!PF.isAdm()&&/akira|admin|moderador|suporte|devtest|cursedfate|oficial/.test(n)){showModal('<h3>Nome reservado</h3><p class="mt">Esse nome é reservado para a equipe do jogo. Escolha outro.</p><button class="big" data-act="mclose"><b>Ok</b></button>');return false;}}ST.me.name=v;PF.save();return true;}
 
 // ---------- online (salas)
 const ON={mp:{n:2,team:false},mpk:'2',opps:[],gps:[],acks:{},hostP:null,cm:'own',transport:'room',room:null,code:null,host:false,peers:[],opp:null,myPeer:null,guestPeer:null,lastGp:undefined,err:'',joining:false,full:false,mid:null,seed:0,n:0,mine:{moves:{},picks:{}},theirs:{moves:{},picks:{}},waiters:{},timers:[],un:[],startT:null,startAck:false,leaveT:null};
@@ -3560,8 +3565,9 @@ function onPeersChange(ch){
   if(ST.screen==='online')render();
 }
 function onlineAbort(msg,ic){
+  let oc=0;if(!ic&&ST.mode==='online'&&!ST.multi&&!ST.orec&&ST.game&&ST.screen==='battle'){ST.orec=true;oc=PF.awardOnline(ST.me,true,ST.game.turn+1);if(oc)PF.save();}
   ST.tok++;ST.game=null;ST.T=null;ST.over=true;onlineClear();
-  const m=$('#modal');m.className='on';m.innerHTML=`<div class="sheet end win"><h2>${ic||'🏆'} ${esc(msg)}</h2><button class="big" data-act="onBack">Voltar à sala</button><button class="ghost" data-act="home">Sair da sala</button></div>`;
+  const m=$('#modal');m.className='on';m.innerHTML=`<div class="sheet end win"><h2>${ic||'🏆'} ${esc(msg)}</h2>${oc?'<div class="coinbox">+'+oc+' 🪙</div>':''}<button class="big" data-act="onBack">Voltar à sala</button><button class="ghost" data-act="home">Sair da sala</button></div>`;
 }
 function onlineBack(){ST.tok++;ST.game=null;ST.T=null;ST.draft=null;ST.over=false;onlineClear();closeModal();ST.mode='ai';ST.multi=false;ST.screen='online';render();}
 async function onlineLeave(){
@@ -3716,7 +3722,7 @@ document.addEventListener('click',async e=>{
   if(act==='buySkin'){const id=el.dataset.id,s=PF.skinData(id),p=ST.me;
     if(p.coins<s.price){showModal(`<h3>${esc(s.name)}</h3><p class="mt">Faltam ${s.price-p.coins} 🪙 para comprar esta skin (${s.price}). Você tem ${p.coins}.</p><button class="big" data-act="mclose"><b>Ok</b></button>`);return;}
     const v=await askChoice({title:'Comprar '+s.name,text:'Skin para '+nm(s.card)+'. Ela já fica equipada e você pode trocar na aba Cartas.',options:[{label:'Comprar por '+s.price+' 🪙',sub:'Saldo depois: '+(p.coins-s.price),value:true,img:s.id}],cancel:'Voltar'});
-    if(v&&PF.buySkin(p,id)){PF.equipSkin(p,s.card,id);PF.save();render();}
+    if(v&&PF.buySkin(p,id)){PF.equipSkin(p,s.card,id);PF.save();render();}else if(v){render();showModal('<h3>Não deu</h3><p class="mt">A loja de skins renovou e esta skin saiu da vitrine de hoje. Nenhuma moeda foi gasta.</p><button class="big" data-act="mclose"><b>Ok</b></button>');}
     return;}
   if(act==='eqSkin'){PF.equipSkin(ST.me,el.dataset.card,el.dataset.skin||null);PF.save();render();openDetail(el.dataset.card);return;}
   if(act==='buyCard'){
@@ -3827,7 +3833,7 @@ document.addEventListener('click',async e=>{
     if(c[s].length===3&&c[s==='me'?'ai':'me'].length<3)c.side=s==='me'?'ai':'me';
     const sy=window.scrollY;render();return;}
   if(act==='startCustomGame'){startCustomGame();return;}
-  if(act==='rematch'){closeModal();if(ST.kind==='draft')ST.kind='custom';ST.seat=(ST.mode==='ai'||ST.mode==='ffa')?ST.seat:0;ST.recorded=false;startBattle(ST.lastTeams[0],ST.lastTeams[1],ST.seat);return;}
+  if(act==='rematch'){closeModal();if(ST.kind==='draft')ST.kind='custom';if(ST.mode==='ffa')ST.ffaPr=true;ST.seat=(ST.mode==='ai'||ST.mode==='ffa')?ST.seat:0;ST.recorded=false;startBattle(ST.lastTeams[0],ST.lastTeams[1],ST.seat);return;}
   if(act==='again'){ST.tok++;closeModal();if(ST.mode==='ffa'){startFFA();return;}ST.screen='home';ST.game=null;render();return;}
   if(act==='toggleFx'){ST.fxOff=!ST.fxOff;el.textContent=ST.fxOff?'📋✕':'📋';if(ST.game)renderFx(ST.game.snap());return;}
   if(act==='toggleAnim'){ST.anim=!ST.anim;applyAnim();save();el.textContent=ST.anim?'✨':'⏩';return;}
@@ -3836,10 +3842,10 @@ document.addEventListener('click',async e=>{
     const v=await askChoice({title:'Menu',options:[{label:'Ver regras',value:'r'},{label:'Desistir e voltar ao menu',value:'q'}],cancel:'Continuar'});
     if(v==='r')showModal(rulesHTML());else if(v==='q'){
       if(ST.kind==='tutorial'){endTutorial();return;}
-      const ffaLoss=ST.mode==='ffa'&&ST.multi&&!ST.recorded&&!ST.over;const loss=ST.mode==='online'||ffaLoss||(ST.mode==='ai'&&ST.kind==='draft'&&!ST.recorded&&!ST.over);
-      const ok=await askChoice({title:'Tem certeza que quer sair?',text:loss?(ffaLoss?'Sair no meio da partida do VS Múltiplo conta como ÚLTIMO LUGAR: suas cartas perdem pontos.':'Sair no meio da partida conta como DERROTA.'+(ST.mode==='online'?' Seu oponente vence.':' Sua sequência de vitórias será zerada.')):'Você vai abandonar esta partida e voltar ao menu.',options:[{label:loss?'Sair e aceitar a derrota':'Sair da partida',value:true}],cancel:'Continuar jogando'});
+      const ffaLoss=ST.mode==='ffa'&&ST.multi&&!ST.recorded&&!ST.over&&!ST.ffaPr;const thLoss=ST.mode==='ai'&&ST.kind==='theme'&&!ST.recorded&&!ST.over;const rgLoss=ST.mode==='ai'&&ST.kind==='rogue'&&!ST.over;const loss=ST.mode==='online'||ffaLoss||thLoss||rgLoss||(ST.mode==='ai'&&ST.kind==='draft'&&!ST.recorded&&!ST.over);
+      const ok=await askChoice({title:'Tem certeza que quer sair?',text:loss?(rgLoss?'Sair no meio da luta conta como DERROTA: a run da Dungeon termina (o recorde fica salvo).':thLoss?'Sair no meio da partida conta como DERROTA: suas cartas perdem pontos.':ffaLoss?'Sair no meio da partida do VS Múltiplo conta como ÚLTIMO LUGAR: suas cartas perdem pontos.':'Sair no meio da partida conta como DERROTA.'+(ST.mode==='online'?' Seu oponente vence.':' Sua sequência de vitórias será zerada.')):'Você vai abandonar esta partida e voltar ao menu.',options:[{label:loss?'Sair e aceitar a derrota':'Sair da partida',value:true}],cancel:'Continuar jogando'});
       if(!ok)return;
-      if(ST.mode==='online'){onlineForfeit();return;}if(ffaLoss){ST.recorded=true;delete ST.me.pend;PF.awardFFA(ST.me,ST.teams4[ST.seat],ST.mp.team?3:ST.mp.n,ST.mp);PF.save();}if(ST.mode==='ai'&&ST.kind==='draft'&&!ST.recorded&&!ST.over){ST.recorded=true;delete ST.me.pend;PF.awardLoss(ST.me,ST.lastTeams&&ST.lastTeams[ST.seat]);PF.save();}ST.tok++;ST.game=null;ST.T=null;ST.over=false;ST.screen='home';ST.gen=null;ST.quit=true;render();}
+      if(ST.mode==='online'){onlineForfeit();return;}if(ffaLoss){ST.recorded=true;delete ST.me.pend;PF.awardFFA(ST.me,ST.teams4[ST.seat],ST.mp.team?3:ST.mp.n,ST.mp);PF.save();}if(thLoss){ST.recorded=true;delete ST.me.pend;PF.awardTheme(ST.me,false,ST.lastTeams&&ST.lastTeams[ST.seat]);PF.save();}if(rgLoss)rgForfeit();if(ST.mode==='ai'&&ST.kind==='draft'&&!ST.recorded&&!ST.over){ST.recorded=true;delete ST.me.pend;PF.awardLoss(ST.me,ST.lastTeams&&ST.lastTeams[ST.seat]);PF.save();}ST.tok++;ST.game=null;ST.T=null;ST.over=false;ST.screen='home';ST.gen=null;ST.quit=true;render();}
     return;}
   // ações da batalha
   const T=ST.T;
@@ -4080,7 +4086,7 @@ async function packTap(){
   pkSpark(['✨','⭐','·'],4);
   const bar=document.getElementById('pkBar');if(bar)bar.style.width=Math.min(100,s.taps/PF.PK_NEED*100)+'%';
   let evo=false;
-  if(s.tier<3&&Math.random()<PF.PK_EVO[s.tier]){
+  if(s.tier<3&&PF.pkRoll(p,'e'+s.taps+'|'+s.tier)<PF.PK_EVO[s.tier]){
     s.tier++;evo=true;im.className='pkimg t'+s.tier;
     const g=document.getElementById('pkGlow');g.className='pkglow evo t'+s.tier;void g.offsetWidth;
     pkSpark(['✨','🌟','💫','⭐'],14);try{navigator.vibrate&&navigator.vibrate([20,40,20,40,60]);}catch(e){}
