@@ -3,9 +3,18 @@
 1) parte do index.html/game-exe.html da release-v13; 2) desliga DT_PREVIEW e NAT_PREVIEW;
 3) injeta no index.html o bloco ONLINE (CF_DB + PeerJS) copiado do index.html da main (o game-exe.html já o contém);
 4) mantém tudo o mais da main (pasta brawl etc.), troca só index.html, game-exe.html, sw.js; 5) commit + push.
-Uso: python3 tools/release-v13.py [--dry]   (--dry: monta em /tmp/v13-release sem dar push)"""
+Uso: python3 tools/release-v13.py --dry | --publicar   (--dry: monta em /tmp/v13-release sem dar push; sem argumento ou com argumento desconhecido não faz nada)"""
 import re,subprocess,sys,os,shutil
 DRY='--dry' in sys.argv
+PUB='--publicar' in sys.argv
+# trava: só publica na main com --publicar (e só com ordem explícita do Thiago); qualquer outro argumento ou nenhum = erro
+if not DRY and not PUB:
+    raise SystemExit('Nada feito. Use --dry para montar sem publicar, ou --publicar para publicar de verdade na main (só com ordem explícita).')
+if DRY and PUB:
+    raise SystemExit('Use só um: --dry ou --publicar.')
+extra=[a for a in sys.argv[1:] if a not in ('--dry','--publicar')]
+if extra:
+    raise SystemExit('Argumento desconhecido: '+' '.join(extra)+' (nada foi feito).')
 def sh(*a,cwd=None,check=True):
     r=subprocess.run(a,cwd=cwd,capture_output=True,text=True)
     if check and r.returncode:raise SystemExit(f'ERRO: {" ".join(a)}\n{r.stdout}{r.stderr}')
