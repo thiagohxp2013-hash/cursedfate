@@ -1638,7 +1638,12 @@ const DRUIDA_SHOP=800;
 const DRUIDA_SHOP_T0=Date.UTC(2026,11,15,9,0,0); // chega à loja terça 15/12 às 6h (Brasília)
 Object.defineProperty(SHOP_CARDS,'druida',{enumerable:true,get(){return NOW()>=DRUIDA_SHOP_T0?DRUIDA_SHOP:0;}});
 // Bruxa: acesso antecipado no evento (19/12, 24h); na loja a partir de seg 21/12 às 6h (Brasília). Papai Noel: grátis na loja.
-const BRUXA_SHOP=800,BRUXA_SHOP_T0=Date.UTC(2026,11,21,9,0,0),SHOP_FREE=['noel'];
+const BRUXA_SHOP=800,BRUXA_SHOP_T0=Date.UTC(2026,11,21,9,0,0);
+// Papai Noel: grátis na loja de 25/12 até o fim do evento (26/12 06h); depois passa a custar moedas
+const NOEL_SHOP=1500,NOEL_PAID_T0=Date.UTC(2026,11,26,9,0,0);
+const SHOP_FREE={includes:id=>id==='noel'&&NOW()<NOEL_PAID_T0,filter:fn=>(NOW()<NOEL_PAID_T0?['noel']:[]).filter(fn)};
+
+Object.defineProperty(SHOP_CARDS,'noel',{enumerable:true,get(){return NOW()>=NOEL_PAID_T0?NOEL_SHOP:0;}});
 Object.defineProperty(SHOP_CARDS,'bruxa',{enumerable:true,get(){return NOW()>=BRUXA_SHOP_T0?BRUXA_SHOP:0;}});
 const MIG_COINS=400; // bônus único de veterano ao migrar para a v12
 // missões de campanha DESATIVADAS (liberação a definir): cartas ficam sem forma de obter por enquanto. Mago/Goblin Esqueleto foram para a loja.
@@ -1757,10 +1762,10 @@ FRAMES.push({id:'f_dgt',name:'Cometa'},{id:'f_dgc',name:'Via Láctea'},{id:'f_dg
 // Temporada 'Céus Estrelados' da Dungeon: começa sáb 19/12/2026 00h (Brasília) e termina dom 21/02/2027 23h59 (64 dias)
 const DT_START=Date.UTC(2026,11,19,3,0,0),DT_END=Date.UTC(2027,1,22,3,0,0),DT_DAYS=Math.round((DT_END-DT_START)/86400000),DT_NAME='Céus Estrelados';
 
-// ---------- Natal no Coliseu (21/12 06h -> 27/12 06h Brasília)
+// ---------- Natal no Coliseu (21/12 06h -> 26/12 06h Brasília)
 function natMul(){const n=natNow();return (natOpen()&&n>=Date.UTC(2026,11,24,3,0,0)&&n<Date.UTC(2026,11,26,3,0,0))?2:1;}
 const NAT_PREVIEW=true; // TESTE: libera o evento antes de 21/12; REMOVER (false) no lançamento
-const NAT_T0=Date.UTC(2026,11,21,9,0,0),NAT_END=Date.UTC(2026,11,27,9,0,0),NAT_DAY=86400000;
+const NAT_T0=Date.UTC(2026,11,21,9,0,0),NAT_END=Date.UTC(2026,11,26,9,0,0),NAT_DAY=86400000;
 function natNow(){return (typeof window!=='undefined'&&window.CF_NATNOW)||NOW();}
 function natOpen(){const n=natNow();return (NAT_PREVIEW||n>=NAT_T0)&&n<NAT_END;}
 function natLeft(){return Math.max(0,NAT_END-natNow());}
@@ -1774,7 +1779,7 @@ function natAdvClaim(p,d){const N=natState(p),pr=NAT_ADV[d];if(!pr||!natOpen()||
  p.upd=NOW();return pr;}
 
 // ---- Passe de Natal da Dungeon (curto: 10 marcos x 150 pts)
-const NAT_PASS_STEP=120,NAT_PASS_MAX=10;
+const NAT_PASS_STEP=150,NAT_PASS_MAX=10;
 const NAT_PASS={1:{coins:100},2:{packs:1},3:{dc:20,coins:50},4:{coins:150},5:{item:'a_e_nat1'},6:{packs:1,dc:20},7:{coins:200},8:{item:'f_nat1',dc:20},9:{packs:2},10:{skin:'sk_bruxanoel',coins:300,item:'t_nat1'}};
 function natDun(p){const N=natState(p);if(!N.d)N.d={best:0,bestRound:0,run:null,seen:0};if(typeof N.d.pts!=='number')N.d.pts=0;if(typeof N.d.mrn!=='number')N.d.mrn=0;return N.d;}
 function natAddPts(p,pts){const D=natDun(p),out=[];if(!natOpen())return out;D.pts+=pts;
@@ -1856,7 +1861,7 @@ function itemHow(id){
  const m=MISSIONS.find(x=>x.reward.includes(id));if(m)return 'Missão: '+m.name;
  const t=TRACK.find(x=>x[1]===id);if(t)return 'Trilha de pontos: alcance '+t[0]+' pontos';
  if(DSHOP[id])return 'Loja da Dungeon: '+DSHOP[id]+' moedas da Dungeon';
- if(id==='a_e_nat1'||id==='f_nat1'||id==='t_nat1')return 'Passe de Natal da Dungeon (21 a 27/12)';
+ if(id==='a_e_nat1'||id==='f_nat1'||id==='t_nat1')return 'Passe de Natal da Dungeon (21 a 26/12)';
  {const pn=Object.keys(DT_PREM_ITEMS).find(k=>DT_PREM_ITEMS[k]===id);if(pn)return 'Passe Premium da Dungeon: alcance '+(pn*DT_STEP)+' pontos';}
  {const dn=Object.keys(DT_ITEMS).find(k=>DT_ITEMS[k]===id);if(dn)return 'Trilha da Dungeon: alcance '+(dn*DT_STEP)+' pontos';}
  const mk=id.startsWith('a_c_')?1:id.startsWith('f_c_')?3:id.startsWith('tx_')?5:-1;if(mk>=0){const cid=id.replace(/^(a_c_|f_c_|tx_)/,'');const it0=item(id);return 'Chegue a '+MARKS[mk][0]+' pontos com '+((it0&&(it0.cname||it0.name))||cid);}
@@ -2795,7 +2800,7 @@ function newsHTML(){
   return `<div class="newsb"><h3>📰 Novidades</h3>
   ${PF.NOW()<Date.UTC(2026,11,12,9,0,0)?`<div class="nw" style="border:1px solid #c9b3ff;border-radius:10px;padding:8px;margin:6px 0"><b>📅 Atualização 12 chega dia 12/12 às 6h</b><p>Horário de Brasília. 🌿 O <b>evento do Druida dura 24 horas</b>: começa no lançamento (sábado, 6h) e termina no domingo, às 6h. Vença as 4 missões do evento nesse prazo para ganhar o Druida antes de todo mundo. Na segunda, 14/12, às 6h ele chega à loja por 800 moedas.</p></div>`:''}
   <h4 style="margin:10px 0 4px;color:#c9b3ff;font-size:14px">🆕 Atualização 13</h4>
-  ${PF.natOpen()?`<div class="nw"><b>🎄 Natal no Coliseu</b><p>Evento de 21/12 às 6h até 27/12 às 6h: Calendário do Advento, <b>Dungeon de Natal</b> (bosses, cartas congeladas, Papai Noel e um passe curto com a skin <b>Bruxa Noel</b>) e a skin <b>Guardi Neves</b>.</p></div>`:''}
+  ${PF.natOpen()?`<div class="nw"><b>🎄 Natal no Coliseu</b><p>Evento de 21/12 às 6h até 26/12 às 6h: Calendário do Advento, <b>Dungeon de Natal</b> (bosses, cartas congeladas, Papai Noel e um passe curto com a skin <b>Bruxa Noel</b>) e a skin <b>Guardi Neves</b>.</p></div>`:''}
   <div class="nw"><b>🎨 Novos menus</b><p>Visual novo em todas as telas, <b>Trilha de pontos</b> no topo, modos com arte própria e a área <b>Mais opções</b> com ícones grandes.</p></div>
   <div class="nw"><b>🎡 Temático</b><p>A roleta sorteia um de 17 temas e o draft usa só as cartas do tema, mesmo as que você não tem. Vitória: +40 moedas.</p></div>
   <div class="nw"><b>💎 Passe Premium da Dungeon</b><p>Trilha paga do passe Céus Estrelados, com recompensas extras em todos os marcos. A skin Mineiro das Antigas está na loja da Dungeon para sempre.</p></div>
@@ -2868,7 +2873,7 @@ function homeHTML(){
    <div class="trkbar" data-act="track"><div class="tl"><b>📈 Trilha de pontos</b><span>${mp.points||0} pts${Math.floor((mp.points||0)/100)>(mp.trkn||0)?' · prêmio disponível!':''}</span></div><div class="tb"><i style="width:${(mp.points||0)%100}%"></i></div></div>
    <button class="stbtn soonb" data-act="storyOpen"><span class="sti">📖</span><div><b>Modo História</b><small>Em breve</small></div><i>🔒</i></button>
    <button class="stbtn" data-act="chalOpen"><span class="sti">🧩</span><div><b>Desafio do Dia</b><small>${PF.chalState(mp).won?'✔ Vencido hoje · novo desafio à meia-noite':'Sem sorte: escolha o time certo · 📦 1 pacote'}</small></div><i>›</i></button>
-   ${PF.natOpen()?`<button class="stbtn" data-act="natHub" style="background:linear-gradient(135deg,#a8202a,#1f7a3a)"><span class="sti">🎄</span><div><b>Natal no Coliseu</b><small>${PF.natState(mp).adv.length}/5 janelinhas coletadas · evento até 27/12 06h</small></div><i>›</i></button>`:''}
+   ${PF.natOpen()?`<button class="stbtn" data-act="natHub" style="background:linear-gradient(135deg,#a8202a,#1f7a3a)"><span class="sti">🎄</span><div><b>Natal no Coliseu</b><small>${PF.natState(mp).adv.length}/5 janelinhas coletadas · evento até 26/12 06h</small></div><i>›</i></button>`:''}
    <div class="artrow">
     <button class="artcard" data-act="startVS"><img src="${ART.vs}" alt=""><div><b>VS</b><small>1 contra 1, local ou online</small>${mp.streak>0?`<span class="cnt">🔥 ${mp.streak} ${mp.streak===1?'vitória':'vitórias'} seguidas</span>`:''}</div></button>
     <button class="artcard" data-act="startFFA"><img src="${ART.vs_multiplo}" alt=""><div><b>VS Múltiplo</b><small>3 ou 4 jogadores, times ou todos contra todos</small></div></button>
@@ -3954,7 +3959,7 @@ function natTrailHTML(){
   const D=PF.natDun(ST.me),h=Math.floor(PF.natLeft()/3600000),left=h>=24?Math.floor(h/24)+' dia(s)':h+' h';let rows='';
   for(let n=1;n<=PF.NAT_PASS_MAX;n++){const pr=PF.NAT_PASS[n],ok=D.mrn>=n,nx=D.mrn===n-1;
     rows+=`<div class="trow ${pr.skin?'big':''} ${ok?'ok':''} ${nx?'nx':''}"><b class="tp">${n*PF.NAT_PASS_STEP}</b><div class="trw">${natRwTxt(pr)}</div><i>${ok?'✔':(nx?'▶':'🔒')}</i></div>`;}
-  return `<div class="draft trk"><div class="hdr"><button class="ghost sm" data-act="rgHome">‹ Dungeon de Natal</button><b>🎁 Passe de Natal</b><span class="coins s">🔮 ${rgS().dc}</span></div><div class="dinfo"><b>⏳ ${left} · ${D.pts} pontos</b><br><small>Um prêmio a cada ${PF.NAT_PASS_STEP} pontos, ${PF.NAT_PASS_MAX} marcos. Os pontos vêm só da <b>Dungeon de Natal</b> e não contam no Céus Estrelados. Termina em 27/12 às 6h.</small><div style="display:flex;align-items:center;gap:8px;margin-top:6px"><img src="${SKIMG.sk_bruxanoel}" alt="" style="height:56px"><small>🎨 <b>Skin final: Bruxa Noel</b> no marco ${PF.NAT_PASS_MAX} (${PF.NAT_PASS_MAX*PF.NAT_PASS_STEP} pts). Exclusiva do evento.</small></div></div><div class="trl">${rows}</div></div>`;}
+  return `<div class="draft trk"><div class="hdr"><button class="ghost sm" data-act="rgHome">‹ Dungeon de Natal</button><b>🎁 Passe de Natal</b><span class="coins s">🔮 ${rgS().dc}</span></div><div class="dinfo"><b>⏳ ${left} · ${D.pts} pontos</b><br><small>Um prêmio a cada ${PF.NAT_PASS_STEP} pontos, ${PF.NAT_PASS_MAX} marcos. Os pontos vêm só da <b>Dungeon de Natal</b> e não contam no Céus Estrelados. Termina em 26/12 às 6h.</small><div style="display:flex;align-items:center;gap:8px;margin-top:6px"><img src="${SKIMG.sk_bruxanoel}" alt="" style="height:56px"><small>🎨 <b>Skin final: Bruxa Noel</b> no marco ${PF.NAT_PASS_MAX} (${PF.NAT_PASS_MAX*PF.NAT_PASS_STEP} pts). Exclusiva do evento.</small></div></div><div class="trl">${rows}</div></div>`;}
 function natDunHome(g,r,run){
   const D=PF.natDun(ST.me),cur=D.pts%PF.NAT_PASS_STEP,done=D.mrn>=PF.NAT_PASS_MAX;
   return `<div class="draft camp">${rgHD(null)}<div class="cbox" style="margin-top:12px"><p class="ctl">🎄 Dungeon de Natal</p><p class="cs">Recorde: <b>${g.best}</b> pontos · rodada <b>${g.bestRound}</b></p><p class="cs">❄️ Neve, bosses natalinos, cartas congeladas e o Papai Noel. É separada da Dungeon normal: run e recorde próprios.</p>${run?`<div class="crow"><button class="big" data-act="rgCont">▶ Continuar a run (rodada ${r.round} · ${r.score} pts)</button><button class="big alt" data-act="rgNew">Nova run</button><button class="ghost" data-act="rgAband">Abandonar a run</button></div>`:`<div class="crow"><button class="big" data-act="rgNew">Nova run</button></div>`}<div class="trkbar" style="margin-top:10px" data-act="rgTrail"><div class="tl"><b>🎁 Passe de Natal</b><span>${D.pts} pts · marco ${D.mrn}/${PF.NAT_PASS_MAX}</span></div><div class="tb"><i style="width:${done?100:Math.round(100*cur/PF.NAT_PASS_STEP)}%"></i></div></div><div class="dgbtns"><button class="big alt" data-act="rgTrail">🎁 Passe de Natal</button></div><div class="crow"><button class="ghost" data-act="natHow">📖 Como funciona</button></div></div></div>`;}
@@ -4144,7 +4149,7 @@ function natHTML(){
   const rows=[1,2,3,4,5].map(d=>{const pr=PF.NAT_ADV[d],got=N.adv.includes(d),op=d<=nd;
     return `<button class="cshop throw" ${(!got&&op)?`data-act="natClaim" data-d="${d}"`:'disabled'}><div><b>🎁 ${20+d}/12${d===5?' · Natal':''}</b><small>${lbl(pr)}</small></div><span class="cdone">${got?'✔ Coletado':(op?'Coletar':'🔒 '+(20+d)+'/12 06h')}</span></button>`;}).join('');
   return `<div class="draft camp"><div class="hdr"><button class="ghost sm" data-act="home">‹ Menu</button><b>🎄 Natal no Coliseu</b><span class="coins s">🪙 ${p.coins}</span></div>
-  <div class="cloc">Calendário do Advento</div><div class="cbox"><p class="cs">Uma janelinha abre por dia, às 6h (horário de Brasília). Quem perder um dia coleta depois: o evento acaba em 27/12 às 6h. Falta: <b>${left}</b>.</p>${rows}<div class="crow"><button class="big" data-act="natDun">🎄 Dungeon de Natal</button></div></div></div>`;
+  <div class="cloc">Calendário do Advento</div><div class="cbox"><p class="cs">Uma janelinha abre por dia, às 6h (horário de Brasília). Quem perder um dia coleta depois: o evento acaba em 26/12 às 6h. Falta: <b>${left}</b>.</p>${rows}<div class="crow"><button class="big" data-act="natDun">🎄 Dungeon de Natal</button></div></div></div>`;
 }
 function themeHTML(){
   const row=x=>`<button class="cshop throw" data-act="themePlay" data-id="${x.id}"><div><b>${x.i} ${esc(x.n)}</b><small>${esc(x.d)} · ${thPool(x).length} cartas</small></div><span class="cdone">Jogar</span></button>`;
