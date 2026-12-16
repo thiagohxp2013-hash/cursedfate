@@ -2024,7 +2024,7 @@ async function fetchBoard(){
  try{
   const r=await fetch(u+'/players.json?orderBy=%22points%22&limitToLast=200');
   if(!r.ok)throw 0;const j=await r.json();const out=[];
-  if(j&&typeof j==='object')for(const k of Object.keys(j)){if(j[k]&&typeof j[k]==='object')out.push(cleanRow(k,j[k]));}
+  if(j&&typeof j==='object')for(const k of Object.keys(j)){if(j[k]&&typeof j[k]==='object'&&/^[A-Za-z0-9_-]{1,40}$/.test(k))out.push(cleanRow(k,j[k]));}
   S.board=out;S.boardOk=true;try{localStorage.setItem('cf_board',JSON.stringify(out));}catch(e){}
   return true;
  }catch(e){S.boardOk=false;return false;}
@@ -2081,7 +2081,7 @@ let bkT=null;function bkQueue(){if(!bkLink()||!DB())return;clearTimeout(bkT);bkT
 const S={accs:{},cur:null,cloud:null,cloudOn:false,dirty:false,busy:false,board:[],boardOk:false,pubT:null};
 function loadLocal(){
  try{const j=JSON.parse(localStorage.getItem('cf_accs')||'null');if(j&&j.accs){S.accs=j.accs;S.cur=j.cur;}}catch(e){}
- try{const b=JSON.parse(localStorage.getItem('cf_board')||'null');if(Array.isArray(b))S.board=b;}catch(e){}
+ try{const b=JSON.parse(localStorage.getItem('cf_board')||'null');if(Array.isArray(b))S.board=b.filter(r=>r&&typeof r.id==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(r.id)).map(r=>cleanRow(r.id,r));}catch(e){}
  if(!S.cur||!S.accs[S.cur]){const ids=Object.keys(S.accs);if(ids.length)S.cur=ids[0];else{const p=newProfile();p.tut=1;S.accs[p.id]=p;S.cur=p.id;S.fresh=true;saveLocal();}}
 }
 function saveLocal(){const s=JSON.stringify({cur:S.cur,accs:S.accs});try{localStorage.setItem('cf_accs',s);}catch(e){}try{if(window.__NEU)Neutralino.storage.setData('cf_accs',s).catch(()=>{});}catch(e){}}
@@ -3073,14 +3073,14 @@ function rankHTML(){
   if(ST.rk.tab==='char'){
     const c=ST.rk.char,pts=p=>p.cp&&typeof p.cp==='object'?(p.cp[c]||0):((p.mast&&p.mast[c])||0)*PF.CP_WIN;
     const list=lb.map(p=>({p,n:pts(p)})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n);
-    const rows=list.map((x,i)=>{const p=x.p,isMe=!!p.isMe;return `<div class="lrow ${isMe?'me':''}" data-act="viewProf" data-id="${p.id}"><span class="pos">${i+1}</span>${PF.avatarHTML(p,42,img)}<div class="li"><b>${esc(p.name)}${isMe?' <em>você</em>':''}</b><small>${esc(PF.titleOf(p))}</small></div><div class="lp"><b>⭐ ${x.n}</b><small>${PF.rankOf(p.points).icon} ${p.points} pts</small></div></div>`;}).join('');
+    const rows=list.map((x,i)=>{const p=x.p,isMe=!!p.isMe;return `<div class="lrow ${isMe?'me':''}" data-act="viewProf" data-id="${esc(p.id)}"><span class="pos">${i+1}</span>${PF.avatarHTML(p,42,img)}<div class="li"><b>${esc(p.name)}${isMe?' <em>você</em>':''}</b><small>${esc(PF.titleOf(p))}</small></div><div class="lp"><b>⭐ ${x.n}</b><small>${PF.rankOf(p.points).icon} ${p.points} pts</small></div></div>`;}).join('');
     return `<div class="draft"><div class="hdr"><button class="ghost sm" data-act="home">‹ Menu</button><b>🏆 Ranking</b></div>${tabs}
      <div class="rkch"><img src="${img(c)}" alt=""><div><small>Ranking do personagem</small><select id="rkChar">${IDS.slice().sort((a,b)=>nm(a).localeCompare(nm(b))).map(id=>`<option value="${id}" ${id===c?'selected':''}>${esc(nm(id))}</option>`).join('')}</select></div></div>
      ${rows||'<p class="hint">Ninguém tem pontos com este personagem ainda.</p>'}
      <p class="hint">⭐ pontos do jogador com ${esc(nm(c))}. ${window.CF_DB?'Considera os 200 jogadores com mais pontos totais.':''}</p></div>`;
   }
   const rows=lb.map((p,i)=>{const rk=PF.rankOf(p.points);const isMe=!!p.isMe;
-    return `<div class="lrow ${isMe?'me':''}" data-act="viewProf" data-id="${p.id}"><span class="pos">${i+1}</span>${PF.avatarHTML(p,42,img)}<div class="li"><b>${esc(p.name)}${isMe?' <em>você</em>':''}</b><small>${esc(PF.titleOf(p))}</small></div><div class="lp"><b>${p.points}</b><small>${rk.icon} ${rk.name}</small></div></div>`;}).join('');
+    return `<div class="lrow ${isMe?'me':''}" data-act="viewProf" data-id="${esc(p.id)}"><span class="pos">${i+1}</span>${PF.avatarHTML(p,42,img)}<div class="li"><b>${esc(p.name)}${isMe?' <em>você</em>':''}</b><small>${esc(PF.titleOf(p))}</small></div><div class="lp"><b>${p.points}</b><small>${rk.icon} ${rk.name}</small></div></div>`;}).join('');
   return `<div class="draft"><div class="hdr"><button class="ghost sm" data-act="home">‹ Menu</button><b>🏆 Ranking</b></div>${tabs}
    <p class="hint">Toque num jogador para ver o perfil, o personagem favorito e os pontos de cada personagem.</p>${rows}
    ${window.CF_DB?(PF.S.boardOk?'<p class="hint">🌐 Ranking global: todos os jogadores que já ganharam pontos.</p>':'<p class="hint">⚠️ Sem conexão com o ranking global agora. Mostrando o último carregado.</p>'):'<p class="hint">O ranking reúne as contas deste aparelho e os rivais do Coliseu.</p>'}</div>`;
