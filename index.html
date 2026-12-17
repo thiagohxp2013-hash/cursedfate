@@ -1444,7 +1444,15 @@ function newProfile(name){
 }
 function owned(p,id){return p.unlocked.includes(id);}
 function grant(p,id,out){if(!p.unlocked.includes(id)){p.unlocked.push(id);if(out)out.push(id);}}
-function checkTrack(p){const out=[];syncPts(p);if(typeof p.trkn!=='number')p.trkn=0;
+// ---------- Evento 500 pontos: quem chegar lá antes da atualização 13 escolhe um personagem
+const EV500_END=Date.UTC(2026,11,19,9,0,0),EV500_PTS=500; // sáb 19/12 06h (Brasília)
+function ev500Open(){return NOW()<EV500_END;}
+function ev500Join(p){if(!p||p.guest||p.ev500||!ev500Open())return;p.ev500=((p.points||0)>=EV500_PTS||(p.trkn||0)>=EV500_PTS/100)?'out':'in';p.upd=NOW();}
+function ev500Win(p){if(p&&p.ev500==='in'&&ev500Open()&&(p.points||0)>=EV500_PTS){p.ev500='won';p.upd=NOW();}}
+function ev500State(p){return p&&!p.guest&&ev500Open()?p.ev500||'':'';}
+function ev500Cards(p){return IDS.filter(id=>!hasCard(p,id));}
+function ev500Claim(p,id){if(ev500State(p)!=='won'||!ev500Cards(p).includes(id))return false;p.cards.push(id);p.ev500='done';p.upd=NOW();return true;}
+function checkTrack(p){const out=[];syncPts(p);ev500Win(p);if(typeof p.trkn!=='number')p.trkn=0;
  const max=Math.floor(p.points/100);
  while(p.trkn<max){p.trkn++;const r=trkReward(p.trkn);
   if(r.item&&!p.unlocked.includes(r.item))grant(p,r.item,out);
@@ -1700,6 +1708,7 @@ function fix(p){
  if(!p.mig5){p.mig5=1;if((p.games||0)>0||(p.wins||0)>0||(p.points||0)>0){p.coins+=MIG_COINS;p.migc=MIG_COINS;p.upd=NOW();}}
  if(!p.mig3&&p.cpm){p.mig3=1;for(const g of GOLD)if((p.cpm[g[0]]||0)>=5&&!p.skins.includes('sk_g_'+g[0]))p.skins.push('sk_g_'+g[0]);p.upd=NOW();}
  if(!p.purge12b){p.purge12b=1;purgeItems(p);}
+ ev500Join(p);ev500Win(p);
  return p;
 }
 function hasCard(p,id){return !p||p.guest||!Array.isArray(p.cards)||p.cards.includes(id)||!!(CARD_PTS[id]&&(p.points||0)>=CARD_PTS[id]);}
@@ -2131,7 +2140,7 @@ function itemChip(id,img){
  if(id.startsWith('f_'))return `<div class="avatar ${id}" style="--s:34px"><span>🙂</span></div><span>Moldura ${esc(it.name)}</span>`;
  return `<span class="ttl">🏷️ ${esc(it.name)}</span>`;
 }
-return{itemSort,itemLegit,GA_START,GA_END,gaOpen,gaLeft,gaList,gaDone,gaUnlocked,RANKS,MARK_COINS,frOf,frList,searchPlayers,inboxSend,friendRequest,friendAccept,friendRemove,setHide,pingOnline,fetchOnline,inboxPoll,addPlayMin,fmtTime,misDone,skinFor,skinMap,isAdm,admApply,admSend,admPoll,admLogout,syncClock,secDiag,NOW,banCheck,banStatus,banSend,banList,devKey,devFp,vsLevel,streakBonus,codeRead,codeInfo,redeemCode,codeHash,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,skinShop,skinShopLeft,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CARD_PTS,purgeItems,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,fetchBoard,pubQueue,MAXM,MARKS,CP_WIN,CP_LOSS,CP_LOSS2,CP_T2,cpOf,lossPer,MAXT,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,awardFFA,trkReward,takeTrk,winPer,syncPts,CP_WIN3,CP_T4,CP_LOSS3,CP_T3,dailyPack,pkOpen,pkRoll,PK_NEED,PK_EVO,PK_TAB,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
+return{EV500_END,EV500_PTS,ev500State,ev500Cards,ev500Claim,itemSort,itemLegit,GA_START,GA_END,gaOpen,gaLeft,gaList,gaDone,gaUnlocked,RANKS,MARK_COINS,frOf,frList,searchPlayers,inboxSend,friendRequest,friendAccept,friendRemove,setHide,pingOnline,fetchOnline,inboxPoll,addPlayMin,fmtTime,misDone,skinFor,skinMap,isAdm,admApply,admSend,admPoll,admLogout,syncClock,secDiag,NOW,banCheck,banStatus,banSend,banList,devKey,devFp,vsLevel,streakBonus,codeRead,codeInfo,redeemCode,codeHash,EARLY,EARLY_MS,earlyLeft,earlyDone,SKINS,skinData,skinsOf,skinOf,skinShop,skinShopLeft,buySkin,equipSkin,bkLink,bkSetLink,bkCreate,bkFetch,bkApply,bkNow,STARTERS,SHOP_CARDS,CARD_PTS,purgeItems,CAMPAIGN,COIN,SHOPITEMS,priceOf,fix,hasCard,cardHow,daily,reroll,freeLeft,buyCard,buyItem,offer,awardOnline,fetchBoard,pubQueue,MAXM,MARKS,CP_WIN,CP_LOSS,CP_LOSS2,CP_T2,cpOf,lossPer,MAXT,initMastery,mastOf,addMastery,setFav,topMast,rivals,leaderboard,AVATARS,FRAMES,TITLES,MISSIONS,TRACK,RANKS,GAIN,item,kindOf,itemName,itemHow,rankOf,nextTrack,newProfile,owned,awardWin,awardLoss,completeMission,awardFFA,trkReward,takeTrk,winPer,syncPts,CP_WIN3,CP_T4,CP_LOSS3,CP_T3,dailyPack,pkOpen,pkRoll,PK_NEED,PK_EVO,PK_TAB,aiProfile,guest,S,loadLocal,saveLocal,me,save,cloudInit,newAccount,switchTo,removeAccount,avatarHTML,profCard,itemChip,titleOf,checkTrack};
 })();
 if(typeof module!=='undefined')module.exports=PF;
 </script>
@@ -2323,15 +2332,16 @@ function render(){if(banEnforce())return;const _fx=document.getElementById('fx')
   else if(ST.screen==='versus')a.innerHTML=versusHTML();
   else if(ST.screen==='battle')renderBattle();
   if(pv===ST.screen&&ST.screen!=='battle')window.scrollTo(0,sy);
-  if(ST.screen==='home')setTimeout(trkPop,600);
+  if(ST.screen==='home'){setTimeout(trkPop,600);setTimeout(ev500Pop,1100);}
   if(ST.screen==='track'&&pv!=='track')setTimeout(()=>{const e=document.getElementById('trkNext');if(e)e.scrollIntoView({block:'center'});},50);
   syncMusic();
 }
 const NEWS_T=Date.UTC(2026,11,4,22,0,0);// 04/12/2026 19:00 (Brasília): entra a atualização 11.2
-const newsV=()=>'12d';
+const newsV=()=>'12e';
 function newsNew(){try{return localStorage.getItem('cf_news')!==newsV();}catch(e){return false;}}
 function newsHTML(){
   return `<div class="newsb"><h3>📰 Novidades</h3>
+  ${PF.NOW()<PF.EV500_END?`<div class="nw" style="border:1px solid #c9b3ff;border-radius:10px;padding:8px;margin:6px 0"><b>🎁 Evento 500 pontos</b><p>Chegue a <b>500 pontos</b> na conta e escolha um personagem para liberar. Vale até a próxima atualização (19/12, 6h). Quem já tinha passado de 500 não participa.</p></div>`:''}
   ${PF.NOW()<Date.UTC(2026,11,12,9,0,0)?`<div class="nw" style="border:1px solid #c9b3ff;border-radius:10px;padding:8px;margin:6px 0"><b>📅 Atualização 12 chega dia 12/12 às 6h</b><p>Horário de Brasília. 🌿 O <b>evento do Druida foi estendido</b>: começou no sábado, às 6h, e vai até segunda, 14/12, às 6h. Vença as 4 missões do evento nesse prazo para ganhar o Druida antes de todo mundo. Na terça, 15/12, às 6h ele chega à loja por 800 moedas.</p></div>`:''}
   <h4 style="margin:10px 0 4px;color:#c9b3ff;font-size:14px">🆕 Atualização 12</h4>
   <div class="nw"><b>🌿 Druida</b><p>Nova carta com a <b>Conexão Animal</b>: animais da equipe (🐾) causam +1 de dano. Evento de sábado (12/12, 6h) até segunda (14/12, 6h) e, a partir de terça, 15/12, às 6h, na loja por 800 moedas.</p></div>
@@ -2385,12 +2395,26 @@ function newsHTML(){
   <div class="nw"><b>🌐 Modo Online</b><p>Jogue contra um amigo criando uma sala com um código.</p></div>
   <button class="big" data-act="newsOk"><b>Entendi</b></button></div>`;
 }
+function ev500Time(){const l=Math.max(0,PF.EV500_END-PF.NOW()),h=Math.floor(l/36e5),m=Math.floor(l%36e5/6e4);return h+'h'+String(m).padStart(2,'0')+'min';}
+function ev500Btn(p){const st=PF.ev500State(p);if((st!=='in'&&st!=='won')||!PF.ev500Cards(p).length)return '';const w=st==='won';
+  return `<button class="big ${w?'':'alt'}" data-act="ev500"><b>🎁 Evento ${PF.EV500_PTS} pontos <span class="cnt">${w?'Escolha seu personagem!':(p.points||0)+'/'+PF.EV500_PTS}</span></b><small>${w?'Você chegou lá! Toque para liberar.':'Chegue a '+PF.EV500_PTS+' pontos e libere um personagem à sua escolha.'} ⏳ ${ev500Time()}</small></button>`;}
+async function ev500Show(){
+  const p=ST.me,st=PF.ev500State(p),ids=st?PF.ev500Cards(p):[];if(!ids.length)return;
+  if(st==='in'){await askChoice({title:'🎁 Evento '+PF.EV500_PTS+' pontos',text:'Chegue a '+PF.EV500_PTS+' pontos na conta e escolha um personagem para liberar de graça. Você tem '+(p.points||0)+'. O evento acaba quando a próxima atualização chegar (19/12 às 6h).',options:[{label:'Ok',value:1}]});return;}
+  if(st!=='won')return;
+  const id=await askChoice({title:'🎁 Escolha seu personagem',text:'Você chegou a '+PF.EV500_PTS+' pontos! Escolha até 19/12 às 6h.',options:ids.map(c=>({label:nm(c),sub:DATA[c].ab,value:c,img:c})),cancel:'Depois'});
+  if(!id)return;
+  const ok=await askChoice({title:'Liberar '+nm(id)+'?',text:DATA[id].ab+' ('+DATA[id].ty+'): '+DATA[id].tx,options:[{label:'Liberar '+nm(id),sub:'Você só pode escolher um',value:true,img:id}],cancel:'Voltar'});
+  if(!ok){ev500Show();return;}
+  if(PF.ev500Claim(p,id)){PF.save();render();await askChoice({title:'✅ '+nm(id)+' liberado!',options:[{label:'Ok',value:1}]});}
+}
+function ev500Pop(n){if(ST.screen!=='home'||ST.ev500Seen||PF.ev500State(ST.me)!=='won')return;const m=$('#modal');if(m&&m.className.indexOf('on')>=0){if((n||0)<20)setTimeout(()=>ev500Pop((n||0)+1),1500);return;}ST.ev500Seen=true;ev500Show();}
 function homeHTML(){
   const seg=(key,val,lab)=>`<button class="seg ${ST[key]===val?'on':''}" data-act="set" data-k="${key}" data-v="${val}">${lab}</button>`;
   const mp=ST.me,rk=PF.rankOf(mp.points);const dd=PF.daily(mp),dn=dd.slots.filter(s=>s.done).length;
   return `<div class="home"><span class="coins" data-act="shop">🪙 ${mp.coins}</span><button class="gear" data-act="cfg" aria-label="Configurações">⚙️</button><button class="gear news" data-act="news" aria-label="Novidades">📰${newsNew()?'<i class="dot"></i>':''}</button><div class="logo"><span>Cursed Fate</span><small>Coliseu</small></div>
   <div class="pstrip" data-act="profile">${PF.profCard(mp,img,{size:54})}<div class="pbar"><i style="width:${rk.pct}%"></i></div><small class="hint c">Toque para editar seu perfil e ver desbloqueáveis</small></div>
-  <div class="menu">
+  <div class="menu">${ev500Btn(mp)}
    <button class="big" data-act="startVS"><b>⚔️ VS${mp.streak>0?` <span class="cnt">🔥 ${mp.streak} ${mp.streak===1?'vitória':'vitórias'} seguidas</span>`:''}</b><small>Jogo de verdade: draft alternado e batalha. Cada vitória rende pontos aos seus personagens</small></button>
    <button class="big alt" data-act="startFFA"><b>🎲 VS Múltiplo${mp.streak>0?` <span class="cnt">🔥 ${mp.streak} ${mp.streak===1?'vitória':'vitórias'} seguidas</span>`:''}</b><small>3 ou 4 jogadores contra bots, em times ou todos contra todos</small></button>
    <button class="big pkb" data-act="packs"><b>📦 Pacotes <span class="cnt">${mp.packs||0}</span></b><small>1 pacote grátis por dia</small></button>
@@ -3700,6 +3724,7 @@ document.addEventListener('click',async e=>{
   const act=el.dataset.act;const g=ST.game;
   if(act==='info'){e.stopPropagation();openDetail(el.dataset.id,el.dataset.uid);return;}
   if(act==='mclose'){closeModal();return;}
+  if(act==='ev500'){ev500Show();return;}
   if(act==='mastAll'){viewProf(el.dataset.id,el.dataset.all==='1');return;}
   if(act==='mchoice'){const o=modalResolve&&modalResolve._opts;if(o)resolveModal(o[+el.dataset.i].value);return;}
   if(act==='mcancel'){resolveModal(null);return;}
