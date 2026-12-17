@@ -3505,7 +3505,8 @@ function endScreen(g){
   if(ST.multi){endScreenFFA(g);return;}
   if(ST.kind==='daily'&&ST.mode==='ai'){chalEnd(g);return;}
   if(ST.kind==='theme'&&ST.mode==='ai'){themeEnd(g);return;}
-  if((ST.kind==='camp'||ST.kind==='rogue')&&ST.mode==='ai'){if(ST.kind==='rogue')rogueEnd(g);else campEnd(g);return;}
+  if((ST.kind==='camp'||ST.kind==='rogue')&&ST.mode==='ai'){if(ST.kind==='rogue'){const pn=$('#panel');if(pn)pn.innerHTML='<button class="big" data-act="rgNext">Continuar ▶</button>'; // saída se a janela do resultado sumir
+      try{rogueEnd(g);}catch(e){showErr('dungeon: '+String(e&&e.stack||e).slice(0,300));}}else campEnd(g);return;}
   ST.over=true;ST.T=null;updateBanner();
   if(ST.me&&ST.me.pend){delete ST.me.pend;PF.save();}const won=solo()?g.winner===ST.seat:g.winner!==null;
   const title=g.winner===null?'Empate':(solo()?(won?'🏆 Vitória!':'💀 Derrota'):`🏆 ${nameOf(g.winner)} venceu!`);
