@@ -107,7 +107,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
  <button id="roadbar"></button>
  <div class="mid"><nav><button id="bt-brawlers"><i>👥</i>Personagens</button><button id="mk"><i>🛠️</i>Criar</button></nav><button id="hero"></button><nav><button id="bt-party"><i>🤝</i>Equipe</button><small id="netst"></small></nav></div>
  <p id="fsm"></p>
- <div id="ver" style="text-align:center;font:700 12px/14px sans-serif;color:#ffd84a">versão 71</div>
+ <div id="ver" style="text-align:center;font:700 12px/14px sans-serif;color:#ffd84a">versão 72</div>
  <button id="duelbar" style="display:none"></button>
  <footer><button id="event"></button><button id="go">JOGAR</button></footer>
 </div>
@@ -2139,7 +2139,7 @@ const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v===n
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
 /* ===== online: catálogo de personagens lançados + equipe de até 3 ===== */
 const NETCFG=Object.assign({mqtt:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],peer:{}},window.CF_NET||{});
-const VER=71,TOPIC='cursedfate-brawl/v1/chars/';
+const VER=72,TOPIC='cursedfate-brawl/v1/chars/';
 const rid=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(v=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[v%31]).join('');
 
 /* --- catálogo: um MQTT mínimo com mensagens retidas --- */
@@ -2724,7 +2724,7 @@ const AVAR={
  nocaute:{rochedo:{n:'Rochedo da Belle'},
   desfiladeiro:{n:'Desfiladeiro',w:[['',[[3,9,4],[10,12,1],[10,13,1],[0,14,2],[6,5,2]]],['purple',[[8,8,1]]]],b:[[0,10,3],[7,10,2],[3,14,3],[0,2,3],[9,6,2]]},
   labirinto:{n:'Labirinto',w:[['',[[2,6,2],[6,8,1],[6,9,1],[6,10,1],[9,11,2],[0,12,3],[4,14,2]]],['barrel',[[8,4,3]]]],b:[[0,8,2],[0,9,2],[7,13,3],[3,3,3],[10,8,1],[9,15,2]]}},
- combate:{lagos:{n:'Lagos Ácidos'},deserto:{n:'Deserto'}}
+ combate:{lagos:{n:'Lagos Ácidos'},deserto:{n:'Deserto'},caverna:{n:'Caverna Convulsiva'}}
 };
 AVAR.duelo=AVAR.nocaute;
 for(const m of['gema','zona','nocaute'])Object.assign(AVAR[m][Object.keys(AVAR[m])[0]],AMAPS[m]);
@@ -2738,10 +2738,18 @@ const mapNow=m=>{const l=mapsOf(m),ids=Object.keys(l);return l[mapSel]?mapSel:id
 const DES={BUSH:[[2,2,4,3],[12,0,3,6],[0,11,6,2],[8,8,3,3],[18,12,4,3],[26,5,4,3],[5,19,2,6],[14,22,6,2],[24,25,3,5],[12,27,6,3],[27,14,3,4]],
  LAKE:[[14,14,3,3],[0,22,3,3]],ROCK:[[8,0,2,4],[20,7,3,2],[0,6,3,2],[22,19,2,4],[9,16,4,1]],
  WALL:[[4,8,3,1],[13,8,1,4],[16,4,4,1],[24,11,1,4],[6,14,1,3],[19,27,1,3],[10,23,3,1],[27,22,3,1],[18,18,3,1]],STUMP:[[6,5],[22,2],[11,11],[28,28],[3,27],[16,9],[25,17]]};
-{const F0=mkFight;mkFight=function(){
- if(mapNow('combate')!=='deserto')return F0();
+/* Caverna Convulsiva: corredores estreitos de pedra, centro cheio de moitas com um lago e as caixas no meio (aproximação) */
+const CAV={BUSH:[[20,20,10,10],[2,2,3,2],[14,14,4,3],[4,22,3,3],[23,3,4,3],[0,10,2,3],[10,26,4,3],[9,16,3,2]],
+ LAKE:[[27,27,3,3]],
+ ROCK:[[6,6,2,10],[12,0,2,8],[12,12,10,2],[18,5,2,7],[0,18,8,2],[8,22,2,8],[14,18,2,5],[24,8,6,2],[20,16,2,2]],
+ WALL:[[3,3,2,2],[9,9,2,1],[15,8,3,1],[22,12,1,3],[2,12,1,4],[12,24,3,1],[25,16,1,3],[17,22,2,1],[10,18,1,3],[26,22,3,1]],STUMP:[[10,3],[4,16],[20,8],[17,17],[5,27]],
+ BOXES:[[24,24],[22,27],[27,22],[25,19],[19,25],[26,26],[3,26],[26,3]]};
+const BOXDEF=BOXES.map(b=>b.slice());
+{const F0=mkFight,VAR={deserto:DES,caverna:CAV};mkFight=function(){
+ const id=mapNow('combate'),V=VAR[id];BOXES.splice(0,BOXES.length,...(V&&V.BOXES||BOXDEF));
+ if(!V)return F0();
  const keep=[BUSH,LAKE,ROCK,WALL,STUMP].map(a=>a.slice()),set=(a,v)=>a.splice(0,a.length,...v);
- set(BUSH,DES.BUSH);set(LAKE,DES.LAKE);set(ROCK,DES.ROCK);set(WALL,DES.WALL);set(STUMP,DES.STUMP);
+ set(BUSH,V.BUSH);set(LAKE,V.LAKE);set(ROCK,V.ROCK);set(WALL,V.WALL);set(STUMP,V.STUMP);
  try{const w=F0(),busy=[...SPAWN,...quad(BOXES.map(([x,y])=>[x,y,1,1])).map(([x,y])=>[x+.5,y+.5])];
   return w.filter(c=>!busy.some(([x,y])=>Math.hypot(c[0]/T+.5-x,c[1]/T+.5-y)<2.2));}
  finally{[BUSH,LAKE,ROCK,WALL,STUMP].forEach((a,i)=>set(a,keep[i]));}
@@ -2757,4 +2765,4 @@ $('maps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 menuRender();
 window.cfbReady=1;headRender();
 
-</script><script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(+t>71&&sessionStorage.upd!==t){sessionStorage.upd=t;location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{})</script></body></html>
+</script><script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(+t>72&&sessionStorage.upd!==t){sessionStorage.upd=t;location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{})</script></body></html>
