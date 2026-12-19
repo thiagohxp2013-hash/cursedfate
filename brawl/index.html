@@ -107,7 +107,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
  <button id="roadbar"></button>
  <div class="mid"><nav><button id="bt-brawlers"><i>👥</i>Personagens</button><button id="mk"><i>🛠️</i>Criar</button></nav><button id="hero"></button><nav><button id="bt-party"><i>🤝</i>Equipe</button><small id="netst"></small></nav></div>
  <p id="fsm"></p>
- <div id="ver" style="text-align:center;font:700 12px/14px sans-serif;color:#ffd84a">versão 73</div>
+ <div id="ver" style="text-align:center;font:700 12px/14px sans-serif;color:#ffd84a">versão 74</div>
  <button id="duelbar" style="display:none"></button>
  <footer><button id="event"></button><button id="go">JOGAR</button></footer>
 </div>
@@ -505,7 +505,7 @@ const solidAt=(x,y,p=0)=>hits(x,y,p,true);
 function los(a,b,p=0,walk=false){const n=Math.ceil(dist(a,b)/20);for(let i=1;i<n;i++){const t=i/n;if((walk?solidAt:wallAt)(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,p))return false;}return true;}
 
 function drop(u){if(ball.own===u){ball.own=null;ball.vx=rnd(-90,90);ball.vy=rnd(-90,90);ball.no=u;ball.noT=.5;}}
-function die(u,t=3){if(u.sel!=null){u.sel=null;u.sup=1;}drop(u);if(mode==='gema'&&!u.pet&&u.gems)dropGems(u);u.charge=null;u.swing=null;if(!u.pet&&!u.revUsed&&cxPas(u,'reviver')){u.revUsed=1;u.life=1;}u.rev=u.life>0?{x:u.x,y:u.y}:null;u.life=0;if(u.rev)t=1.5;if(cxDes(u,'renasce'))t+=2;u.dead=t;u.hp=0;u.fuse=u.dash=u.burn=u.stun=u.shell=u.hyper=0;u.bleed=u.burrow=0;u.mark=null;u.guard=0;u.mag=null;u.poison=u.slam=null;u.burst=0;fx.push({t:'boom',x:u.x,y:u.y,r:70,l:.35,m:.35,c:'#fff'});
+function die(u,t=5){if(u.sel!=null){u.sel=null;u.sup=1;}drop(u);if(mode==='gema'&&!u.pet&&u.gems)dropGems(u);u.charge=null;u.swing=null;if(!u.pet&&!u.revUsed&&cxPas(u,'reviver')){u.revUsed=1;u.life=1;}u.rev=u.life>0?{x:u.x,y:u.y}:null;u.life=0;if(u.rev)t=1.5;if(cxDes(u,'renasce'))t+=2;u.dead=t;u.hp=0;u.fuse=u.dash=u.burn=u.stun=u.shell=u.hyper=0;u.bleed=u.burrow=0;u.mark=null;u.guard=0;u.mag=null;u.poison=u.slam=null;u.burst=0;fx.push({t:'boom',x:u.x,y:u.y,r:70,l:.35,m:.35,c:'#fff'});
  if(!u.pet&&cxPas(u,'bomba'))explode(u.x,u.y,200,u.c.dmg*1.2,u);
  if(!u.pet&&u.c.my&&u.c.my.morte!=='nada')cxOnDeath(u);
  if(isKO(mode)&&!u.pet&&!u.rev)u.dead=1e9;
@@ -2150,7 +2150,7 @@ const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v===n
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
 /* ===== online: catálogo de personagens lançados + equipe de até 3 ===== */
 const NETCFG=Object.assign({mqtt:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],peer:{}},window.CF_NET||{});
-const VER=73,TOPIC='cursedfate-brawl/v1/chars/';
+const VER=74,TOPIC='cursedfate-brawl/v1/chars/';
 const rid=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(v=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[v%31]).join('');
 
 /* --- catálogo: um MQTT mínimo com mensagens retidas --- */
@@ -2898,4 +2898,4 @@ function bossStep(dt){
  const M=menuRender;menuRender=function(){M();if(bossMode&&mode==='nocaute'){$('event').innerHTML=`<i>👹</i><span><b>Modo Boss</b><small>Vrar · 1 jogador</small></span>`;$('res').textContent=EV.boss[2];for(const b of document.querySelectorAll('#modes button'))b.classList.toggle('on',b.dataset.m==='boss');}};}
 window.cfbReady=1;headRender();
 
-</script><script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(+t>73&&sessionStorage.upd!==t){sessionStorage.upd=t;location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{})</script></body></html>
+</script><script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(+t>74&&sessionStorage.upd!==t){sessionStorage.upd=t;location.replace(location.pathname+'?v='+t+location.hash)}}).catch(()=>{})</script></body></html>
