@@ -1940,7 +1940,7 @@ function pkOpen(p,tier){
  let res=null;
  if(k===3){const pool=IDS.filter(id=>id!=='druida'&&id!=='bruxa'&&id!=='noel'&&!hasCard(p,id));if(pool.length){const id=pk(pool);p.cards.push(id);res={kind:'card',id};}else k=2;}
  if(!res&&k===2){const pool=SKINS.filter(s=>!s.hide&&!s.mission&&!(p.skins||[]).includes(s.id));if(pool.length){const s=pk(pool);p.skins.push(s.id);res={kind:'skin',id:s.id,card:s.card,name:s.name};}else k=1;}
- if(!res&&k===1){const d=daily(p);const dif=tier>=2?(Math.random()<.5?'Difícil':'Lendária'):(tier===1?'Difícil':'Médio');const ex=d.slots.map(s=>s.id);const m=pickMission(p,dif,ex)||pickMission(p,null,ex);
+ if(!res&&k===1){const d=daily(p);const ex=d.slots.map(s=>s.id);const m=pickPackMission(p,tier,ex,R);
   if(m){d.slots.push({id:m.id,dif:m.dif,done:false,extra:true});res={kind:'mission',id:m.id,name:m.name,dif:m.dif};}}
  if(!res){const n=T.c[0]+Math.floor(R()*(T.c[1]-T.c[0]+1));p.coins+=n;res={kind:'coins',n};}
  p.packs--;p.pkS=null;p.pkn=(p.pkn||0)+1;p.upd=NOW();res.tier=tier;return res;
@@ -2377,13 +2377,25 @@ function cardHow(id){
  for(const k in CAMPAIGN)if(CAMPAIGN[k]===id){const m=MISSIONS.find(x=>x.id===k);return 'Em breve (forma de liberar a definir)';}
  return '';
 }
-function pickMission(p,dif,exclude){
- let pool=MISSIONS.filter(m=>!m.camp&&!m.skin&&!m.early&&!m.ga&&!m.nat&&(!dif||m.dif===dif)&&!exclude.includes(m.id));
- const c=pool.filter(m=>!(p.drec||[]).includes(m.id));if(c.length)pool=c;
+function pickMission(p,dif,exclude,rnd0){
+ // todas as missões comuns podem aparecer todo dia (sem bloqueio por repetição). Com missões pendentes na dificuldade: 75% pendente, 25% já concluída; sem pendentes, só concluídas.
+ const rnd=rnd0||Math.random;
+ const pool=MISSIONS.filter(m=>!m.camp&&!m.skin&&!m.early&&!m.ga&&!m.nat&&(!dif||m.dif===dif)&&!exclude.includes(m.id));
  if(!pool.length)return null;
- const w=pool.map(m=>(p.missions[m.id]&&p.missions[m.id].done)?0.15:3);
- let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<pool.length;i++){r-=w[i];if(r<=0)return pool[i];}
- return pool[pool.length-1];
+ const isDone=m=>!!(p.missions[m.id]&&p.missions[m.id].done);
+ const pend=pool.filter(m=>!isDone(m)),dn=pool.filter(isDone);
+ const src=!pend.length?dn:(!dn.length?pend:(rnd()<.25?dn:pend));
+ return src[Math.floor(rnd()*src.length)]||src[src.length-1];
+}
+// missão de pacote: só Médio a Lendária e só não concluída (null se não houver: o pacote dá moedas)
+function pickPackMission(p,tier,exclude,rnd){
+ const pref=tier>=2?(rnd()<.5?['Difícil','Lendária']:['Lendária','Difícil']):(tier===1?['Difícil']:['Médio']);
+ const order=pref.concat(['Médio','Difícil','Lendária'].filter(x=>!pref.includes(x)));
+ for(const dif of order){
+  const pend=MISSIONS.filter(m=>!m.camp&&!m.skin&&!m.early&&!m.ga&&!m.nat&&m.dif===dif&&!exclude.includes(m.id)&&!(p.missions[m.id]&&p.missions[m.id].done));
+  if(pend.length)return pend[Math.floor(rnd()*pend.length)]||pend[pend.length-1];
+ }
+ return null;
 }
 function daily(p){
  const t=today();
