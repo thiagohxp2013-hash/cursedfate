@@ -1847,7 +1847,7 @@ function dtReward(n){
  if(r.big){r.dc=(r.dc||0)+15;}if(n===DT_SKIN){r.dc+=50;r.coins+=200;}return r;
 }
 function dtState(G){if(typeof G.dpts!=='number')G.dpts=0;if(typeof G.dtrn!=='number')G.dtrn=0;if(typeof G.dc!=='number')G.dc=0;if(!G.dup)G.dup={};if(!G.pg)G.pg={};if(!G.ps)G.ps={};return G;}
-function dtCheck(p){const G=dtState(p.rogue||(p.rogue={best:0,bestRound:0,run:null})),out=[];const max=Math.floor(G.dpts/DT_STEP);
+function dtCheck(p){const G=dtState(p.rogue||(p.rogue={best:0,bestRound:0,run:null})),out=[];if((G.dskin||G.dtrn>=DT_SKIN)&&Array.isArray(p.skins)&&!p.skins.includes('sk_novatoestelar'))p.skins.push('sk_novatoestelar');const max=Math.floor(G.dpts/DT_STEP);
  while(G.dtrn<max){G.dtrn++;const r=dtReward(G.dtrn);if(r.item&&!p.unlocked.includes(r.item))p.unlocked.push(r.item);if(r.coins)p.coins+=r.coins;if(r.dc)G.dc+=r.dc;if(r.packs)p.packs=(p.packs||0)+r.packs;if(r.skin){G.dskin=true;if(!p.skins.includes('sk_novatoestelar'))p.skins.push('sk_novatoestelar');}out.push(r);}
  if(out.length)p.upd=NOW();const pl=dtPremCheck(p);if(pl.length)out.pl=pl;return out;}
 function dtAdd(p,pts){const G=dtState(p.rogue);if(!dtOpen())return [];G.dpts+=pts;return dtCheck(p);}
@@ -2777,8 +2777,8 @@ document.addEventListener('change',e=>{const t=e.target;if(!t)return;
   else if(t.id==='fltF'){ST.flt.show=t.value;fltRefresh();}
   else if(t.id==='rkChar'){ST.rk.char=t.value;render();}});
 function skinPick(id){
-  if(ST.screen!=='lib')return '';const sks=PF.skinsOf(id).filter(s=>!s.hide||s.ga||s.gold||s.pskin||ST.me.skins.includes(s.id)).sort((a,b)=>(b.gold?1:0)-(a.gold?1:0));if(!sks.length)return '';const cur=PF.skinOf(ST.me,id);
-  return `<div class="skpick"><b>🎨 Skins</b><div class="skrow"><button class="sk ${!cur?'on':''}" data-act="eqSkin" data-card="${id}" data-skin=""><img src="${IMG[id]}" alt=""><small>Original</small></button>${sks.map(s=>ST.me.skins.includes(s.id)?`<button class="sk ${cur===s.id?'on':''}" data-act="eqSkin" data-card="${id}" data-skin="${s.id}"><img src="${SKIMG[s.id]}" alt=""><small>${esc(s.name)}</small></button>`:`<button class="sk lock" data-act="noop"><img src="${SKIMG[s.id]}" alt=""><small>${esc(s.name)}</small><i>🔒 ${s.gold?'100 pts':(s.price?'Loja':(s.pskin?'💎 Passe Premium':(s.ga?'Evento':'Campanha')))}</i></button>`).join('')}</div></div>`;
+  if(ST.screen!=='lib')return '';const sks=PF.skinsOf(id).filter(s=>!s.hide||s.ga||s.gold||s.pskin||s.dun||ST.me.skins.includes(s.id)).sort((a,b)=>(b.gold?1:0)-(a.gold?1:0));if(!sks.length)return '';const cur=PF.skinOf(ST.me,id);
+  return `<div class="skpick"><b>🎨 Skins</b><div class="skrow"><button class="sk ${!cur?'on':''}" data-act="eqSkin" data-card="${id}" data-skin=""><img src="${IMG[id]}" alt=""><small>Original</small></button>${sks.map(s=>ST.me.skins.includes(s.id)?`<button class="sk ${cur===s.id?'on':''}" data-act="eqSkin" data-card="${id}" data-skin="${s.id}"><img src="${SKIMG[s.id]}" alt=""><small>${esc(s.name)}</small></button>`:`<button class="sk lock" data-act="noop"><img src="${SKIMG[s.id]}" alt=""><small>${esc(s.name)}</small><i>🔒 ${s.gold?'100 pts':(s.price?'Loja':(s.pskin?'💎 Passe Premium':(s.ga?'Evento':(s.dun?'Passe da Dungeon':'Campanha'))))}</i></button>`).join('')}</div></div>`;
 }
 function cardDetail(id,snapCard){
   const d=DATA[id],v=d.v;
