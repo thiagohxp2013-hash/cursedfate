@@ -4447,11 +4447,36 @@ const AN=(function(){
  MT.morte.en.sc=(n,r,k)=>`Pardon me: ${n} would fall anyway (${k}% from ${r}). Bowing out with a guaranteed Small Critical was a kind and clever choice.`;
  MT.ella.pt.sc=(n,r,k)=>`Acho que o ${n} ia cair de qualquer jeito (${k}%). Então se sacrificar pra dar o Pequeno Crítico garantido foi esperto!`;
  MT.ella.en.sc=(n,r,k)=>`I think ${n} was going to fall anyway (${k}%). So sacrificing for the guaranteed Small Critical was clever!`;
+ MT.brobos.pt.lt=(n,r,k)=>`${n} ia cair de qualquer jeito (${k}% de ${r}). Então usar ela no melhor ataque que tinha foi certo, cara: vida que ia embora virou dano.`;
+ MT.brobos.en.lt=(n,r,k)=>`${n} was going down anyway (${k}% for ${r}). So using it on its best attack was right, man: life that was leaving turned into damage.`;
+ MT.velho.pt.lt=(n,r,k)=>`${n} já estava de partida (${k}% de ${r}). Usá-lo no melhor golpe que tinha foi sensato, jovem: o que vai cair deve ao menos ensinar.`;
+ MT.velho.en.lt=(n,r,k)=>`${n} was already leaving (${k}% for ${r}). Using it on its best blow was sensible, young one: what will fall should at least teach.`;
+ MT.goblin.pt.lt=(n,r,k)=>`${n} ia cair (${k} em cem)! Goblin gostar: bater forte antes de cair! Boa!`;
+ MT.goblin.en.lt=(n,r,k)=>`${n} was going to fall (${k} in hundred)! Goblin like: hit hard before fall! Good!`;
+ MT.atlas.pt.lt=(n,r,k)=>`${n} sem retirada possível (${k}% de baixa por ${r}). Usar a unidade no melhor ataque antes da queda: decisão correta.`;
+ MT.atlas.en.lt=(n,r,k)=>`${n} with no retreat (${k}% casualty from ${r}). Using the unit on its best attack before the fall: correct decision.`;
+ MT.morte.pt.lt=(n,r,k)=>`Com licença: ${n} cairia de qualquer forma (${k}% por ${r}). Dar o melhor golpe que tinha foi uma bela despedida.`;
+ MT.morte.en.lt=(n,r,k)=>`Pardon me: ${n} would fall anyway (${k}% from ${r}). Delivering its best blow was a fine farewell.`;
+ MT.ella.pt.lt=(n,r,k)=>`Acho que o ${n} ia cair de qualquer jeito (${k}%). Então bater com o melhor ataque dele foi esperto!`;
+ MT.ella.en.lt=(n,r,k)=>`I think ${n} was going to fall anyway (${k}%). So hitting with its best attack was clever!`;
+ MT.brobos.pt.bx=(n,r,k)=>`${n} ia cair (${k}% de ${r}). Explodir e levar todo mundo junto (2 de dano e Queimadura Leve) foi o melhor uso da última vida, mano.`;
+ MT.brobos.en.bx=(n,r,k)=>`${n} was going down (${k}% for ${r}). Blowing up and taking everyone with it (2 damage and Light Burn) was the best use of its last life, man.`;
+ MT.velho.pt.bx=(n,r,k)=>`${n} estava condenado (${k}% de ${r}). Explodir e levar os inimigos junto, com 2 de dano e Queimadura Leve, foi um fim digno, jovem.`;
+ MT.velho.en.bx=(n,r,k)=>`${n} was doomed (${k}% for ${r}). Blowing up and taking the enemies along, with 2 damage and Light Burn, was a worthy end, young one.`;
+ MT.goblin.pt.bx=(n,r,k)=>`${n} ia cair (${k} em cem)! BUM! Goblin gostar de explosão! Todo bicho tomar dano e queimar um pouco!`;
+ MT.goblin.en.bx=(n,r,k)=>`${n} was going to fall (${k} in hundred)! BOOM! Goblin love explosion! Every creature take damage and burn a little!`;
+ MT.atlas.pt.bx=(n,r,k)=>`${n} sem saída (${k}% de baixa por ${r}). Detonação calculada: 2 de dano e Queimadura Leve em toda a linha inimiga. Boa doutrina.`;
+ MT.atlas.en.bx=(n,r,k)=>`${n} with no way out (${k}% casualty from ${r}). Calculated detonation: 2 damage and Light Burn across the enemy line. Good doctrine.`;
+ MT.morte.pt.bx=(n,r,k)=>`Com licença: ${n} cairia de qualquer forma (${k}% por ${r}). Despedir-se com uma explosão, 2 de dano e Queimadura Leve em todos, foi elegante.`;
+ MT.morte.en.bx=(n,r,k)=>`Pardon me: ${n} would fall anyway (${k}% from ${r}). Bowing out with an explosion, 2 damage and Light Burn on all, was elegant.`;
+ MT.ella.pt.bx=(n,r,k)=>`Acho que o ${n} ia cair mesmo (${k}%). Explodir e queimar todo mundo um pouquinho foi legal!`;
+ MT.ella.en.bx=(n,r,k)=>`I think ${n} was going to fall anyway (${k}%). Blowing up and burning everyone a little was cool!`;
  const mt=(P,E)=>(MT[P]||MT.brobos)[E?'en':'pt'];
  const evC=(e,r)=>{const a=e.anim||{},t=e.txt||'';if(a.kind==='die')return /oponente caiu|Enemy /.test(r.s)?'df':'dm';
   if(/Anjo da Luz redireciona|Leo ignora|Goblin Esq\. toma|Ella protege|Minhoca troca/.test(t))return /^(O oponente reagiu|The opponent reacted)/.test(r.s)?'rf':'rm';
   if(a.kind==='status')return r.m?'sm':'sf';return 'ot';};
  function sacOf(rec,k){const a=rec.dp[k].ei,b=k+1<rec.dp.length?rec.dp[k+1].ei:rec.ev.length;for(let i=a;i<b&&i<rec.ev.length;i++)if(/se sacrifica na Última Flechada/.test(rec.ev[i].txt||''))return true;return false;}
+ function bxOf(rec,k){const a=rec.dp[k].ei,b=k+1<rec.dp.length?rec.dp[k+1].ei:rec.ev.length;for(let i=a;i<b&&i<rec.ev.length;i++){const m=/^💥 (.+) se sacrifica! Todos os inimigos/.exec(rec.ev[i].txt||'');if(m)return m[1];}return null;}
  function evLines(rec,k,mine,Nm,E){const a=rec.dp[k].ei,b=k+1<rec.dp.length?rec.dp[k+1].ei:rec.ev.length;const o=[];
   for(let i=a;i<b&&i<rec.ev.length;i++){const e=rec.ev[i];if(e.t!=='msg')continue;const r=evSent(e,mine,Nm,E);if(r){r.c=evC(e,r);r.i=i;o.push(r);}}
   o.sort((x,y)=>x.p-y.p);return o;}
@@ -4514,8 +4539,11 @@ const AN=(function(){
   const items=[];const cnt={great:0,good:0,meh:0,bad:0},iss={},freeSeen={};let idx=0;const lk={mc:0,mp:0,mf:0,fc:0,fp:0,ff:0};
   for(let k=0;k<rec.dp.length;k++){
    const d=rec.dp[k];
+   if(d.act!=='atk'){const bn=bxOf(rec,k);if(bn&&d.rt&&Nm(d.rt.f)===bn&&d.rt.k>=0.4){idx++;cnt.good++;const sd0=idx+d.ei,bE=k+1<rec.dp.length?rec.dp[k+1].ei:rec.ev.length;
+    items.push({ei:d.ei,q:'good',head:`${(E?QLE:QLP).good} · ${bn} 💥`,tag:'',tagAt:0,segs:[{t:pk('in'+'good',P.intro.good,sd0),at:0},{t:mt(pid,E).bx(bn,Nm(d.rt.c),pc(d.rt.k)),at:0}],end:bE,body:'',closer:pk('en'+'good',P.end.good,idx*3+d.ei)});items[items.length-1].body=items[items.length-1].segs.map(x=>x.t).join(' ');}continue;}
    const j=judge(d);if(!j)continue;idx++;
    if(d.rt&&d.rt.f===j.c.c&&d.rt.k>=0.4&&sacOf(rec,k)){if(j.q==='meh'||j.q==='bad')j.q='good';j.kind='sac';j.pos=true;}
+   else if(d.rt&&d.rt.f===j.c.c&&d.rt.k>=0.5&&(j.q==='meh'||j.q==='bad')){const same=d.top.filter(x=>x.c===j.c.c),mx=same.reduce((a,x)=>Math.max(a,x.e||0),0);if(mx>0&&(j.c.e||0)>=mx*0.9){j.q='good';j.kind='last';j.pos=true;}}
    const oc=outcome(rec,k,mine);
    const v=vars(j,Nm,d,oc);cnt[j.q]++;
    const segs=[];const sd=idx+d.ei;const AD=(t,at)=>segs.push({t,at:at||0});const bEnd=k+1<rec.dp.length?rec.dp[k+1].ei:rec.ev.length;
@@ -4524,14 +4552,14 @@ const AN=(function(){
     if(idx===1)key='open';else if(d.my.length===1&&d.en.length>1)key='last';else if(es>0&&ms<es*0.65)key='behind';else if(ms>es*1.6)key='ahead';
     if(key&&(key==='open'||key==='last'||idx%2===0)&&P.ctx[key])AD(pk('ctx'+key,P.ctx[key],sd));}
    AD(pk('in'+j.q,P.intro[j.q],sd));
-   if(j.pos){AD(j.kind==='sac'?mt(pid,E).sc(v.cC,Nm(d.rt.c),pc(d.rt.k)):(typeof P.why[j.kind]==='function'?P.why[j.kind]:pk('wy'+j.kind,P.why[j.kind],sd))(v));if(j.kind==='plan')iss.ahead=(iss.ahead||0);}
+   if(j.pos){AD(j.kind==='sac'?mt(pid,E).sc(v.cC,Nm(d.rt.c),pc(d.rt.k)):j.kind==='last'?mt(pid,E).lt(v.cC,Nm(d.rt.c),pc(d.rt.k)):(typeof P.why[j.kind]==='function'?P.why[j.kind]:pk('wy'+j.kind,P.why[j.kind],sd))(v));if(j.kind==='plan')iss.ahead=(iss.ahead||0);}
    else{AD((typeof P.fact[j.kind]==='function'?P.fact[j.kind]:pk('ft'+j.kind,P.fact[j.kind],sd))(v));iss[j.kind]=(iss[j.kind]||0)+1;}
    if(P.strat){const alt=d.top.find(x=>!(x.c===j.c.c&&x.a===j.c.a&&x.f===j.c.f));if(alt){const Ai=a=>(ICON[a]||'')+' '+(LBL[a]||a);AD(pk('strat',P.strat,sd)(Object.assign({},v,{aC:Nm(alt.c),aA:Ai(alt.a),aF:Nm(alt.f),ae:fx(alt.e),ak:pc(alt.k)})));}}
    // pensar à frente: preparar abate, impedir resposta perigosa, ou aviso de risco
    const c=j.c;let th=null;
    if(d.rt&&d.rt.k>=0.3&&c.f===d.rt.c&&c.k>=0.4)th='deny';
    else if(c.fo&&c.k<0.5&&c.fh>c.e&&c.e+c.fo>=c.fh&&c.foc!==undefined&&(j.q==='great'||j.q==='good'))th='combo';
-   else if(d.rt&&d.rt.k>=0.3&&c.f!==d.rt.c&&c.k<0.5&&j.kind!=='ahead'&&j.kind!=='sac'&&dg<2){th='danger';dg++;}
+   else if(d.rt&&d.rt.k>=0.3&&c.f!==d.rt.c&&c.k<0.5&&j.kind!=='ahead'&&j.kind!=='sac'&&j.kind!=='last'&&dg<2){th='danger';dg++;}
    if(th&&P.think&&P.think[th]){AD((typeof P.think[th]==='function'?P.think[th]:pk('th'+th,P.think[th],sd))(v));if(th==='danger')iss.danger=(iss.danger||0)+1;}
    // mentores: os dois times, previsões, habilidades e efeitos (voz de cada mentor)
    {const ex=[],cid=U[j.c.c],tid=U[j.c.f],ak=j.c.a,A=a=>(LBL[a]||a),M=mt(pid,E),pl=id=>PLAN[id]?PLAN[id][E?1:0]:'';
