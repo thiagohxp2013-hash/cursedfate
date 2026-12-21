@@ -3817,10 +3817,15 @@ const RC=(function(){
   if(!cur||cur.g!==g)return;
   try{for(const e of evs){const f=flat(e.snap);const d=diff(cur.p,f);cur.p=f;const o=Object.assign({},e);delete o.snap;o.d=d;cur.ev.push(o);}}catch(e){cur=null;}
  }
+ // segundo ataque (Tim: Obrigado em Dobro, atributo e alvo diferentes; Guerreiro Esq.: Fúria de Cortes, paga 2 de vida)
+ function dbl(g,p,x,furia){const c=x.c;if(c.sil||c.para!==0||!c.alive)return null;if(!furia&&c.id!=='tim')return null;
+  let b=null;for(const a2 of ATT){if(!furia&&(a2===x.attr||(a2==='dist'&&c.nodist)))continue;if(a2==='dist'&&c.nodist)continue;
+   for(const f2 of g.foesOf(p)){if(!furia&&f2===x.f)continue;const[e2,k2]=g.exp(c,a2,f2);const s2=e2*(1+g.threat(f2,p)/8)+5*k2;if(!b||s2>b.s)b={s:s2,e:e2,k:k2,a:a2,f:f2};}}
+  return b;}
  function detail(g,p,x,sc){
   const mods=x.mods||{};const luck=!!mods.furiapc||!!mods.ultima,bomb=!!mods.bomb;
-  const ek=g.exp(x.c,x.attr,x.f,bomb,luck),pv=g.preview(x.c,x.attr,x.f,mods);
-  return{c:x.c.uid,a:x.attr,f:x.f.uid,m:Object.keys(mods).filter(k=>mods[k]).join(','),sc:+sc.toFixed(2),e:+ek[0].toFixed(2),k:+ek[1].toFixed(2),n:pv.norm,cr:pv.crit,
+  const ek=g.exp(x.c,x.attr,x.f,bomb,luck),pv=g.preview(x.c,x.attr,x.f,mods);const x2=x.x2;if(x2){ek[0]+=x2.e;ek[1]=1-(1-ek[1])*(1-x2.k);}
+  return{x2:x2?{a:x2.a,f:x2.f.uid,e:+x2.e.toFixed(1)}:undefined,c:x.c.uid,a:x.attr,f:x.f.uid,m:Object.keys(mods).filter(k=>mods[k]).join(','),sc:+sc.toFixed(2),e:+ek[0].toFixed(2),k:+ek[1].toFixed(2),n:pv.norm,cr:pv.crit,
    of:g.stat(x.c,x.attr),df:x.attr==='mald'?g.stat(x.f,'res'):g.stat(x.f,x.attr),fh:x.f.hp,th:+g.threat(x.f,p).toFixed(1)};
  }
  function foOf(d,x,g){let best=0,bc;for(const y of d.full){if(y.f!==x.f||y.c===x.c)continue;const e=g.exp(y.c,y.attr,y.f,!!(y.mods&&y.mods.bomb),false)[0];if(e>best){best=e;bc=y.c.uid;}}return best>0?{fo:+best.toFixed(1),foc:bc}:null;}
@@ -3834,12 +3839,13 @@ const RC=(function(){
  function dp(g,req){
   if(!cur||cur.g!==g||req.p!==ST.seat)return null;
   try{const p=req.p;const full=g.candidates(p);
+   for(const x of full){const b=dbl(g,p,x);if(b){x.sc+=b.s;x.x2=b;}}full.sort((a,b)=>b.sc-a.sc);
    const d={ei:cur.ev.length,r:g.round(),top:full.slice(0,5).map(x=>detail(g,p,x,x.sc)),g,full,p,act:null};
    const fr=[];for(const o of g.freeOptions(p)){if(['impacto','gigante','curildo','novato'].includes(o.t))fr.push({t:o.t,l:o.label});}
    d.fr=fr;
    try{d.my=g.alive(p).map(c=>c.hp);d.en=g.foesOf(p).map(c=>c.hp);
     const q=g.seats.find(s=>g.grp[s]!==g.grp[p]);
-    if(q!==undefined){const ec=g.candidates(q);if(ec.length){const x=ec[0],ek=g.exp(x.c,x.attr,x.f,!!(x.mods&&x.mods.bomb),false);d.rt={c:x.c.uid,f:x.f.uid,e:+ek[0].toFixed(1),k:+ek[1].toFixed(2)};}}
+    if(q!==undefined){const ec=g.candidates(q);for(const y of ec){const b=dbl(g,q,y);if(b){y.sc+=b.s;y.x2=b;}}ec.sort((a,b)=>b.sc-a.sc);if(ec.length){const x=ec[0],ek=g.exp(x.c,x.attr,x.f,!!(x.mods&&x.mods.bomb),false);if(x.x2){ek[0]+=x.x2.e;ek[1]=1-(1-ek[1])*(1-x.x2.k);}d.rt={c:x.c.uid,f:x.f.uid,e:+ek[0].toFixed(1),k:+ek[1].toFixed(2)};}}
    }catch(e){}
    return d;}catch(e){return null;}
  }
@@ -3851,6 +3857,8 @@ const RC=(function(){
     let x=d.full.find(y=>y.c===a.c&&y.attr===a.attr&&y.f===a.f&&!!y.mods.bomb===bomb);
     const idx=x?d.full.indexOf(x):-1;
     if(!x){const ek=g.exp(a.c,a.attr,a.f,bomb,false);x={c:a.c,attr:a.attr,f:a.f,mods:a.mods||{},sc:ek[0]*(1+g.threat(a.f,d.p)/8)+5*ek[1]};}
+    if(a.mods&&a.mods.furia&&x.c.id==='guerreiroe'&&!x.x2){x=Object.assign({},x);const b=dbl(g,d.p,x,true);if(b){x.sc+=b.s-2;x.x2=b;}}
+    else if(!x.x2){const b=dbl(g,d.p,x);if(b){x=Object.assign({},x);x.sc+=b.s;x.x2=b;}}
     d.act='atk';d.ch=detail(g,d.p,x,x.sc);d.rk=idx;d.nc=d.full.length;
     try{const lst=[];const n=Math.min(4,d.top.length);
      for(let i=0;i<n;i++){const t=d.top[i],y=d.full[i];const f=foOf(d,y,g);if(f){t.fo=f.fo;t.foc=f.foc;}lst.push({ref:t,x:y});}
@@ -4483,6 +4491,18 @@ const AN=(function(){
  MT.morte.en.sp={bl:()=>`What an elegant move. Few would see it.`,bt:()=>`A bait so courteous he accepted without suspicion.`,ds:n=>`Pardon me, but ${n} did nothing useful. Not even I have anything to take from here.`,op:(c,f)=>`Pardon me: there was a brilliant move, ${c} on ${f}. Less damage now, more advantage later.`};
  MT.ella.pt.sp={bl:()=>`Uau, foi brilhante! Eu nem teria pensado nisso!`,bt:()=>`Ele caiu na armadilha! Eu acho que foi de propósito, né?`,ds:n=>`Ai, ${n} não fez nada... Mas tudo bem, a gente aprende!`,op:(c,f)=>`Acho que tinha um lance brilhante: ${c} em ${f}! Bate menos agora, mas depois fica melhor!`};
  MT.ella.en.sp={bl:()=>`Wow, that was brilliant! I would not even have thought of it!`,bt:()=>`He fell into the trap! I think it was on purpose, right?`,ds:n=>`Aw, ${n} did nothing... But it's okay, we learn!`,op:(c,f)=>`I think there was a brilliant move: ${c} on ${f}! Hits less now, but gets better later!`};
+ MT.brobos.pt.t2=(n,a,f,e)=>`Não esquece do segundo ataque do ${n}: ${a} em ${f}, mais uns ${e}. Por isso esse lance vale mais do que parece, mano.`;
+ MT.brobos.en.t2=(n,a,f,e)=>`Don't forget ${n}'s second attack: ${a} on ${f}, about ${e} more. That's why this move is worth more than it looks, man.`;
+ MT.velho.pt.t2=(n,a,f,e)=>`O segundo golpe de ${n}, jovem: ${a} em ${f}, mais ${e}. Quem conta só o primeiro erra a conta.`;
+ MT.velho.en.t2=(n,a,f,e)=>`${n}'s second blow, young one: ${a} on ${f}, ${e} more. Whoever counts only the first miscounts.`;
+ MT.goblin.pt.t2=(n,a,f,e)=>`${n} bater DUAS vezes! Segundo: ${a} em ${f}, mais ${e}! Goblin contar dois!`;
+ MT.goblin.en.t2=(n,a,f,e)=>`${n} hit TWICE! Second: ${a} on ${f}, ${e} more! Goblin count two!`;
+ MT.atlas.pt.t2=(n,a,f,e)=>`Segundo ataque de ${n}: ${a} sobre ${f}, +${e} esperados. A avaliação considera os dois golpes.`;
+ MT.atlas.en.t2=(n,a,f,e)=>`${n}'s second attack: ${a} on ${f}, +${e} expected. The assessment counts both strikes.`;
+ MT.morte.pt.t2=(n,a,f,e)=>`Com licença, ${n} ainda dá um segundo golpe: ${a} em ${f}, mais ${e}. Convém contar os dois.`;
+ MT.morte.en.t2=(n,a,f,e)=>`Pardon me, ${n} still strikes a second time: ${a} on ${f}, ${e} more. Both should be counted.`;
+ MT.ella.pt.t2=(n,a,f,e)=>`O ${n} ataca de novo! ${a} em ${f}, mais uns ${e}. É por isso que vale tanto!`;
+ MT.ella.en.t2=(n,a,f,e)=>`${n} attacks again! ${a} on ${f}, about ${e} more. That's why it's worth so much!`;
  const mt=(P,E)=>(MT[P]||MT.brobos)[E?'en':'pt'];
  const evC=(e,r)=>{const a=e.anim||{},t=e.txt||'';if(a.kind==='die')return /oponente caiu|Enemy /.test(r.s)?'df':'dm';
   if(/Anjo da Luz redireciona|Leo ignora|Goblin Esq\. toma|Ella protege|Minhoca troca/.test(t))return /^(O oponente reagiu|The opponent reacted)/.test(r.s)?'rf':'rm';
@@ -4588,6 +4608,7 @@ const AN=(function(){
    // mentores: os dois times, previsões, habilidades e efeitos (voz de cada mentor)
    {const ex=[],cid=U[j.c.c],tid=U[j.c.f],ak=j.c.a,A=a=>(LBL[a]||a),M=mt(pid,E),pl=id=>PLAN[id]?PLAN[id][E?1:0]:'';
     if(idx===1){const l=T.fo.filter(i=>PLAN[i]).slice(0,2);if(l.length)ex.push([1,M.fo(l.map(i=>M.ph(nm(i),pl(i))).join(M.jn))]);}
+    if(j.c.x2&&cid&&j.c.x2.e>=1)ex.push([1,M.t2(nm(cid),A(j.c.x2.a),Nm(j.c.x2.f),fx(j.c.x2.e))]);
     const evs=evLines(rec,k,mine,Nm,E).filter(x=>x.p<=3);
     if(evs.length)ex.push([2,M.ev[evs[0].c](evs[0].s),evs[0].i+1]);
     if(tid&&!seenN['d'+tid]){let t=null;
@@ -4651,8 +4672,9 @@ const RP=(function(){
   const e=st.rec.ev[st.i-1];
   if(st.i>=N()){st.play=false;paint();return;}
   if(st.mode==='a'&&st.auto&&hasMove(st.i)){st.play=false;paint();return;}
-  st.t=setTimeout(tick,delay(e));
+  st.t=setTimeout(tick,Math.max(delay(e),linger()/st.sp));
  }
+ function linger(){if(st.mode!=='a'||!st.an)return 0;const it=curItem();if(!it||!it.segs)return 0;let n=0;for(const x of it.segs)if(x.at>0&&x.at===st.i)n+=x.t.length;if(it.tag&&it.tagAt===st.i)n+=14;return n?Math.min(5500,800+n*40):0;}
  function toggle(){
   if(st.play){stop();paint();return;}
   if(st.i>=N())st.i=0;
