@@ -4922,7 +4922,7 @@ function endScreenFFA(g){
 }
 function endScreen(g){
   if(ST.kind==='tutorial'&&ST.mode==='ai'){ST.over=true;ST.T=null;updateBanner();const won=g.winner===ST.seat;const m=$('#modal');m.className='on';
-    m.innerHTML=`<div class="sheet end ${won?'win':'lose'}"><div class="tutchar"><img src="${img('velho')}" alt=""><div class="tutnm">🐢 Tartarugo Velho</div></div><h2>${won?'Muito bem, jovem!':'Quase!'}</h2><p class="mt">${won?'Você venceu o treino! Agora você já sabe escolher carta, atributo e alvo, e conhece dados, críticos e habilidades. Explore os modos no menu e use <b>📖 Regras</b> para rever este tutorial quando quiser.':'Não foi desta vez, mas treino é treino. Quer tentar de novo?'}</p>
+    m.innerHTML=`<div class="sheet end ${won?'win':'lose'}"><div class="tutchar"><img src="${img('velho',-9)}" alt=""><div class="tutnm">🐢 ${tl('Tartarugo Velho','Old Turtle')}</div></div><h2>${won?tl('Muito bem, jovem!','Well done, young one!'):tl('Quase!','Almost!')}</h2><p class="mt">${won?tl('Você venceu o treino! Para lembrar:<br>1. escolha uma <b>carta</b>, um <b>golpe</b> e um <b>alvo</b>;<br>2. dano = seu número − o do alvo;<br>3. dados: 11-12 é Crítico, 2 é falha;<br>4. leia as habilidades no <b>ⓘ</b>.<br>Explore os modos no menu e use <b>📖 Regras</b> para rever este tutorial quando quiser.','You won the practice! To remember:<br>1. choose a <b>card</b>, a <b>blow</b> and a <b>target</b>;<br>2. damage = your number − the target\'s;<br>3. dice: 11-12 is a Critical, 2 is a failure;<br>4. read abilities with the <b>ⓘ</b>.<br>Explore the modes in the menu and use <b>📖 Rules</b> to review this tutorial whenever you like.'):tl('Não foi desta vez, mas treino é treino. Quer tentar de novo?','Not this time, but practice is practice. Want to try again?')}</p>
      <button class="big" data-act="${won?'tutDone':'tutRetry'}"><b>${won?'Ir para o menu':'Tentar de novo'}</b></button>${won?'':'<button class="ghost" data-act="tutDone">Ir para o menu</button>'}</div>`;return;}
   if(ST.multi){endScreenFFA(g);return;}
   if(ST.kind==='daily'&&ST.mode==='ai'){chalEnd(g);return;}
@@ -5750,14 +5750,28 @@ function themeEnd(g){
    <button class="big" data-act="themeSpin"><b>🎡 Girar de novo</b></button><button class="big alt" data-act="themeAgain">Jogar de novo (mesmo tema)</button><button class="ghost" data-act="home">Menu</button></div>`;
 }
 // ---------- tutorial (Tartarugo Velho)
-const TUT=[{t:'Bem-vindo ao Coliseu!',x:'Olá, jovem! Eu sou o <b>Tartarugo Velho</b>. Em vez de só explicar, vou te levar para uma <b>partida de treino</b> e te dizer o que fazer a cada passo. Cada jogador tem <b>3 cartas</b> e vence quem deixar o adversário <b>sem cartas vivas</b>.'}];
+const tl=(pt,en)=>window.CF_LANG==='en'?en:pt;
+const TUT_S=[
+ {h:['Bem-vindo ao Coliseu!','Welcome to the Coliseum!'],x:['Eu sou o <b>Tartarugo Velho</b> e vou te ensinar a jogar, do zero. Aqui cada jogador tem <b>3 cartas</b> e elas lutam entre si.<br><br>🏆 <b>Vence quem deixar todas as cartas do adversário sem vida.</b><br><br>É só isso! O resto são detalhes, e eu explico um de cada vez.','I am the <b>Old Turtle</b> and I will teach you to play from scratch. Each player has <b>3 cards</b> and they fight each other.<br><br>🏆 <b>You win by leaving all of the opponent\'s cards without life.</b><br><br>That is all! The rest are details, and I will explain them one at a time.']},
+ {h:['Conheça uma carta','Meet a card'],vis:'card',x:['Em cima fica o nome e a barra de <b>❤️ Vida</b>: quando chega a 0, a carta sai da partida.<br>Embaixo ficam os números dela:<br>⚔️ <b>Ataque</b>, 🏹 <b>Distância</b> e ✨ <b>Magia</b> são golpes normais.<br>☠️ <b>Maldição</b> é um golpe especial.<br>🛡️ <b>Resistência</b> protege só contra Maldição.<br><br>Número alto = forte!','On top you see the name and the <b>❤️ Life</b> bar: at 0 the card leaves the match.<br>Below are its numbers:<br>⚔️ <b>Attack</b>, 🏹 <b>Ranged</b> and ✨ <b>Magic</b> are normal blows.<br>☠️ <b>Curse</b> is a special blow.<br>🛡️ <b>Resistance</b> protects only against Curse.<br><br>High number = strong!']},
+ {h:['Como atacar','How to attack'],x:['No seu turno você faz <b>1 ataque</b>, em 3 toques:<br><b>1.</b> toque numa <b>carta sua</b>;<br><b>2.</b> escolha o <b>golpe</b> (⚔️, 🏹, ✨ ou ☠️);<br><b>3.</b> toque na <b>carta inimiga</b> que vai apanhar.<br><br>Depois é a vez do adversário, e assim por diante, um turno de cada.','On your turn you make <b>1 attack</b>, in 3 taps:<br><b>1.</b> tap one of <b>your cards</b>;<br><b>2.</b> choose the <b>blow</b> (⚔️, 🏹, ✨ or ☠️);<br><b>3.</b> tap the <b>enemy card</b> that will take it.<br><br>Then it is the opponent\'s turn, and so on, one turn each.']},
+ {h:['Quanto dano dá?','How much damage?'],vis:'dmg',x:['O dano é <b>o seu número menos o mesmo número do alvo</b>.<br><br>Dica de ouro: escolha o golpe em que o alvo é mais <b>fraco</b>! Se ele tem ⚔️ 1, ataque com ⚔️. Se ele tem ⚔️ 8, tente outro golpe.<br><br>(Maldição é diferente: ☠️ do atacante menos a 🛡️ do alvo.)','Damage is <b>your number minus the same number of the target</b>.<br><br>Golden tip: pick the blow where the target is <b>weakest</b>! If it has ⚔️ 1, attack with ⚔️. If it has ⚔️ 8, try another blow.<br><br>(Curse is different: attacker\'s ☠️ minus the target\'s 🛡️.)']},
+ {h:['Os dados','The dice'],x:['Todo ataque rola <b>2 dados</b>:<br>🎲 soma <b>3 a 10</b>: ataque normal;<br>🎯 soma <b>11 ou 12</b>: <b>CRÍTICO</b>! O dano é o seu número <b>+3</b> e ignora a defesa do alvo;<br>💥 soma <b>2</b>: <b>falha crítica</b>. Você erra e perde 3 ❤️.<br><br>Não dá para controlar a sorte, faz parte do jogo!','Every attack rolls <b>2 dice</b>:<br>🎲 total <b>3 to 10</b>: normal attack;<br>🎯 total <b>11 or 12</b>: <b>CRITICAL</b>! Damage is your number <b>+3</b> and ignores the target\'s defense;<br>💥 total <b>2</b>: <b>critical failure</b>. You miss and lose 3 ❤️.<br><br>You cannot control luck, it is part of the game!']},
+ {h:['Habilidades e efeitos','Abilities and effects'],x:['Toda carta tem uma <b>habilidade especial</b>. Toque no <b>ⓘ</b> da carta para ler.<br><b>Passiva</b>: funciona sozinha.<br><b>Ativa</b>: você escolhe usar, no botão <b>⚡ Habilidades</b>.<br><br>Algumas aplicam <b>efeitos</b>, como 🔥 Queimadura ou 🩸 Sangramento, que tiram vida aos poucos.','Every card has a <b>special ability</b>. Tap the <b>ⓘ</b> on a card to read it.<br><b>Passive</b>: works by itself.<br><b>Active</b>: you choose to use it, with the <b>⚡ Abilities</b> button.<br><br>Some apply <b>effects</b>, like 🔥 Burn or 🩸 Bleeding, that drain life little by little.']},
+ {h:['Hora de treinar!','Time to practice!'],x:['Vamos jogar uma partida de treino: você com <b>Guerreiro, Arqueiro e Mago</b> contra <b>Curildo, Jovem Novato e Coelho Maldito</b>.<br><br>Eu digo exatamente onde tocar a cada passo. Pode relaxar: nada aqui vale pontos.','Let us play a practice match: you with <b>Warrior, Archer and Mage</b> against <b>Curildo, Young Novice and Cursed Rabbit</b>.<br><br>I tell you exactly where to tap at each step. Relax: nothing here counts for points.']}];
+function tutVis(k){
+  const E=window.CF_LANG==='en',D0=DATA.guerreiro;
+  if(k==='card')return `<div style="display:flex;gap:10px;align-items:center;background:#0003;border-radius:14px;padding:8px"><img src="${img('guerreiro',-9)}" alt="" style="width:84px;height:84px;object-fit:cover;border-radius:12px"><div style="flex:1;font-size:13px"><b>${esc(nm('guerreiro'))}</b><div style="background:#0006;border-radius:8px;overflow:hidden;margin:4px 0"><div style="background:#e0524f;width:100%;padding:1px 6px;font-weight:800">❤️ 15/15</div></div>⚔️ 9 · 🏹 2 · ✨ 2 · ☠️ 4 · 🛡️ 4</div></div>`;
+  if(k==='dmg')return `<div style="background:#0003;border-radius:14px;padding:10px;text-align:center;font-size:15px"><div>${E?'Warrior':'Guerreiro'} ⚔️ <b>9</b> ${E?'hits a target with':'ataca alvo com'} ⚔️ <b>1</b></div><div style="font-size:22px;font-weight:800;margin-top:4px">9 − 1 = <span style="color:#ffd35c">8 ${E?'damage':'de dano'}</span></div></div>`;
+  return '';}
 function tutOpen(i){
   let el=document.getElementById('tut');if(!el){el=document.createElement('div');el.id='tut';document.body.appendChild(el);}
-  const st=TUT[0];
-  el.innerHTML=`<div class="tutbox"><button class="ghost sm tutskip" data-act="tutSkip">Pular tutorial</button>
-   <div class="tutchar"><img src="${img('velho')}" alt=""><div class="tutnm">🐢 Tartarugo Velho</div></div>
-   <div class="tutbub"><h3>${st.t}</h3><p>${st.x}</p></div>
-   <div class="tutbtn"><button class="big" data-act="tutGo"><b>⚔️ Começar o treino</b></button></div></div>`;
+  ST.tutI=i=Math.max(0,Math.min(TUT_S.length-1,i));const s=TUT_S[i],last=i===TUT_S.length-1,E=window.CF_LANG==='en';
+  const dots=TUT_S.map((_,k)=>`<i class="tdot ${k===i?'on':''}"></i>`).join('');
+  el.innerHTML=`<div class="tutbox"><button class="ghost sm tutskip" data-act="tutSkip">${tl('Pular tutorial','Skip tutorial')}</button>
+   <div class="tutchar"><img src="${img('velho',-9)}" alt=""><div class="tutnm">🐢 ${E?'Old Turtle':'Tartarugo Velho'}</div></div>
+   <div class="tutbub"><h3>${s.h[E?1:0]}</h3>${s.vis?tutVis(s.vis):''}<p>${s.x[E?1:0]}</p><div class="tdots">${dots}</div></div>
+   <div class="tutbtn" style="display:flex;gap:8px">${i>0?`<button class="ghost" data-act="tutPrev">${tl('← Voltar','← Back')}</button>`:''}<button class="big" style="flex:1" data-act="${last?'tutGo':'tutNext'}"><b>${last?tl('⚔️ Começar o treino','⚔️ Start practice'):tl('Próximo →','Next →')}</b></button></div></div>`;
 }
 function startTutorial(){closeModal();ST.tutOn=true;tutOpen(0);}
 function tutBattle(){
@@ -5786,15 +5800,15 @@ function tutNag(msg){ST.tutWarn=msg;renderPanel();return false;}
 function tutAllow(kind,x){
   const r=tutReq();if(!r)return true;const T=ST.T;
   if(kind==='pick'){
-    if(r.ty==='free')return tutNag('Agora não! Primeiro toque no botão ⚡ Habilidades, como eu pedi.');
-    if(x.id!==r.card)return tutNag(`Use o ${nm(r.card)}, como eu pedi!`);
+    if(r.ty==='free')return tutNag(tl('Agora não! Primeiro toque no botão ⚡ Habilidades, como eu pedi.','Not now! First tap the ⚡ Abilities button, as I asked.'));
+    if(x.id!==r.card)return tutNag(tl(`Use o ${nm(r.card)}, como eu pedi!`,`Use ${nm(r.card)}, as I asked!`));
   }else if(kind==='attr'){
-    if(x!==r.attr)return tutNag(`Escolha ${ICON[r.attr]} ${LBL[r.attr]}, como eu pedi!`);
+    if(x!==r.attr)return tutNag(tl(`Escolha ${ICON[r.attr]} ${LBL[r.attr]}, como eu pedi!`,`Choose ${ICON[r.attr]}, as I asked!`));
   }else if(kind==='target'){
-    if(x.id!==r.tgt)return tutNag(`O alvo é ${nm(r.tgt)}, como eu pedi!`);
-    if(r.mod&&!(T&&T.mods&&T.mods[r.mod]))return tutNag('Antes do alvo, ative o botão 💣 Bomba Surpresa aí em cima!');
+    if(x.id!==r.tgt)return tutNag(tl(`O alvo é ${nm(r.tgt)}, como eu pedi!`,`The target is ${nm(r.tgt)}, as I asked!`));
+    if(r.mod&&!(T&&T.mods&&T.mods[r.mod]))return tutNag(tl('Antes do alvo, ative o botão 💣 Bomba Surpresa aí em cima!','Before the target, turn on the 💣 Surprise Bomb button up there!'));
   }else if(kind==='abilities'){
-    if(r.ty!=='free')return tutNag('Ainda não precisa da aba de habilidades. Siga o que eu pedi!');
+    if(r.ty!=='free')return tutNag(tl('Ainda não precisa da aba de habilidades. Siga o que eu pedi!','You do not need the abilities tab yet. Follow what I asked!'));
   }
   ST.tutWarn='';return true;
 }
@@ -5828,32 +5842,36 @@ function tutFoe(p){
 }
 function coachHTML(){
   const g=ST.game,T=ST.T;if(!g||ST.over)return'';let t='';
-  const n=Math.floor(g.turn/2),r=tutReq();
+  const n=Math.floor(g.turn/2),r=tutReq(),E=window.CF_LANG==='en';
   const warn=ST.tutWarn?`<b style="color:#ff9a9a;display:block">${ST.tutWarn}</b>`:'';
   if(!T){
-    if(g.turn===1)t='🎯 <b>CRÍTICO!</b> Tirar <b>11 ou 12</b> nos dados faz o dano ser <b>atributo +3</b> e ignora a defesa do alvo. Viu como o Jovem Novato quase morreu? Agora o adversário joga.';
-    else if(g.turn===3)t='🔥 <b>Queimadura</b>: o Curildo perde <b>2 ❤️ cada vez que atacar</b> (3 ataques). E o Coelho Maldito levou um tombo da Magia. Agora é a vez deles.';
-    else if(g.turn===5)t='💥 A Bomba matou o Jovem Novato: carta com <b>0 ❤️</b> sai da partida. Atenção: com a Bomba ativa, dados <b>2, 3 ou 4</b> são falha crítica. Vez do adversário.';
-    else t='Vez do adversário. Observe o que acontece no registro de batalha.';
+    if(g.turn===1)t=tl('🎯 <b>CRÍTICO!</b> Os dados somaram <b>11 ou 12</b>: o dano foi o ⚔️ do Guerreiro <b>+3</b> (9 + 3 = 12), ignorando a defesa. Olhe a barra de vida do Jovem Novato: quase acabou! Agora é a vez do adversário. Acompanhe o que ele faz no <b>registro de batalha</b> (o texto em cima das suas cartas).','🎯 <b>CRITICAL!</b> The dice added up to <b>11 or 12</b>: damage was the Warrior\'s ⚔️ <b>+3</b> (9 + 3 = 12), ignoring defense. Look at the Young Novice\'s life bar: almost gone! Now it is the opponent\'s turn. Follow what he does in the <b>battle log</b> (the text above your cards).');
+    else if(g.turn===3)t=tl('🔥 <b>Queimadura</b>: o Curildo perde <b>2 ❤️ toda vez que atacar</b> (3 ataques). É um efeito que tira vida aos poucos. O Coelho Maldito também levou um bom golpe de ✨ Magia. Agora é a vez deles.','🔥 <b>Burn</b>: Curildo loses <b>2 ❤️ every time he attacks</b> (3 attacks). It is an effect that drains life little by little. The Cursed Rabbit also took a good ✨ Magic hit. Now it is their turn.');
+    else if(g.turn===5)t=tl('💥 A Bomba derrubou o Jovem Novato: carta com <b>0 ❤️</b> sai da partida. Atenção: com a Bomba ativa, dados <b>2, 3 ou 4</b> são falha crítica (é o preço do golpe forte). Vez do adversário.','💥 The Bomb took down the Young Novice: a card with <b>0 ❤️</b> leaves the match. Careful: with the Bomb active, dice of <b>2, 3 or 4</b> are a critical failure (the price of the strong blow). Opponent\'s turn.');
+    else t=tl('Vez do adversário. Veja no registro de batalha o que ele faz.','Opponent\'s turn. Check the battle log to see what he does.');
   }else if(T.stage==='pick'){
     if(r){
-      if(r.ty==='free')t=(n===1?'O Coelho Maldito usou <b>Golpe Profundo</b> e o Mago está <b>🩸 sangrando</b>: perde ❤️ no fim dos turnos. Hora do troco! Toque em <b>⚡ Habilidades</b> e use a <b>Bola de Fogo</b> no <b>Curildo</b>. Essa habilidade o Mago ativa quando quiser, 1x por jogo.':'Use ⚡ Habilidades.');
-      else if(n===0)t='Vamos lá! Toque no <b>Guerreiro</b>: só ele funciona agora. Vou te mostrar o <b>crítico</b>.';
-      else if(n===1)t='Queimado! Agora toque no <b>Mago</b> para atacar o <b>Coelho Maldito</b> com Magia.';
-      else if(n===2)t='O Curildo usou o <b>Anjo da Sorte</b>: o ataque dele virou <b>Pequeno Crítico garantido</b>: sem rolar dados, ignora a defesa (sem o +3), e ele se queimou ao atacar. Agora toque no <b>Arqueiro</b>.';
+      if(r.ty==='free')t=n===1?tl('O Coelho Maldito aplicou 🩸 <b>Sangramento</b> no Mago: ele perde ❤️ no fim dos turnos. Hora do troco! Toque em <b>⚡ Habilidades</b> e use a <b>Bola de Fogo</b> no <b>Curildo</b>. É uma habilidade <b>livre</b>: não gasta o seu turno, e você ainda ataca depois.','The Cursed Rabbit put 🩸 <b>Bleeding</b> on the Mage: he loses ❤️ at the end of turns. Payback time! Tap <b>⚡ Abilities</b> and use <b>Fireball</b> on <b>Curildo</b>. It is a <b>free</b> ability: it does not spend your turn, and you still attack afterwards.'):tl('Use ⚡ Habilidades.','Use ⚡ Abilities.');
+      else if(n===0)t=tl('Esta é a <b>sua vez</b>. Suas cartas ficam <b>embaixo</b> (borda verde: dá para usar) e as do adversário ficam <b>em cima</b>.<br><b>Passo 1:</b> toque no <b>Guerreiro</b>.','This is <b>your turn</b>. Your cards are at the <b>bottom</b> (green border: usable) and the opponent\'s are on <b>top</b>.<br><b>Step 1:</b> tap the <b>Warrior</b>.');
+      else if(n===1)t=tl('Curildo queimado! Agora o ataque de verdade.<br><b>Passo 1:</b> toque no <b>Mago</b>.','Curildo is burned! Now the real attack.<br><b>Step 1:</b> tap the <b>Mage</b>.');
+      else if(n===2)t=tl('O Curildo usou o <b>Anjo da Sorte</b>: o ataque dele virou <b>Pequeno Crítico garantido</b> (sem dados, ignora a defesa) e ele se queimou ao atacar. Sua vez: toque no <b>Arqueiro</b>.','Curildo used the <b>Lucky Angel</b>: his attack became a <b>guaranteed Small Critical</b> (no dice, ignores defense) and he burned himself by attacking. Your turn: tap the <b>Archer</b>.');
     }else{
-      t='💥 <b>FALHA CRÍTICA!</b> O Coelho tirou <b>2</b> nos dados: <b>perde 3 ❤️</b> e erra o ataque. Isso pode acontecer com você também! Agora o treino é <b>seu</b>: escolha qualquer carta, atributo e alvo. Prometo que você não vai errar, e se apertar eu dou um jeito. Derrote o Coelho e o Curildo. Dica: toque no <b>ⓘ</b> para ler habilidades.';
+      t=tl('💥 <b>FALHA CRÍTICA!</b> O Coelho tirou <b>2</b> nos dados: ele erra o ataque e <b>perde 3 ❤️</b>. Isso pode acontecer com você também!<br>Agora o treino é <b>seu</b>: faça os 3 passos sozinho (<b>carta → golpe → alvo</b>) e derrote o Coelho e o Curildo. Eu garanto que você não vai errar. Dica: toque no <b>ⓘ</b> de uma carta para ler a habilidade.','💥 <b>CRITICAL FAILURE!</b> The Rabbit rolled a <b>2</b>: he misses and <b>loses 3 ❤️</b>. It can happen to you too!<br>Now the practice is <b>yours</b>: do the 3 steps alone (<b>card → blow → target</b>) and defeat the Rabbit and Curildo. I promise you will not miss. Tip: tap the <b>ⓘ</b> on a card to read its ability.');
     }
   }else if(T.stage==='attr'){
-    if(r&&r.ty==='atk')t=`Escolha o atributo <b>${ICON[r.attr]} ${LBL[r.attr]}</b>. O dano é o <b>seu atributo menos o mesmo atributo do alvo</b>.`;
-    else t='Escolha o atributo do ataque. O dano é o <b>seu atributo menos o mesmo atributo do alvo</b>.';
+    if(r&&r.ty==='atk'){
+      if(n===0)t=tl('<b>Passo 2:</b> escolha o <b>golpe</b>. O Guerreiro é forte em <b>⚔️ Ataque</b> (9) e o Jovem Novato tem só ⚔️ 1, então o dano será 9 − 1 = 8. Toque em <b>⚔️</b>.','<b>Step 2:</b> choose the <b>blow</b>. The Warrior is strong in <b>⚔️ Attack</b> (9) and the Young Novice has only ⚔️ 1, so damage will be 9 − 1 = 8. Tap <b>⚔️</b>.');
+      else if(n===1)t=tl('<b>Passo 2:</b> o Mago é forte em <b>✨ Magia</b> (9). Lembre: dano = seu número − o do alvo. O Coelho Maldito tem ✨ 0, então leva tudo. Toque em <b>✨</b>.','<b>Step 2:</b> the Mage is strong in <b>✨ Magic</b> (9). Remember: damage = your number − the target\'s. The Cursed Rabbit has ✨ 0, so he takes it all. Tap <b>✨</b>.');
+      else t=tl(`<b>Passo 2:</b> escolha <b>${ICON[r.attr]} ${LBL[r.attr]}</b>, o ponto forte do Arqueiro (9).`,`<b>Step 2:</b> choose <b>${ICON[r.attr]}</b>, the Archer's strong point (9).`);
+    }else t=tl('Escolha o golpe. O dano é o <b>seu número menos o mesmo número do alvo</b>.','Choose the blow. Damage is <b>your number minus the target\'s same number</b>.');
   }else if(T.stage==='target'){
     if(r&&r.ty==='atk'){
-      if(r.mod)t='O Arqueiro tem a <b>💣 Bomba Surpresa</b>: ela aparece aqui, <b>junto do ataque</b>, não na aba de habilidades. Ative o botão (+3 🏹), depois toque no <b>Jovem Novato</b>.';
-      else t=`Agora toque em <b>${nm(r.tgt)}</b>. ${r.dice===11?'Os dados vão sair altos, aguarde a surpresa!':'É ele que eu quero que você atinja.'}`;
-    }else t='Toque no <b>inimigo</b> que você quer atacar.';
+      if(r.mod)t=tl('O Arqueiro tem a <b>💣 Bomba Surpresa</b>: ela aparece aqui, <b>junto do ataque</b>, não na aba de habilidades. Ative o botão (+3 🏹) e <b>depois</b> toque no <b>Jovem Novato</b>.','The Archer has the <b>💣 Surprise Bomb</b>: it shows up here, <b>next to the attack</b>, not in the abilities tab. Turn the button on (+3 🏹) and <b>then</b> tap the <b>Young Novice</b>.');
+      else if(n===0)t=tl('<b>Passo 3:</b> toque no <b>Jovem Novato</b> (a carta inimiga do meio). Os dados vão sair altos: aguarde a surpresa!','<b>Step 3:</b> tap the <b>Young Novice</b> (the middle enemy card). The dice will come up high: wait for the surprise!');
+      else t=tl(`<b>Passo 3:</b> toque em <b>${nm(r.tgt)}</b> (a carta inimiga da direita).`,`<b>Step 3:</b> tap <b>${nm(r.tgt)}</b> (the enemy card on the right).`);
+    }else t=tl('Toque no <b>inimigo</b> que você quer atacar. Vale mirar na carta mais fraca para derrubá-la logo.','Tap the <b>enemy</b> you want to attack. Aim at the weakest card to take it down quickly.');
   }else return'';
-  return `<div class="coach"><img src="${img('velho')}" alt=""><div><b>🐢 Tartarugo Velho</b><p>${warn}${t}</p></div><button class="ghost sm" data-act="tutSkip">Pular</button></div>`;
+  return `<div class="coach"><img src="${img('velho',-9)}" alt=""><div><b>🐢 ${E?'Old Turtle':'Tartarugo Velho'}</b><p>${warn}${t}</p></div><button class="ghost sm" data-act="tutSkip">${tl('Pular','Skip')}</button></div>`;
 }
 function nameModal(first){
   const m=$('#modal');m.className='on';
@@ -6323,6 +6341,8 @@ document.addEventListener('click',async e=>{
   if(act==='saveName'){const v=$('#nameIn').value;if(setName(v))render();return;}
   if(act==='saveName2'){const v=$('#nameIn2').value;if(setName(v)){closeModal();render();if(ST.me.tut===1)setTimeout(startTutorial,300);}return;}
   if(act==='tutGo'){tutBattle();return;}
+  if(act==='tutNext'){tutOpen((ST.tutI||0)+1);return;}
+  if(act==='tutPrev'){tutOpen((ST.tutI||0)-1);return;}
   if(act==='tutSkip'||act==='tutDone'){endTutorial();return;}
   if(act==='tutRetry'){closeModal();tutBattle();return;}
   if(act==='tutor'){startTutorial();return;}
