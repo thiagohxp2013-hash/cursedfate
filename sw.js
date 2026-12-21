@@ -1,4 +1,4 @@
-const V='cf-v136';const F=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','icon-maskable-512.png'];
+const V='cf-v138';const F=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','icon-maskable-512.png'];
 const TMO=5000; // se a rede demorar mais que isso para responder, usa a cópia guardada (o jogo abre mesmo com internet ruim)
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(F)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
@@ -13,3 +13,7 @@ self.addEventListener('fetch',e=>{
   e.waitUntil(net.catch(()=>{}));
   e.respondWith(Promise.race([net.catch(()=>fromCache().then(m=>m||Response.error())),slow]));
 });
+
+// Lembrete do Desafio do Dia (o aviso chega sem conteúdo; o texto é montado aqui)
+self.addEventListener('push',e=>{const en=/^en/i.test(self.navigator&&navigator.language||'');e.waitUntil(self.registration.showNotification(en?'🧩 Daily Challenge':'🧩 Desafio do Dia',{body:en?"You haven't done today's challenge yet. Win and get 1 pack!":'Você ainda não fez o desafio de hoje. Vença e ganhe 1 pacote!',icon:'icon-192.png',badge:'icon-192.png',tag:'cf-desafio',data:{url:'./'}}));});
+self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{for(const c of l){if('focus' in c)return c.focus();}return clients.openWindow('./');}));});
