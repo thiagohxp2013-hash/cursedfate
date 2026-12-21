@@ -4391,8 +4391,62 @@ const AN=(function(){
    return{p:3,s:E?(m?`${n} got ${d[1]}: it ${d[3]}.`:`${n} got ${d[1]} from your play: it ${d[3]}.`):(m?`${n} ficou com ${d[0]}: ${d[2]}.`:`${n} ficou com ${d[0]} pela sua jogada: ${d[2]}.`),k,m};}
   if(a.kind==='dmg'&&/sofre \d+ de queimadura|sangra:|sofre 1 de veneno/.test(t)){const n=Nm(a.uid);return{p:5,s:E?(m?`${n} keeps losing life to the effect on it.`:`The effect keeps eating ${n}.`):(m?`${n} segue perdendo vida com o efeito que carrega.`:`O efeito segue corroendo ${n}.`)};}
   return null;}
+ // ===== Voz própria de cada mentor nas falas novas =====
+ const MT={
+ brobos:{pt:{ph:(n,p)=>`${n} tende a ${p}`,jn:'. ',me:s=>`Seu time, em números: ${s}. Tente não desperdiçar.`,fo:s=>`Do outro lado: ${s}. Nada que a matemática não resolva.`,
+   pr:(C,F,k,p)=>`Previsão racional: ${C} em ${F}, ${k}% de derrubar${p?`, e a carta ainda pode ${p}`:''}. Se você ignorar, é escolha sua.`,sf:(a,b,d)=>`Próximo passo lógico: ${a} para terminar ${b} (~${d}). Elementar.`,cd:(n,p)=>`Lembrete técnico: ${n} pode ${p}. Use a seu favor, ou não.`,
+   tg:(n,k,x,y)=>k==='red'?`${n} reduz ${x} de dano de ${y}. Escolher outro atributo seria... inteligente.`:k==='sh'?`${n} recebe 3 a menos de tudo até um Crítico quebrar o casco. Anote isso.`:`${n} pode reagir: ${x}. Surpresa só para quem não leu a carta.`,
+   ev:{dm:s=>`${s} Prejuízo contabilizado.`,df:s=>`${s} Baixa do oponente, contabilizada com prazer.`,rf:s=>`${s} Previsível para quem lê as cartas.`,rm:s=>`${s} Funcionou como projetado.`,sm:s=>`${s} Efeito negativo anotado; resolva antes que custe mais.`,sf:s=>`${s} Dano passivo grátis, o melhor tipo.`,ot:s=>`${s} Anotado.`}},
+  en:{ph:(n,p)=>`${n} tends to ${p}`,jn:'. ',me:s=>`Your team, in numbers: ${s}. Try not to waste it.`,fo:s=>`Other side: ${s}. Nothing math cannot solve.`,
+   pr:(C,F,k,p)=>`Rational forecast: ${C} on ${F}, ${k}% to take it down${p?`, and the card can still ${p}`:''}. If you ignore it, that is your choice.`,sf:(a,b,d)=>`Logical next step: ${a} to finish ${b} (~${d}). Elementary.`,cd:(n,p)=>`Technical reminder: ${n} can ${p}. Use it in your favor, or not.`,
+   tg:(n,k,x,y)=>k==='red'?`${n} cuts ${x} damage from ${y}. Picking another stat would be... intelligent.`:k==='sh'?`${n} takes 3 less from everything until a Critical breaks the shell. Write that down.`:`${n} can react: ${x}. A surprise only to those who did not read the card.`,
+   ev:{dm:s=>`${s} Loss accounted for.`,df:s=>`${s} Opponent casualty, accounted for with pleasure.`,rf:s=>`${s} Predictable for anyone who reads the cards.`,rm:s=>`${s} Worked as designed.`,sm:s=>`${s} Negative effect noted; fix it before it costs more.`,sf:s=>`${s} Free passive damage, the best kind.`,ot:s=>`${s} Noted.`}}},
+ velho:{pt:{ph:(n,p)=>`${n} sabe ${p}`,jn:'; ',me:s=>`Veja o que você tem em mãos, jovem: ${s}.`,fo:s=>`Do outro lado do campo: ${s}. Respeite quem o vento trouxe.`,
+   pr:(C,F,k,p)=>`Eu já vi esse movimento: ${C} virá sobre ${F} (${k}% de derrubar)${p?`, e a carta ainda sabe ${p}`:''}. Quem observa não se surpreende.`,sf:(a,b,d)=>`Seu caminho provável, jovem: ${a} para terminar ${b} (~${d}). Paciência.`,cd:(n,p)=>`Uma lição, jovem: ${n} sabe ${p}.`,
+   tg:(n,k,x,y)=>k==='red'?`Lembre, jovem: ${n} corta ${x} de dano de ${y}. Toda muralha tem seu lado fraco.`:k==='sh'?`${n} aguenta 3 a menos de qualquer golpe, até que um Crítico quebre o casco. Um dia, tudo quebra.`:`${n} pode reagir, jovem: sabe ${x}. Cuidado com o que parece dormir.`,
+   ev:{dm:s=>`${s} Dói, jovem. Mas a guerra ensina.`,df:s=>`${s} Cada queda muda o tabuleiro.`,rf:s=>`${s} Eu avisei: o campo reage.`,rm:s=>`${s} Bom uso da habilidade.`,sm:s=>`${s} Efeitos pesam com o tempo, jovem.`,sf:s=>`${s} O tempo trabalha a seu favor.`,ot:s=>`${s} Observe.`}},
+  en:{ph:(n,p)=>`${n} knows how to ${p}`,jn:'; ',me:s=>`See what you hold, young one: ${s}.`,fo:s=>`Across the field: ${s}. Respect what the wind brought.`,
+   pr:(C,F,k,p)=>`I have seen this move: ${C} will come at ${F} (${k}% to take it down)${p?`, and the card also knows how to ${p}`:''}. Those who observe are not surprised.`,sf:(a,b,d)=>`Your likely path, young one: ${a} to finish ${b} (~${d}). Patience.`,cd:(n,p)=>`A lesson, young one: ${n} knows how to ${p}.`,
+   tg:(n,k,x,y)=>k==='red'?`Remember, young one: ${n} cuts ${x} damage from ${y}. Every wall has its weak side.`:k==='sh'?`${n} endures 3 less from any blow, until a Critical breaks the shell. One day, everything breaks.`:`${n} may react, young one: it knows how to ${x}. Beware what seems asleep.`,
+   ev:{dm:s=>`${s} It hurts, young one. But war teaches.`,df:s=>`${s} Each fall changes the board.`,rf:s=>`${s} I warned you: the field answers back.`,rm:s=>`${s} Good use of the ability.`,sm:s=>`${s} Effects weigh over time, young one.`,sf:s=>`${s} Time works in your favor.`,ot:s=>`${s} Observe.`}}},
+ goblin:{pt:{ph:(n,p)=>`${n} poder ${p}`,jn:'! E ',me:s=>`Goblin olhar time seu! ${s}! Bichos bons!`,fo:s=>`Goblin espiar time do bicho! ${s}! Cuidado, cuidado!`,
+   pr:(C,F,k,p)=>`Goblin cheirar plano do bicho: ${C} bater ${F}, ${k} em cem derrubar${p?`! E carta poder ${p}`:''}! Bicho ser esperto!`,sf:(a,b,d)=>`Goblin achar você querer ${a} acabar ${b} (uns ${d})! Boa ideia!`,cd:(n,p)=>`Goblin saber: ${n} poder ${p}! Goblin já ver isso!`,
+   tg:(n,k,x,y)=>k==='red'?`${n} cortar ${x} de dano de ${y}! Pele grossa! Boing!`:k==='sh'?`${n} aguentar 3 a menos de tudo! Só crítico quebrar casco! Goblin querer casco assim!`:`${n} poder reagir! Poder ${x}! Goblin tampar olho!`,
+   ev:{dm:s=>`${s} Ai ai ai! Goblin chorar!`,df:s=>`${s} Bicho cair! Goblin dançar!`,rf:s=>`${s} Bicho esperto! Goblin não gostar!`,rm:s=>`${s} Boa! Goblin aplaudir!`,sm:s=>`${s} Ruim ruim ruim!`,sf:s=>`${s} Hehe! Bicho sofrer!`,ot:s=>`${s} Goblin ver tudo!`}},
+  en:{ph:(n,p)=>`${n} can ${p}`,jn:'! And ',me:s=>`Goblin look at your team! ${s}! Good creatures!`,fo:s=>`Goblin spy on creature team! ${s}! Careful, careful!`,
+   pr:(C,F,k,p)=>`Goblin smell creature plan: ${C} hit ${F}, ${k} in hundred take down${p?`! And card can ${p}`:''}! Creature smart!`,sf:(a,b,d)=>`Goblin think you want ${a} finish ${b} (about ${d})! Good idea!`,cd:(n,p)=>`Goblin know: ${n} can ${p}! Goblin see this before!`,
+   tg:(n,k,x,y)=>k==='red'?`${n} cut ${x} damage from ${y}! Thick skin! Boing!`:k==='sh'?`${n} take 3 less from everything! Only critical break shell! Goblin want shell like this!`:`${n} can react! Can ${x}! Goblin cover eye!`,
+   ev:{dm:s=>`${s} Ai ai ai! Goblin cry!`,df:s=>`${s} Creature fall! Goblin dance!`,rf:s=>`${s} Creature smart! Goblin not like!`,rm:s=>`${s} Nice! Goblin clap!`,sm:s=>`${s} Bad bad bad!`,sf:s=>`${s} Hehe! Creature suffer!`,ot:s=>`${s} Goblin see everything!`}}},
+ atlas:{pt:{ph:(n,p)=>`${n}: ${p}`,jn:'; ',me:s=>`Suas tropas em formação: ${s}.`,fo:s=>`Forças inimigas avistadas: ${s}. Reconhecimento concluído.`,
+   pr:(C,F,k,p)=>`Previsão do estado-maior: o inimigo avança com ${C} sobre ${F} (${k}% de baixa)${p?`; capacidade: ${p}`:''}. Prepare a contramedida.`,sf:(a,b,d)=>`Seu avanço provável: ${a} para fechar o cerco em ${b} (~${d}).`,cd:(n,p)=>`Informe tático: ${n}, capaz de ${p}.`,
+   tg:(n,k,x,y)=>k==='red'?`Muralha identificada: ${n} reduz ${x} de dano de ${y}. Contorne o flanco.`:k==='sh'?`${n} resiste a 3 de todo ataque até um Crítico romper o casco. Mire o ponto fraco.`:`Atenção: ${n} pode contra-agir: ${x}. Calcule o risco.`,
+   ev:{dm:s=>`${s} Baixa registrada. Reagrupar.`,df:s=>`${s} Baixa inimiga confirmada.`,rf:s=>`${s} Contramedida inimiga. Registre.`,rm:s=>`${s} Manobra executada.`,sm:s=>`${s} Tropa comprometida; trate o ferimento.`,sf:s=>`${s} Desgaste inimigo em curso.`,ot:s=>`${s} Registrado no relatório.`}},
+  en:{ph:(n,p)=>`${n}: ${p}`,jn:'; ',me:s=>`Your troops in formation: ${s}.`,fo:s=>`Enemy forces sighted: ${s}. Reconnaissance complete.`,
+   pr:(C,F,k,p)=>`General staff forecast: the enemy advances with ${C} on ${F} (${k}% casualty)${p?`; capability: ${p}`:''}. Prepare a countermeasure.`,sf:(a,b,d)=>`Your likely advance: ${a} to close the siege on ${b} (~${d}).`,cd:(n,p)=>`Tactical brief: ${n}, able to ${p}.`,
+   tg:(n,k,x,y)=>k==='red'?`Wall identified: ${n} cuts ${x} damage from ${y}. Flank it.`:k==='sh'?`${n} resists 3 from every attack until a Critical breaks the shell. Aim at the weak point.`:`Warning: ${n} may counter: ${x}. Calculate the risk.`,
+   ev:{dm:s=>`${s} Casualty logged. Regroup.`,df:s=>`${s} Enemy casualty confirmed.`,rf:s=>`${s} Enemy countermeasure. Log it.`,rm:s=>`${s} Maneuver executed.`,sm:s=>`${s} Troop compromised; treat the wound.`,sf:s=>`${s} Enemy attrition under way.`,ot:s=>`${s} Entered in the report.`}}},
+ morte:{pt:{ph:(n,p)=>`${n} pode ${p}`,jn:'; e ',me:s=>`Com licença, seu time: ${s}. Um belo grupo.`,fo:s=>`Perdoe a observação, o time adversário: ${s}.`,
+   pr:(C,F,k,p)=>`Se me permite prever: ${C} deve tentar ${F} (${k}% de derrubar)${p?`, e a carta ainda pode ${p}`:''}. Apenas um conselho: esteja atento.`,sf:(a,b,d)=>`Seu caminho provável, com licença: ${a} para concluir ${b} (~${d}).`,cd:(n,p)=>`Um conselho gentil: ${n} pode ${p}.`,
+   tg:(n,k,x,y)=>k==='red'?`Com licença: ${n} reduz ${x} de dano de ${y}. Talvez outro atributo seja mais gentil com você.`:k==='sh'?`${n} recebe 3 a menos de tudo, até um Crítico quebrar o casco. Tudo tem seu fim, afinal.`:`Perdoe-me: ${n} pode reagir, pois pode ${x}.`,
+   ev:{dm:s=>`${s} Meus sentimentos. Sei bem como é.`,df:s=>`${s} Descanse em paz.`,rf:s=>`${s} Com licença, era de se esperar.`,rm:s=>`${s} Muito bem utilizada.`,sm:s=>`${s} Peço cuidado com esse efeito.`,sf:s=>`${s} Um efeito discreto, mas eficaz.`,ot:s=>`${s} Com licença, anotei.`}},
+  en:{ph:(n,p)=>`${n} can ${p}`,jn:'; and ',me:s=>`Pardon me, your team: ${s}. A lovely group.`,fo:s=>`Forgive the remark, the opposing team: ${s}.`,
+   pr:(C,F,k,p)=>`If I may predict: ${C} should try ${F} (${k}% to take it down)${p?`, and the card can still ${p}`:''}. Only a piece of advice: stay alert.`,sf:(a,b,d)=>`Your likely path, if I may: ${a} to conclude ${b} (~${d}).`,cd:(n,p)=>`A gentle piece of advice: ${n} can ${p}.`,
+   tg:(n,k,x,y)=>k==='red'?`Pardon me: ${n} cuts ${x} damage from ${y}. Perhaps another stat would be kinder to you.`:k==='sh'?`${n} takes 3 less from everything, until a Critical breaks the shell. Everything ends, after all.`:`Forgive me: ${n} may react, as it can ${x}.`,
+   ev:{dm:s=>`${s} My condolences. I know the feeling well.`,df:s=>`${s} Rest in peace.`,rf:s=>`${s} Pardon me, it was to be expected.`,rm:s=>`${s} Very well used.`,sm:s=>`${s} I ask for care with this effect.`,sf:s=>`${s} A discreet effect, but effective.`,ot:s=>`${s} Pardon me, noted.`}}},
+ ella:{pt:{ph:(n,p)=>`${n}, acho, pode ${p}`,jn:'. E ',me:s=>`Olha o seu time! ${s}. Que legal!`,fo:s=>`Olha o outro time! ${s}. Acho que vai ser difícil.`,
+   pr:(C,F,k,p)=>`Acho que o oponente vai tentar ${C} em ${F} (${k}% de derrubar)${p?`. A carta também pode ${p}`:''}. Fiquei preocupada.`,sf:(a,b,d)=>`Acho que você quer ${a} para terminar ${b} (uns ${d}). Boa ideia!`,cd:(n,p)=>`Eu li aqui que ${n} pode ${p}. Legal!`,
+   tg:(n,k,x,y)=>k==='red'?`Ih, ${n} corta ${x} de dano de ${y}. Acho que outro atributo é melhor.`:k==='sh'?`${n} recebe 3 a menos de tudo, até levar um Crítico. Que carta forte!`:`Cuidado, acho que ${n} pode reagir: pode ${x}.`,
+   ev:{dm:s=>`${s} Ai, que pena.`,df:s=>`${s} Ufa! Acho que foi bom.`,rf:s=>`${s} Nossa, não esperava.`,rm:s=>`${s} Que legal!`,sm:s=>`${s} Coitado, acho que dói.`,sf:s=>`${s} Funcionou! Que bom.`,ot:s=>`${s} Olha só.`}},
+  en:{ph:(n,p)=>`${n}, I think, can ${p}`,jn:'. And ',me:s=>`Look at your team! ${s}. How cool!`,fo:s=>`Look at the other team! ${s}. I think it will be hard.`,
+   pr:(C,F,k,p)=>`I think the opponent will try ${C} on ${F} (${k}% to take it down)${p?`. The card can also ${p}`:''}. I got worried.`,sf:(a,b,d)=>`I think you want ${a} to finish ${b} (about ${d}). Good idea!`,cd:(n,p)=>`I read here that ${n} can ${p}. Cool!`,
+   tg:(n,k,x,y)=>k==='red'?`Oh, ${n} cuts ${x} damage from ${y}. I think another stat is better.`:k==='sh'?`${n} takes 3 less from everything, until it gets a Critical. What a strong card!`:`Careful, I think ${n} can react: it can ${x}.`,
+   ev:{dm:s=>`${s} Oh, what a pity.`,df:s=>`${s} Phew! I think that was good.`,rf:s=>`${s} Wow, I did not expect that.`,rm:s=>`${s} How cool!`,sm:s=>`${s} Poor thing, I think it hurts.`,sf:s=>`${s} It worked! Great.`,ot:s=>`${s} Look at that.`}}}};
+ const mt=(P,E)=>(MT[P]||MT.brobos)[E?'en':'pt'];
+ const evC=(e,r)=>{const a=e.anim||{},t=e.txt||'';if(a.kind==='die')return /oponente caiu|Enemy /.test(r.s)?'df':'dm';
+  if(/Anjo da Luz redireciona|Leo ignora|Goblin Esq\. toma|Ella protege|Minhoca troca/.test(t))return /^(O oponente reagiu|The opponent reacted)/.test(r.s)?'rf':'rm';
+  if(a.kind==='status')return r.m?'sm':'sf';return 'ot';};
  function evLines(rec,k,mine,Nm,E){const a=rec.dp[k].ei,b=k+1<rec.dp.length?rec.dp[k+1].ei:rec.ev.length;const o=[];
-  for(let i=a;i<b&&i<rec.ev.length;i++){const e=rec.ev[i];if(e.t!=='msg')continue;const r=evSent(e,mine,Nm,E);if(r)o.push(r);}
+  for(let i=a;i<b&&i<rec.ev.length;i++){const e=rec.ev[i];if(e.t!=='msg')continue;const r=evSent(e,mine,Nm,E);if(r){r.c=evC(e,r);o.push(r);}}
   o.sort((x,y)=>x.p-y.p);return o;}
  function teamIds(rec,U,mine){const my=[],fo=[];for(const u in U){(mine.has(+u)?my:fo).push(U[u]);}return{my:[...new Set(my)],fo:[...new Set(fo)]};}
  function cardNote(id,E,pick2){const p=PLAN[id];return p?p[E?1:0]:null;}
@@ -4471,24 +4525,22 @@ const AN=(function(){
    else if(c.fo&&c.k<0.5&&c.fh>c.e&&c.e+c.fo>=c.fh&&c.foc!==undefined&&(j.q==='great'||j.q==='good'))th='combo';
    else if(d.rt&&d.rt.k>=0.3&&c.f!==d.rt.c&&c.k<0.5&&j.kind!=='ahead'&&dg<2){th='danger';dg++;}
    if(th&&P.think&&P.think[th]){parts.push((typeof P.think[th]==='function'?P.think[th]:pk('th'+th,P.think[th],sd))(v));if(th==='danger')iss.danger=(iss.danger||0)+1;}
-   // mentores: os dois times, previsões, habilidades e efeitos
-   {const ex=[],cid=U[j.c.c],tid=U[j.c.f],ak=j.c.a,A=a=>(LBL[a]||a);
-    if(idx===1){const m1=teamLine(T.my,0,E,2),f1=teamLine(T.fo,0,E,2);
-     if(m1)ex.push([1,lead(pid,E?'en':'pt','me',sd)+' '+m1]);if(f1)ex.push([1,lead(pid,E?'en':'pt','fo',sd)+' '+f1]);}
+   // mentores: os dois times, previsões, habilidades e efeitos (voz de cada mentor)
+   {const ex=[],cid=U[j.c.c],tid=U[j.c.f],ak=j.c.a,A=a=>(LBL[a]||a),M=mt(pid,E),pl=id=>PLAN[id]?PLAN[id][E?1:0]:'';
+    if(idx===1){const tl=(ids)=>{const l=ids.filter(i=>PLAN[i]).slice(0,2);return l.length?l.map(i=>M.ph(nm(i),pl(i))).join(M.jn):null;};
+     const m1=tl(T.my),f1=tl(T.fo);if(m1)ex.push([1,M.me(m1)]);if(f1)ex.push([1,M.fo(f1)]);}
     const evs=evLines(rec,k,mine,Nm,E);
-    if(evs.length)ex.push([2,lead(pid,E?'en':'pt','ev',sd)+' '+evs[0].s]);
-    if(evs.length>1&&evs[1].p<=2)ex.push([2,evs[1].s]);
+    if(evs.length)ex.push([2,M.ev[evs[0].c](evs[0].s)]);
+    if(evs.length>1&&evs[1].p<=2)ex.push([2,M.ev[evs[1].c](evs[1].s)]);
     if(tid&&!seenN['d'+tid]){let t=null;
-     if(tid==='guerreiro'&&(ak==='mald'||ak==='dist'))t=E?`${nm(tid)} takes 3 less from ${A(ak)}; another stat would hurt more.`:`${nm(tid)} recebe 3 a menos de ${A(ak)}; outro atributo machucaria mais.`;
-     else if(tid==='velho'&&(ak==='atq'||ak==='mag'))t=E?`${nm(tid)} cuts ${ak==='atq'?3:2} damage from ${A(ak)}.`:`${nm(tid)} corta ${ak==='atq'?3:2} de dano de ${A(ak)}.`;
-     else if(tid==='princesa')t=E?`${nm(tid)} takes 3 less from every attack, until a Critical breaks its shell.`:`${nm(tid)} recebe 3 a menos de qualquer ataque, até um Crítico quebrar o casco.`;
-     else if(REACTS[tid])t=E?`${nm(tid)} may react to this attack: it can ${PLAN[tid][1]}.`:`${nm(tid)} pode reagir a este ataque: ${PLAN[tid][0]}.`;
-     else if(tid==='prime'||tid==='vrar'){}
-     if(t){seenN['d'+tid]=1;ex.push([3,lead(pid,E?'en':'pt','cd',sd)+' '+t]);}}
-    if(cid&&PLAN[cid]&&!seenN['a'+cid]&&idx>1){seenN['a'+cid]=1;ex.push([4,lead(pid,E?'en':'pt','cd',sd+1)+' '+nm(cid)+(E?' can ':' pode ')+PLAN[cid][E?1:0]+'.']);}
-    if(d.rt&&(idx%2===1||d.rt.k>=0.3)){const rid=U[d.rt.c],pl=rid&&PLAN[rid]?(E?`, and the card can ${PLAN[rid][1]}`:`, e a carta pode ${PLAN[rid][0]}`):'';
-     ex.push([3,lead(pid,E?'en':'pt','pr',sd)+' '+(E?`${v.rC} on ${v.rF} (${v.rk}% to take it down)${pl}.`:`${v.rC} em ${v.rF} (${v.rk}% de derrubar)${pl}.`)]);}
-    if(j.c.foc!==undefined&&j.c.fo>0.5&&idx%2===0)ex.push([5,lead(pid,E?'en':'pt','sf',sd)+' '+(E?`${v.fC} to finish ${v.cF} (~${v.fo} damage).`:`${v.fC} para terminar ${v.cF} (~${v.fo} de dano).`)]);
+     if(tid==='guerreiro'&&(ak==='mald'||ak==='dist'))t=M.tg(nm(tid),'red',3,A(ak));
+     else if(tid==='velho'&&(ak==='atq'||ak==='mag'))t=M.tg(nm(tid),'red',ak==='atq'?3:2,A(ak));
+     else if(tid==='princesa')t=M.tg(nm(tid),'sh');
+     else if(REACTS[tid])t=M.tg(nm(tid),'rc',pl(tid));
+     if(t){seenN['d'+tid]=1;ex.push([3,t]);}}
+    if(cid&&PLAN[cid]&&!seenN['a'+cid]&&idx>1){seenN['a'+cid]=1;ex.push([4,M.cd(nm(cid),pl(cid))]);}
+    if(d.rt&&(idx%2===1||d.rt.k>=0.3)){const rid=U[d.rt.c];ex.push([3,M.pr(v.rC,v.rF,v.rk,rid?pl(rid):'')]);}
+    if(j.c.foc!==undefined&&j.c.fo>0.5&&idx%2===0)ex.push([5,M.sf(v.fC,v.cF,v.fo)]);
     ex.sort((x,y)=>x[0]-y[0]);const lim=idx===1?4:3;ex.slice(0,lim).forEach(x=>parts.push(x[1]));}
    // reação a crítico, pequeno crítico e falha crítica
    const good=(j.q==='great'||j.q==='good');let rk=null,rv=Object.assign({},v);
