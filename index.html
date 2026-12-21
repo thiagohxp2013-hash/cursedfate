@@ -4446,12 +4446,25 @@ const AN=(function(){
    pr:(C,F,k,p)=>`I think the opponent will try ${C} on ${F} (${k}% to take it down)${p?`. The card can also ${p}`:''}. I got worried.`,sf:(a,b,d)=>`I think you want ${a} to finish ${b} (about ${d}). Good idea!`,cd:(n,p)=>`I read here that ${n} can ${p}. Cool!`,
    tg:(n,k,x,y)=>k==='red'?`Oh, ${n} cuts ${x} damage from ${y}. I think another stat is better.`:k==='sh'?`${n} takes 3 less from everything, until it gets a Critical. What a strong card!`:`Careful, I think ${n} can react: it can ${x}.`,
    ev:{dm:s=>`${s} Oh, what a pity.`,df:s=>`${s} Phew! I think that was good.`,rf:s=>`${s} Wow, I did not expect that.`,rm:s=>`${s} How cool!`,sm:s=>`${s} Poor thing, I think it hurts.`,sf:s=>`${s} It worked! Great.`,ot:s=>`${s} Look at that.`}}}};
+ MT.brobos.pt.sc=(n,r,k)=>`${n} ia cair de qualquer jeito (${k}% de ${r} derrubar). Sacrificar e já meter o Pequeno Crítico garantido foi esperto, mano. Dano que não depende de dado.`;
+ MT.brobos.en.sc=(n,r,k)=>`${n} was going down anyway (${k}% for ${r} to take it down). Sacrificing for the guaranteed Small Critical was smart, man. Damage that does not depend on dice.`;
+ MT.velho.pt.sc=(n,r,k)=>`${n} já estava condenado (${k}% de ${r} derrubá-lo). Entregar-se com um Pequeno Crítico garantido é sabedoria, jovem: nada de depender da sorte.`;
+ MT.velho.en.sc=(n,r,k)=>`${n} was already doomed (${k}% for ${r} to take it down). Giving yourself with a guaranteed Small Critical is wisdom, young one: no relying on luck.`;
+ MT.goblin.pt.sc=(n,r,k)=>`${n} ia morrer de qualquer jeito (${k} em cem)! Goblin gostar: morrer batendo, sem dado! Pequeno Crítico garantido!`;
+ MT.goblin.en.sc=(n,r,k)=>`${n} was going to die anyway (${k} in hundred)! Goblin like: die hitting, no dice! Guaranteed Small Critical!`;
+ MT.atlas.pt.sc=(n,r,k)=>`${n} estava cercado (${k}% de baixa por ${r}). Sacrifício calculado: golpe garantido antes da queda. Doutrina correta.`;
+ MT.atlas.en.sc=(n,r,k)=>`${n} was surrounded (${k}% casualty from ${r}). Calculated sacrifice: a guaranteed blow before the fall. Correct doctrine.`;
+ MT.morte.pt.sc=(n,r,k)=>`Com licença: ${n} cairia de qualquer forma (${k}% por ${r}). Despedir-se com um Pequeno Crítico garantido foi uma escolha gentil e inteligente.`;
+ MT.morte.en.sc=(n,r,k)=>`Pardon me: ${n} would fall anyway (${k}% from ${r}). Bowing out with a guaranteed Small Critical was a kind and clever choice.`;
+ MT.ella.pt.sc=(n,r,k)=>`Acho que o ${n} ia cair de qualquer jeito (${k}%). Então se sacrificar pra dar o Pequeno Crítico garantido foi esperto!`;
+ MT.ella.en.sc=(n,r,k)=>`I think ${n} was going to fall anyway (${k}%). So sacrificing for the guaranteed Small Critical was clever!`;
  const mt=(P,E)=>(MT[P]||MT.brobos)[E?'en':'pt'];
  const evC=(e,r)=>{const a=e.anim||{},t=e.txt||'';if(a.kind==='die')return /oponente caiu|Enemy /.test(r.s)?'df':'dm';
   if(/Anjo da Luz redireciona|Leo ignora|Goblin Esq\. toma|Ella protege|Minhoca troca/.test(t))return /^(O oponente reagiu|The opponent reacted)/.test(r.s)?'rf':'rm';
   if(a.kind==='status')return r.m?'sm':'sf';return 'ot';};
+ function sacOf(rec,k){const a=rec.dp[k].ei,b=k+1<rec.dp.length?rec.dp[k+1].ei:rec.ev.length;for(let i=a;i<b&&i<rec.ev.length;i++)if(/se sacrifica na Última Flechada/.test(rec.ev[i].txt||''))return true;return false;}
  function evLines(rec,k,mine,Nm,E){const a=rec.dp[k].ei,b=k+1<rec.dp.length?rec.dp[k+1].ei:rec.ev.length;const o=[];
-  for(let i=a;i<b&&i<rec.ev.length;i++){const e=rec.ev[i];if(e.t!=='msg')continue;const r=evSent(e,mine,Nm,E);if(r){r.c=evC(e,r);o.push(r);}}
+  for(let i=a;i<b&&i<rec.ev.length;i++){const e=rec.ev[i];if(e.t!=='msg')continue;const r=evSent(e,mine,Nm,E);if(r){r.c=evC(e,r);r.i=i;o.push(r);}}
   o.sort((x,y)=>x.p-y.p);return o;}
  function teamIds(rec,U,mine){const my=[],fo=[];for(const u in U){(mine.has(+u)?my:fo).push(U[u]);}return{my:[...new Set(my)],fo:[...new Set(fo)]};}
  function cardNote(id,E,pick2){const p=PLAN[id];return p?p[E?1:0]:null;}
@@ -4474,7 +4487,7 @@ const AN=(function(){
    if(/^CRÍTICO!/.test(t))cls='crit';else if(/^Pequeno Crítico!/.test(t))cls='pc';else if(/Falha crítica!/.test(t))cls='fail';
    if(!cls||!an)continue;
    const actor=cls==='fail'?an.uid:an.from;const mineA=mine.has(actor);
-   const x={cls,C:actor,F:cls==='fail'?null:an.uid,d:cls==='fail'?3:(an.val||0)};
+   const x={cls,C:actor,F:cls==='fail'?null:an.uid,d:cls==='fail'?3:(an.val||0),i};
    if(!inFoe&&mineA&&!o.me)o.me=x;
    else if(inFoe&&!mineA&&!o.foe)o.foe=x;
   }
@@ -4513,28 +4526,29 @@ const AN=(function(){
   for(let k=0;k<rec.dp.length;k++){
    const d=rec.dp[k];
    const j=judge(d);if(!j)continue;idx++;
+   if(d.rt&&d.rt.f===j.c.c&&d.rt.k>=0.4&&sacOf(rec,k)){if(j.q==='meh'||j.q==='bad')j.q='good';j.kind='sac';j.pos=true;}
    const oc=outcome(rec,k,mine);
    const v=vars(j,Nm,d,oc);cnt[j.q]++;
-   const parts=[];const sd=idx+d.ei;
+   const segs=[];const sd=idx+d.ei;const AD=(t,at)=>segs.push({t,at:at||0});const bEnd=k+1<rec.dp.length?rec.dp[k+1].ei:rec.ev.length;
    // contexto da partida (vida total de cada lado)
    if(P.ctx&&d.my&&d.en){const ms=d.my.reduce((a,x)=>a+Math.max(0,x),0),es=d.en.reduce((a,x)=>a+Math.max(0,x),0);let key=null;
     if(idx===1)key='open';else if(d.my.length===1&&d.en.length>1)key='last';else if(es>0&&ms<es*0.65)key='behind';else if(ms>es*1.6)key='ahead';
-    if(key&&(key==='open'||key==='last'||idx%2===0)&&P.ctx[key])parts.push(pk('ctx'+key,P.ctx[key],sd));}
-   parts.push(pk('in'+j.q,P.intro[j.q],sd));
-   if(j.pos){parts.push((typeof P.why[j.kind]==='function'?P.why[j.kind]:pk('wy'+j.kind,P.why[j.kind],sd))(v));if(j.kind==='plan')iss.ahead=(iss.ahead||0);}
-   else{parts.push((typeof P.fact[j.kind]==='function'?P.fact[j.kind]:pk('ft'+j.kind,P.fact[j.kind],sd))(v));iss[j.kind]=(iss[j.kind]||0)+1;}
-   if(P.strat){const alt=d.top.find(x=>!(x.c===j.c.c&&x.a===j.c.a&&x.f===j.c.f));if(alt){const Ai=a=>(ICON[a]||'')+' '+(LBL[a]||a);parts.push(pk('strat',P.strat,sd)(Object.assign({},v,{aC:Nm(alt.c),aA:Ai(alt.a),aF:Nm(alt.f),ae:fx(alt.e),ak:pc(alt.k)})));}}
+    if(key&&(key==='open'||key==='last'||idx%2===0)&&P.ctx[key])AD(pk('ctx'+key,P.ctx[key],sd));}
+   AD(pk('in'+j.q,P.intro[j.q],sd));
+   if(j.pos){AD(j.kind==='sac'?mt(pid,E).sc(v.cC,Nm(d.rt.c),pc(d.rt.k)):(typeof P.why[j.kind]==='function'?P.why[j.kind]:pk('wy'+j.kind,P.why[j.kind],sd))(v));if(j.kind==='plan')iss.ahead=(iss.ahead||0);}
+   else{AD((typeof P.fact[j.kind]==='function'?P.fact[j.kind]:pk('ft'+j.kind,P.fact[j.kind],sd))(v));iss[j.kind]=(iss[j.kind]||0)+1;}
+   if(P.strat){const alt=d.top.find(x=>!(x.c===j.c.c&&x.a===j.c.a&&x.f===j.c.f));if(alt){const Ai=a=>(ICON[a]||'')+' '+(LBL[a]||a);AD(pk('strat',P.strat,sd)(Object.assign({},v,{aC:Nm(alt.c),aA:Ai(alt.a),aF:Nm(alt.f),ae:fx(alt.e),ak:pc(alt.k)})));}}
    // pensar à frente: preparar abate, impedir resposta perigosa, ou aviso de risco
    const c=j.c;let th=null;
    if(d.rt&&d.rt.k>=0.3&&c.f===d.rt.c&&c.k>=0.4)th='deny';
    else if(c.fo&&c.k<0.5&&c.fh>c.e&&c.e+c.fo>=c.fh&&c.foc!==undefined&&(j.q==='great'||j.q==='good'))th='combo';
-   else if(d.rt&&d.rt.k>=0.3&&c.f!==d.rt.c&&c.k<0.5&&j.kind!=='ahead'&&dg<2){th='danger';dg++;}
-   if(th&&P.think&&P.think[th]){parts.push((typeof P.think[th]==='function'?P.think[th]:pk('th'+th,P.think[th],sd))(v));if(th==='danger')iss.danger=(iss.danger||0)+1;}
+   else if(d.rt&&d.rt.k>=0.3&&c.f!==d.rt.c&&c.k<0.5&&j.kind!=='ahead'&&j.kind!=='sac'&&dg<2){th='danger';dg++;}
+   if(th&&P.think&&P.think[th]){AD((typeof P.think[th]==='function'?P.think[th]:pk('th'+th,P.think[th],sd))(v));if(th==='danger')iss.danger=(iss.danger||0)+1;}
    // mentores: os dois times, previsões, habilidades e efeitos (voz de cada mentor)
    {const ex=[],cid=U[j.c.c],tid=U[j.c.f],ak=j.c.a,A=a=>(LBL[a]||a),M=mt(pid,E),pl=id=>PLAN[id]?PLAN[id][E?1:0]:'';
     if(idx===1){const l=T.fo.filter(i=>PLAN[i]).slice(0,2);if(l.length)ex.push([1,M.fo(l.map(i=>M.ph(nm(i),pl(i))).join(M.jn))]);}
     const evs=evLines(rec,k,mine,Nm,E).filter(x=>x.p<=3);
-    if(evs.length)ex.push([2,M.ev[evs[0].c](evs[0].s)]);
+    if(evs.length)ex.push([2,M.ev[evs[0].c](evs[0].s),evs[0].i+1]);
     if(tid&&!seenN['d'+tid]){let t=null;
      if(tid==='guerreiro'&&(ak==='mald'||ak==='dist'))t=M.tg(nm(tid),'red',3,A(ak));
      else if(tid==='velho'&&(ak==='atq'||ak==='mag'))t=M.tg(nm(tid),'red',ak==='atq'?3:2,A(ak));
@@ -4542,17 +4556,17 @@ const AN=(function(){
      else if(REACTS[tid])t=M.tg(nm(tid),'rc',pl(tid));
      if(t){seenN['d'+tid]=1;ex.push([3,t]);}}
     if(d.rt&&d.rt.k>=0.4&&j.q!=='great'){const rid=U[d.rt.c];ex.push([4,M.pr(v.rC,v.rF,v.rk,rid?pl(rid):'')]);}
-    ex.sort((x,y)=>x[0]-y[0]);const lim=idx===1?2:1;ex.slice(0,lim).forEach(x=>parts.push(x[1]));}
+    ex.sort((x,y)=>x[0]-y[0]);const lim=idx===1?2:1;ex.slice(0,lim).forEach(x=>AD(x[1],x[2]));}
    // reação a crítico, pequeno crítico e falha crítica
-   const good=(j.q==='great'||j.q==='good');let rk=null,rv=Object.assign({},v);
+   const good=(j.q==='great'||j.q==='good');let rk=null,rxAt=0,rv=Object.assign({},v);
    const fill=(x)=>{rv.xC=Nm(x.C);rv.xF=x.F!==null?Nm(x.F):'';rv.xd=x.d;};
-   if(oc.me){fill(oc.me);rk=oc.me.cls==='crit'?('mc_'+(good?'g':'l')):(oc.me.cls==='pc'?('mp_'+(good?'g':'l')):('mf_'+(good?'g':'b')));lk[rk.slice(0,2)]++;}
-   else if(oc.foe){fill(oc.foe);rk=oc.foe.cls==='crit'?'fc':(oc.foe.cls==='pc'?'fp':'ff');lk[rk]++;}
-   if(rk&&P.rx&&P.rx[rk])parts.push((typeof P.rx[rk]==='function'?P.rx[rk]:pk('rx'+rk,P.rx[rk],sd))(rv));
-   if(j.q!=='great'&&d.fr&&d.fr.length){const f=d.fr[0];freeSeen[f.t]=(freeSeen[f.t]||0)+1;if(freeSeen[f.t]<=1){parts.push(P.free(f.l));iss.free=(iss.free||0)+1;}}
+   if(oc.me){rxAt=oc.me.i+1;fill(oc.me);rk=oc.me.cls==='crit'?('mc_'+(good?'g':'l')):(oc.me.cls==='pc'?('mp_'+(good?'g':'l')):('mf_'+(good?'g':'b')));lk[rk.slice(0,2)]++;}
+   else if(oc.foe){rxAt=oc.foe.i+1;fill(oc.foe);rk=oc.foe.cls==='crit'?'fc':(oc.foe.cls==='pc'?'fp':'ff');lk[rk]++;}
+   if(rk&&P.rx&&P.rx[rk])AD((typeof P.rx[rk]==='function'?P.rx[rk]:pk('rx'+rk,P.rx[rk],sd))(rv),rxAt);
+   if(j.q!=='great'&&d.fr&&d.fr.length){const f=d.fr[0];freeSeen[f.t]=(freeSeen[f.t]||0)+1;if(freeSeen[f.t]<=1){AD(P.free(f.l));iss.free=(iss.free||0)+1;}}
    const closer=pk('en'+j.q,P.end[j.q],idx*3+d.ei);
    const tag=oc.me?` · ${(E?OCE:OCP)[oc.me.cls]}`:'';
-   items.push({ei:d.ei,q:j.q,head:`${(E?QLE:QLP)[j.q]} · ${Nm(j.c.c)} ${ICON[j.c.a]||''} → ${Nm(j.c.f)}${tag}`,body:parts.join(' '),closer});
+   items.push({ei:d.ei,q:j.q,head:`${(E?QLE:QLP)[j.q]} · ${Nm(j.c.c)} ${ICON[j.c.a]||''} → ${Nm(j.c.f)}`,tag,tagAt:oc.me?oc.me.i+1:0,segs,end:bEnd,body:segs.map(x=>x.t).join(' '),closer});
   }
   const top=Object.keys(iss).filter(x=>iss[x]>0).sort((a,b)=>iss[b]-iss[a]).slice(0,2);
   const S={n:items.length,g:cnt.great,m:cnt.good+cnt.meh,b:cnt.bad};if(E){S.tg=S.g+(S.g===1?' great one':' great ones');S.tm=S.m+(S.m===1?' so-so one':' so-so ones');S.tb=S.b+(S.b===1?' poor one':' poor ones');}else{S.tg=S.g+(S.g===1?' ótima':' ótimas');S.tm=S.m+(S.m===1?' mediana':' medianas');S.tb=S.b+(S.b===1?' ruim':' ruins');}
@@ -4645,7 +4659,7 @@ const RP=(function(){
    const per=AN.per(st.pid);
    if(st.i>=n){bub=`<div class="cmtbub end"><img src="${img(st.pid,-9)}" alt=""><div><b>${per.nm}</b><div class="bt">${st.an.sum}</div></div></div>`;}
    else{const it=curItem();
-    if(it)bub=`<div class="cmtbub ${it.q}"><img src="${img(st.pid,-9)}" alt=""><div><b>${per.nm}</b> <small>${esc(it.head)}</small><div class="bt">${esc(it.body)}</div><div class="bt cl"><i>${esc(it.closer)}</i></div></div></div>`;
+    if(it)bub=`<div class="cmtbub ${it.q}"><img src="${img(st.pid,-9)}" alt=""><div><b>${per.nm}</b> <small>${esc(it.head+(it.tag&&it.tagAt<=st.i?it.tag:''))}</small><div class="bt">${esc(it.segs?it.segs.filter(x=>x.at<=st.i).map(x=>x.t).join(' '):it.body)}</div>${(!it.end||st.i>=it.end)?`<div class="bt cl"><i>${esc(it.closer)}</i></div>`:''}</div></div>`;
     else bub=`<div class="cmtbub"><img src="${img(st.pid,-9)}" alt=""><div><b>${per.nm}</b><div class="bt">${per.idle}</div></div></div>`;}
   }
   return [ctl,bar+bub];
