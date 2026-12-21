@@ -3822,10 +3822,17 @@ const RC=(function(){
   let b=null;for(const a2 of ATT){if(!furia&&(a2===x.attr||(a2==='dist'&&c.nodist)))continue;if(a2==='dist'&&c.nodist)continue;
    for(const f2 of g.foesOf(p)){if(!furia&&f2===x.f)continue;const[e2,k2]=g.exp(c,a2,f2);const s2=e2*(1+g.threat(f2,p)/8)+5*k2;if(!b||s2>b.s)b={s:s2,e:e2,k:k2,a:a2,f:f2};}}
   return b;}
+ // ganhos indiretos: vida roubada (Dracofago), vida por abate (Slime, Cresciboca)
+ function ind(g,p,x){const c=x.c;if(c.sil||!c.alive)return null;const md=x.mods||{};
+  let r=null;const ek=g.exp(c,x.attr,x.f,!!md.bomb,!!(md.furiapc||md.ultima));
+  if(c.id==='dracofago'){const neg=x.f.burn>0||x.f.bleed>=0||x.f.poison||x.f.para>0;const v=Math.min(ek[0]/3+(neg?0.5:0),Math.max(0,c.maxhp-c.hp));if(v>0)r={t:'drac',v,s:0.7*v};}
+  if(c.id==='slime'&&ek[1]>0){const v=3*ek[1];if(!r||v>r.v)r={t:'slime',v,s:0.7*v};}
+  const cb=g.has(p,'cresciboca');if(cb&&!cb.sil&&ek[1]>0){const v=2*ek[1];if(!r||v>r.v)r={t:'cresci',v,s:0.7*v};}
+  return r;}
  function detail(g,p,x,sc){
   const mods=x.mods||{};const luck=!!mods.furiapc||!!mods.ultima,bomb=!!mods.bomb;
   const ek=g.exp(x.c,x.attr,x.f,bomb,luck),pv=g.preview(x.c,x.attr,x.f,mods);const x2=x.x2;if(x2){ek[0]+=x2.e;ek[1]=1-(1-ek[1])*(1-x2.k);}
-  return{x2:x2?{a:x2.a,f:x2.f.uid,e:+x2.e.toFixed(1)}:undefined,c:x.c.uid,a:x.attr,f:x.f.uid,m:Object.keys(mods).filter(k=>mods[k]).join(','),sc:+sc.toFixed(2),e:+ek[0].toFixed(2),k:+ek[1].toFixed(2),n:pv.norm,cr:pv.crit,
+  return{ib:x.ib?{t:x.ib.t,v:+x.ib.v.toFixed(1)}:undefined,x2:x2?{a:x2.a,f:x2.f.uid,e:+x2.e.toFixed(1)}:undefined,c:x.c.uid,a:x.attr,f:x.f.uid,m:Object.keys(mods).filter(k=>mods[k]).join(','),sc:+sc.toFixed(2),e:+ek[0].toFixed(2),k:+ek[1].toFixed(2),n:pv.norm,cr:pv.crit,
    of:g.stat(x.c,x.attr),df:x.attr==='mald'?g.stat(x.f,'res'):g.stat(x.f,x.attr),fh:x.f.hp,th:+g.threat(x.f,p).toFixed(1)};
  }
  function foOf(d,x,g){let best=0,bc;for(const y of d.full){if(y.f!==x.f||y.c===x.c)continue;const e=g.exp(y.c,y.attr,y.f,!!(y.mods&&y.mods.bomb),false)[0];if(e>best){best=e;bc=y.c.uid;}}return best>0?{fo:+best.toFixed(1),foc:bc}:null;}
@@ -3839,13 +3846,13 @@ const RC=(function(){
  function dp(g,req){
   if(!cur||cur.g!==g||req.p!==ST.seat)return null;
   try{const p=req.p;const full=g.candidates(p);
-   for(const x of full){const b=dbl(g,p,x);if(b){x.sc+=b.s;x.x2=b;}}full.sort((a,b)=>b.sc-a.sc);
+   for(const x of full){const b=dbl(g,p,x);if(b){x.sc+=b.s;x.x2=b;}const o=ind(g,p,x);if(o){x.sc+=o.s;x.ib=o;}}full.sort((a,b)=>b.sc-a.sc);
    const d={ei:cur.ev.length,r:g.round(),top:full.slice(0,5).map(x=>detail(g,p,x,x.sc)),g,full,p,act:null};
-   const fr=[];for(const o of g.freeOptions(p)){if(['impacto','gigante','curildo','novato'].includes(o.t))fr.push({t:o.t,l:o.label});}
+   const fr=[];for(const o of g.freeOptions(p)){if(['impacto','gigante','curildo','novato'].includes(o.t)||(o.t==='luna'&&g.alive(p).some(y=>y.maxhp-y.hp>=2||y.burn>0||y.bleed>=0||y.poison)))fr.push({t:o.t,l:o.label});}
    d.fr=fr;
    try{d.my=g.alive(p).map(c=>c.hp);d.en=g.foesOf(p).map(c=>c.hp);
     const q=g.seats.find(s=>g.grp[s]!==g.grp[p]);
-    if(q!==undefined){const ec=g.candidates(q);for(const y of ec){const b=dbl(g,q,y);if(b){y.sc+=b.s;y.x2=b;}}ec.sort((a,b)=>b.sc-a.sc);if(ec.length){const x=ec[0],ek=g.exp(x.c,x.attr,x.f,!!(x.mods&&x.mods.bomb),false);if(x.x2){ek[0]+=x.x2.e;ek[1]=1-(1-ek[1])*(1-x.x2.k);}d.rt={c:x.c.uid,f:x.f.uid,e:+ek[0].toFixed(1),k:+ek[1].toFixed(2)};}}
+    if(q!==undefined){const ec=g.candidates(q);for(const y of ec){const b=dbl(g,q,y);if(b){y.sc+=b.s;y.x2=b;}const o=ind(g,q,y);if(o){y.sc+=o.s;y.ib=o;}}ec.sort((a,b)=>b.sc-a.sc);if(ec.length){const x=ec[0],ek=g.exp(x.c,x.attr,x.f,!!(x.mods&&x.mods.bomb),false);if(x.x2){ek[0]+=x.x2.e;ek[1]=1-(1-ek[1])*(1-x.x2.k);}d.rt={c:x.c.uid,f:x.f.uid,e:+ek[0].toFixed(1),k:+ek[1].toFixed(2)};}}
    }catch(e){}
    return d;}catch(e){return null;}
  }
@@ -3859,6 +3866,7 @@ const RC=(function(){
     if(!x){const ek=g.exp(a.c,a.attr,a.f,bomb,false);x={c:a.c,attr:a.attr,f:a.f,mods:a.mods||{},sc:ek[0]*(1+g.threat(a.f,d.p)/8)+5*ek[1]};}
     if(a.mods&&a.mods.furia&&x.c.id==='guerreiroe'&&!x.x2){x=Object.assign({},x);const b=dbl(g,d.p,x,true);if(b){x.sc+=b.s-2;x.x2=b;}}
     else if(!x.x2){const b=dbl(g,d.p,x);if(b){x=Object.assign({},x);x.sc+=b.s;x.x2=b;}}
+    if(!x.ib){const o=ind(g,d.p,x);if(o){x=Object.assign({},x);x.sc+=o.s;x.ib=o;}}
     d.act='atk';d.ch=detail(g,d.p,x,x.sc);d.rk=idx;d.nc=d.full.length;
     try{const lst=[];const n=Math.min(4,d.top.length);
      for(let i=0;i<n;i++){const t=d.top[i],y=d.full[i];const f=foOf(d,y,g);if(f){t.fo=f.fo;t.foc=f.foc;}lst.push({ref:t,x:y});}
@@ -4503,6 +4511,18 @@ const AN=(function(){
  MT.morte.en.t2=(n,a,f,e)=>`Pardon me, ${n} still strikes a second time: ${a} on ${f}, ${e} more. Both should be counted.`;
  MT.ella.pt.t2=(n,a,f,e)=>`O ${n} ataca de novo! ${a} em ${f}, mais uns ${e}. É por isso que vale tanto!`;
  MT.ella.en.t2=(n,a,f,e)=>`${n} attacks again! ${a} on ${f}, about ${e} more. That's why it's worth so much!`;
+ MT.brobos.pt.ib=(n,d)=>`E tem bônus escondido: ${n} ${d}. Isso entra na conta, mano.`;
+ MT.brobos.en.ib=(n,d)=>`And there's a hidden bonus: ${n} ${d}. That counts, man.`;
+ MT.velho.pt.ib=(n,d)=>`Há um ganho que poucos veem, jovem: ${n} ${d}.`;
+ MT.velho.en.ib=(n,d)=>`There is a gain few can see, young one: ${n} ${d}.`;
+ MT.goblin.pt.ib=(n,d)=>`${n} ainda ganhar extra! ${n} ${d}! Goblin gostar!`;
+ MT.goblin.en.ib=(n,d)=>`${n} still get extra! ${n} ${d}! Goblin like!`;
+ MT.atlas.pt.ib=(n,d)=>`Ganho logístico: ${n} ${d}. Incluído na avaliação.`;
+ MT.atlas.en.ib=(n,d)=>`Logistics gain: ${n} ${d}. Included in the assessment.`;
+ MT.morte.pt.ib=(n,d)=>`Com licença, há um ganho discreto: ${n} ${d}.`;
+ MT.morte.en.ib=(n,d)=>`Pardon me, there is a quiet gain: ${n} ${d}.`;
+ MT.ella.pt.ib=(n,d)=>`Olha, o ${n} ainda ganha uma coisinha: ${n} ${d}!`;
+ MT.ella.en.ib=(n,d)=>`Look, ${n} also gets a little extra: ${n} ${d}!`;
  const mt=(P,E)=>(MT[P]||MT.brobos)[E?'en':'pt'];
  const evC=(e,r)=>{const a=e.anim||{},t=e.txt||'';if(a.kind==='die')return /oponente caiu|Enemy /.test(r.s)?'df':'dm';
   if(/Anjo da Luz redireciona|Leo ignora|Goblin Esq\. toma|Ella protege|Minhoca troca/.test(t))return /^(O oponente reagiu|The opponent reacted)/.test(r.s)?'rf':'rm';
@@ -4609,6 +4629,7 @@ const AN=(function(){
    {const ex=[],cid=U[j.c.c],tid=U[j.c.f],ak=j.c.a,A=a=>(LBL[a]||a),M=mt(pid,E),pl=id=>PLAN[id]?PLAN[id][E?1:0]:'';
     if(idx===1){const l=T.fo.filter(i=>PLAN[i]).slice(0,2);if(l.length)ex.push([1,M.fo(l.map(i=>M.ph(nm(i),pl(i))).join(M.jn))]);}
     if(j.c.x2&&cid&&j.c.x2.e>=1)ex.push([1,M.t2(nm(cid),A(j.c.x2.a),Nm(j.c.x2.f),fx(j.c.x2.e))]);
+    if(j.c.ib&&cid&&j.c.ib.v>=1.2){const b=j.c.ib,vs=fx(b.v).replace(/,0$/,'');const ds=b.t==='drac'?(E?`recovers about ${vs} life with this hit`:`recupera uns ${vs} de vida com esse golpe`):(b.t==='slime'?(E?'gains 3 life if it takes a card down':'ganha 3 de vida se abater'):(E?'gives 2 life to an ally if this hit takes a card down':'dá 2 de vida a um aliado se esse golpe abater'));ex.push([1,M.ib(b.t==='cresci'?nm('cresciboca'):nm(cid),ds)]);}
     const evs=evLines(rec,k,mine,Nm,E).filter(x=>x.p<=3);
     if(evs.length)ex.push([2,M.ev[evs[0].c](evs[0].s),evs[0].i+1]);
     if(tid&&!seenN['d'+tid]){let t=null;
