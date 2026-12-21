@@ -438,6 +438,11 @@ img[src^="data:image/webp"]{background:linear-gradient(160deg,#ecdcf7,#d6b3ea)}
 .str-r.ok{opacity:.6}.str-r.pend{border-color:#7bea6d;box-shadow:0 0 10px #7bea6d88}
 .pz-cap{margin:6px 0;padding:7px 10px;border:2px solid #000;border-radius:12px;background:rgba(0,0,0,.35);color:#fff;font-size:13px;display:flex;flex-direction:column;gap:2px}
 .pz-cap span{opacity:.85;font-size:12px}
+.pz-nat .pz-row{grid-template-columns:58px 1fr}
+.pz-nat .pz-cols{grid-template-columns:58px 1fr}
+.pz-nat .pz-cols span:last-child{color:#fff}
+.pz-nat .pz-banner{background:linear-gradient(120deg,#7a1020,#c0392b 55%,#1f7a46)}
+.pz-nat .pz-free{background:linear-gradient(90deg,#1c3b2c,#2c6a45)}
 /* passe: coleta manual */
 .pz-c.can{cursor:pointer;padding-bottom:38px;box-shadow:inset 0 0 0 2px #7bea6d;animation:pzp 1.4s ease-in-out infinite}
 @keyframes pzp{50%{box-shadow:inset 0 0 0 3px #b6ffae,inset 0 0 18px #7bea6d99}}
@@ -5426,7 +5431,22 @@ function natGift(r){
   else{rgS().dc+=15;r.msg='🎁 Presente: +15 🔮!';}}
 function natRwTxt(pr){return [pr.coins?'🪙 '+pr.coins:'',pr.dc?'🔮 '+pr.dc:'',pr.packs?'📦 '+pr.packs:'',pr.item?'🎁 '+esc(PF.itemName(pr.item)):'',pr.skin?'🎨 Skin: <b>'+esc(PF.skinData(pr.skin).name)+'</b>':''].filter(Boolean).join(' · ');}
 function natPop(list){if(!list||!list.length)return '';return `<div class="reward"><b>🎄 Passe de Natal</b><br>${list.map(r=>`<small>Marco ${r.n*PF.NAT_PASS_STEP} pts: ${natRwTxt(r)}</small>`).join('<br>')}</div>`;}
+// ---- Passe de Natal: mesmo estilo do passe padrão (Pass Royale), só visual; entrega continua automática
+function natPassRow(n,D){
+  const pr=PF.NAT_PASS[n],ok=D.mrn>=n,nx=!ok&&D.mrn===n-1,big=!!(pr.skin||pr.item||pr.packs);
+  return `<div class="pz-row ${big?'mile':''} ${ok?'ok':''} ${nx?'nx':''}" ${nx?'id="dtNext"':''}>`+
+   `<div class="pz-node"><span>${n}</span><small>${n*PF.NAT_PASS_STEP}</small></div>`+
+   `<div class="pz-c pz-free ${ok?'got':''}">${rgTiles(pr,true)}${ok?'<i class="pz-ck">✔</i>':(nx?'':'<i class="pz-ck lk">🔒</i>')}</div></div>`;
+}
 function natTrailHTML(){
+  const D=PF.natDun(ST.me),st=PF.NAT_PASS_STEP,mx=PF.NAT_PASS_MAX,done=D.mrn>=mx,cur=done?st:(D.pts%st),h=Math.floor(PF.natLeft()/3600000),left=h>=24?Math.floor(h/24)+'d '+(h%24)+'h':h+'h';
+  let rows='';for(let n=1;n<=mx;n++)rows+=natPassRow(n,D);
+  return `<div class="draft trk pz pz-nat"><div class="hdr"><button class="ghost sm" data-act="rgHome">‹ Dungeon de Natal</button><b>🎁 Passe de Natal</b><span class="coins s">🔮 ${rgS().dc}</span></div>`+
+   `<div class="pz-banner"><b>🎄 Natal no Coliseu</b><span>⏳ ${left}</span></div>`+
+   `<div class="pz-sticky"><div class="pz-head"><div class="pz-badge">${Math.min(D.mrn,mx)}</div><div class="pz-prog"><div class="pz-bar"><i style="width:${Math.round(100*cur/st)}%"></i><span>${done?'MÁX':cur+'/'+st}</span></div><small>${D.pts} pts · ${done?'passe completo':'faltam '+(st-cur)+' para o marco '+(D.mrn+1)}</small></div></div><div class="pz-cols"><span></span><span>🎁 PRÊMIOS</span></div></div>`+
+   `<div class="pz-list">${rows}</div><p class="pz-note">Os pontos vêm só da <b>Dungeon de Natal</b> e não contam no Céus Estrelados. Os prêmios entram na conta sozinhos ao alcançar cada marco. A skin Bruxa Noel (marco ${mx}, ${mx*st} pts) é exclusiva do evento. Termina em 26/12 às 6h.</p></div>`;
+}
+function natTrailHTMLOld(){
   const D=PF.natDun(ST.me),h=Math.floor(PF.natLeft()/3600000),left=h>=24?Math.floor(h/24)+' dia(s)':h+' h';let rows='';
   for(let n=1;n<=PF.NAT_PASS_MAX;n++){const pr=PF.NAT_PASS[n],ok=D.mrn>=n,nx=D.mrn===n-1;
     rows+=`<div class="trow ${pr.skin?'big':''} ${ok?'ok':''} ${nx?'nx':''}"><b class="tp">${n*PF.NAT_PASS_STEP}</b><div class="trw">${natRwTxt(pr)}</div><i>${ok?'✔':(nx?'▶':'🔒')}</i></div>`;}
