@@ -3887,42 +3887,42 @@ const AN=(function(){
  const fx=n=>Number(n).toFixed(1).replace('.',',');
  const pc=x=>Math.round(x*100);
  const PERPT={
-  brobos:{nm:'Brobos',idle:'Vou calcular cada jogada. Pode jogar.',
-   intro:{great:['Correto. Os números concordam com você.','Boa decisão. Racional e eficiente.','Exatamente o que a análise recomendaria.','Jogada ótima. Sem ressalvas.','Isso foi cálculo, não sorte. Respeito.'],
-    good:['Aceitável. Existe uma opção marginalmente melhor.','Boa, mas não ótima. A diferença é pequena e mensurável.','Decisão razoável. Vamos aos números.','Funciona. Só não maximiza o resultado.'],
-    meh:['Isso foi um erro de cálculo. O seu.','Hmm. Você escolheu justo a opção que a matemática descartou.','Interessante. Estatisticamente, péssima ideia.','Refiz a conta três vezes. O resultado não melhorou.','Se a ideia era desperdiçar valor, parabéns: funcionou.'],
-    bad:['Isso foi um desastre. E eu nem precisei calcular, mas calculei por precisão.','Você ignorou todos os números e escolheu o pior caminho. Impressionante.','Procurei lógica nessa jogada. Não existe.','Um sapo sem cérebro decidiria melhor. E o sapo aqui sou eu.','Sério? Eu mostro a conta e você escolhe o contrário?']},
-   why:{kill:[v=>`${v.cC} com ${v.cA} em ${v.cF}: ${v.ck}% de chance de abate. Carta fora de jogo causa dano zero, então é a melhor troca possível.`,v=>`Probabilidade de abate de ${v.ck}% em ${v.cF}. Remover uma carta elimina todos os ataques futuros dela. Lógica pura.`],
-    threat:[v=>`${v.cF} era a maior ameaça (${v.cth}). Neutralizar quem mais causa dano reduz o que você perde a cada turno.`,v=>`Alvo certo: ${v.cF}, ameaça ${v.cth}, a maior da mesa. Prioridade bem calculada.`],
-    dmg:[v=>`${v.cC} com ${v.cA} em ${v.cF}: ~${v.ce} de dano esperado, o maior valor entre as opções.`,v=>`Dano esperado de ~${v.ce}, o máximo disponível. Você maximizou o turno.`],
-    plan:[v=>`${v.cC} com ${v.cA} em ${v.cF} rende só ~${v.ce} agora, contra ~${v.be} da opção imediata. Mas, simulando os próximos turnos, você fica com ${v.lc}% de vantagem estimada contra ${v.lb}%. Pensou à frente. Raro.`,v=>`Dano imediato menor (~${v.ce} contra ~${v.be}), porém a simulação de alguns turnos dá ${v.lc}% de vantagem contra ${v.lb}%. Decisão de longo prazo correta.`]},
-   fact:{kill:[v=>`Dava para abater ${v.bF} (${v.bk}% de chance) com ${v.bC} de ${v.bA}. Você foi em ${v.cF}: só ${v.ck}%. Abate remove ataques futuros; dano espalhado não.`,v=>`${v.bF} estava ao alcance de um abate (${v.bk}%) e você escolheu ${v.cF} (${v.ck}%). Probabilidade de abate vale mais que dano solto.`],
-    target:[v=>`O alvo era ${v.bF}: ameaça ${v.bth} contra ${v.cth} de ${v.cF}. Bata primeiro em quem causa mais dano ao seu time.`,v=>`${v.bF} (ameaça ${v.bth}) machuca mais que ${v.cF} (${v.cth}). Eliminar a maior fonte de dano vem primeiro.`],
-    attr:[v=>`${v.bA} de ${v.cC} é ${v.bof} contra defesa ${v.bdf}; seu ${v.cA} é ${v.cof} contra ${v.cdf}. Dano é ataque menos defesa: olhe a defesa antes de clicar.`,v=>`Você usou ${v.cA} (${v.cof} contra defesa ${v.cdf}) quando ${v.bA} era ${v.bof} contra ${v.bdf}. A diferença de defesa decide o dano.`],
-    card:[v=>`${v.bC} faria ~${v.be} com ${v.bA} em ${v.bF}; ${v.cC} faz só ~${v.ce}. Quem causa mais dano deveria atacar.`,v=>`Comparação direta: ~${v.be} de ${v.bC} contra ~${v.ce} de ${v.cC}. O atacante certo estava parado.`],
-    dmg:[v=>`Dano esperado ~${v.ce} contra ~${v.be} da melhor opção. A diferença é valor perdido.`,v=>`Havia ~${v.be} de dano disponível e você pegou ~${v.ce}. Diferença pequena por turno, grande no fim.`],
-    ahead:[v=>`Pelo dano de agora parece boa, mas simulando alguns turnos, ${v.bC} com ${v.bA} em ${v.bF} dá ${v.lb}% de vantagem estimada contra ${v.lc}% da sua. Faltou olhar à frente.`,v=>`Leitura de longo prazo: sua jogada leva a ${v.lc}% de vantagem, a alternativa (${v.bC}, ${v.bA} em ${v.bF}) leva a ${v.lb}%. O turno seguinte pesa.`]},
-   end:{great:['Mantenha esse padrão.','Sem observações adicionais. Raro eu dizer isso.','Dados e decisão alinhados. Continue.'],
-    good:['Compare as opções e você chega no ótimo.','Falta pouco. Pouco, não nada.'],
-    meh:['Dica de graça: olhe o dano esperado antes de clicar. Funciona sempre. Quase sempre com você.','Pensar custa zero turnos. Experimenta.','Se tem número na tela, o número serve para ser lido.'],
-    bad:['Sugestão: reler a análise. Devagar. Eu espero.','Se for para errar assim, jogue de olhos fechados. Pelo menos é coerente.','Anotado: sua melhor jogada hoje foi abrir o jogo.']},
-   free:l=>`Havia ${l} disponível, e isso não gasta o turno. Eficiência desperdiçada.`,
-   ctx:{open:['Abertura da partida. Vou avaliar cada decisão pelos números.','Primeira jogada analisada. Vamos ver se a lógica sobrevive.'],behind:['Você está atrás em vida total. Cada decisão pesa mais agora.','Placar de vida desfavorável. Erro aqui custa caro.'],ahead:['Você lidera em vida. Agora é conservar e fechar.','Vantagem de vida sua. O risco certo é nenhum.'],last:['Sua última carta. Erro aqui não tem segunda chance.']},
-   think:{combo:[v=>`Leitura de dois turnos: deixa ${v.cF} fraco e ${v.fC} termina o serviço depois (~${v.fo} de dano). Boa preparação.`,v=>`Detalhe racional: o dano em ${v.cF} somado ao de ${v.fC} (~${v.fo}) fecha o abate em sequência.`],
-    danger:[v=>`Atenção: ${v.rC} podia derrubar ${v.rF} (${v.rk}% de chance) no turno seguinte, e essa jogada não impede.`,v=>`Risco ignorado: ${v.rC} tem ${v.rk}% de chance de abater ${v.rF} na resposta.`],
-    deny:[v=>`E ainda neutralizou ${v.rC}, quem mais podia te derrubar (${v.rk}% contra ${v.rF}). Boa antecipação.`,v=>`Bônus: tirou de ação ${v.rC}, que ameaçava ${v.rF} com ${v.rk}% de abate.`]},
-   rx:{mc_g:[v=>`Crítico! ${v.xC} causou ${v.xd} em ${v.xF}. Boa escolha amplificada pelo dado.`,v=>`E saiu Crítico: ${v.xd} de dano. Chance de 3 em 36 no turno certo. Aproveite.`],
-    mc_l:[v=>`Crítico (${v.xd} em ${v.xF}), mas não se engane: foi sorte, não decisão.`,v=>`O dado te salvou: ${v.xd} em ${v.xF}. A jogada continua errada.`],
-    mp_g:[v=>`Pequeno Crítico: ${v.xd} em ${v.xF}. Jogada boa com bônus.`,v=>`Pequeno Crítico confirmado, ${v.xd} de dano. Cálculo e dado concordaram.`],
-    mp_l:[v=>`O Pequeno Crítico (${v.xd}) salvou a jogada. O dado corrigiu o seu erro, desta vez.`,v=>`Teve Pequeno Crítico e ${v.xd} de dano. Resultado bom, processo ruim.`],
-    mf_g:[v=>`Falha crítica: ${v.xC} perdeu 3 de vida. A decisão estava certa; a chance de 1 em 36 não se importou.`,v=>`Falha crítica. Azar, não erro. Distinção importante.`],
-    mf_b:[v=>`Jogada ruim E falha crítica. Quando o erro é completo, é quase elegante.`,v=>`Falha crítica em cima de uma escolha fraca. Perda total, ${v.xC} perdeu 3 de vida.`],
-    fc:[v=>`O inimigo acertou Crítico: ${v.xC} causou ${v.xd} em ${v.xF}. Evento raro, impossível de prever.`,v=>`Crítico de ${v.xC}: ${v.xd} de dano em ${v.xF}. Variância, não culpa sua.`],
-    fp:[v=>`${v.xC} fez Pequeno Crítico em ${v.xF} (${v.xd}). Dano acima da média; some essa margem na próxima conta.`,v=>`Pequeno Crítico inimigo: ${v.xd} em ${v.xF}. Isso estraga qualquer previsão.`],
-    ff:[v=>`${v.xC} sofreu falha crítica e perdeu 3 de vida. Cortesia da variância.`,v=>`Falha crítica do adversário. Aproveite a brecha.`]},
-   sumHi:S=>`${S.n} jogadas analisadas: ${S.tg}, ${S.tm} e ${S.tb}. ${S.b>S.g?'O saldo é negativo. Dá para corrigir, mas exige disciplina.':'Saldo positivo. Resultado coerente com uma leitura razoável do jogo.'}`,
-   tips:{kill:'Priorize abates: carta fora de jogo causa dano zero.',target:'Escolha o alvo pela ameaça (o dano que ele causa ao seu time).',attr:'Compare a defesa do alvo em cada atributo. Dano é ataque menos defesa.',card:'Use o atacante que causa mais dano naquele alvo.',dmg:'Compare o dano esperado antes de confirmar.',free:'Use as habilidades livres: elas não gastam o turno.',ahead:'Simule o turno seguinte: quem vai te atacar e quanto vai custar?',danger:'Antes de atacar, veja qual carta inimiga pode derrubar uma sua na resposta.'},
-   sumEnd:['Análise encerrada. Os dados estão aí; use-os.','Fim. Na próxima, mais cálculo e menos impulso.']},
+  brobos:{nm:'Brobos',idle:'Pode jogar, tô de olho em tudo.',
+   intro:{great:['Boa, é isso aí.','Mandou bem, essa era a certa.','Jogou como quem entende. Gostei.','Perfeito, nem precisei corrigir nada.','Aí sim, cara.'],
+    good:['Boa, mas dava pra espremer um pouquinho mais.','Tá bom, só não é a melhor.','Quase lá, tinha uma melhor por pouco.','Jogada decente, vou só dar um pitaco.'],
+    meh:['Ih, cara... essa não era a melhor, não.','Escolheu justo a que eu ia riscar. Parabéns, talento.','Tá, mas tinha opção bem melhor ali.','Essa jogou valor fora, hein.','Quase! Quase acertou, só que não.'],
+    bad:['Mano... eu mostrei os números e você foi pro lado contrário?','Sério isso? Nem de olho fechado dava pra errar tanto.','Essa foi ruim, amigo. Ruim de verdade.','Juro que procurei o motivo dessa jogada. Não achei.','Pelo menos você foi coerente: errou com convicção.']},
+   why:{kill:[v=>`${v.cC} de ${v.cA} em ${v.cF}: ${v.ck}% de derrubar. Carta morta não bate mais, então é a troca mais forte da mesa.`,v=>`Foi atrás do abate em ${v.cF} (${v.ck}%). Tirar carta do jogo vale mais que dano solto, e você sabe disso.`],
+    threat:[v=>`Foi em ${v.cF}, que era quem mais machucava seu time (${v.cth}). Tira o dano da mesa primeiro, certinho.`,v=>`${v.cF} era a maior ameaça (${v.cth}). Alvo certo, amigão.`],
+    dmg:[v=>`${v.cC} de ${v.cA} em ${v.cF}: uns ${v.ce} de dano esperado, o maior que tinha. Sem erro.`,v=>`Uns ${v.ce} de dano, o melhor número da mesa. Pegou o que mais rendia.`],
+    plan:[v=>`Olha só: ${v.cC} de ${v.cA} em ${v.cF} dá só uns ${v.ce} agora (o melhor imediato era ${v.be}), mas nos próximos turnos sua vantagem vai a ${v.lc}% contra ${v.lb}%. Enxergou o jogo longo. Respeito.`,v=>`Dano menor agora (${v.ce} contra ${v.be}), só que olhando uns turnos pra frente fica ${v.lc}% contra ${v.lb}%. Jogada de quem pensa.`]},
+   fact:{kill:[v=>`Dava pra abater ${v.bF} (${v.bk}%) com ${v.bC} de ${v.bA}, e você foi em ${v.cF}, só ${v.ck}%. Abate tira a carta do jogo, dano espalhado não.`,v=>`${v.bF} tava na mão pra cair (${v.bk}%) e você escolheu ${v.cF} (${v.ck}%). Chance de abate vale mais que dano solto, amigo.`],
+    target:[v=>`O alvo era ${v.bF}: ameaça ${v.bth} contra ${v.cth} de ${v.cF}. Derruba primeiro quem bate mais forte no seu time.`,v=>`${v.bF} (ameaça ${v.bth}) machuca mais que ${v.cF} (${v.cth}). Esse vinha primeiro.`],
+    attr:[v=>`Seu ${v.cA} vale ${v.cof} contra defesa ${v.cdf}, mas ${v.bA} dava ${v.bof} contra ${v.bdf}. Dano é ataque menos defesa: olha a defesa antes de clicar, véi.`,v=>`Usou ${v.cA} (${v.cof} contra ${v.cdf} de defesa) quando ${v.bA} era ${v.bof} contra ${v.bdf}. Foi bater justo na parede grossa.`],
+    card:[v=>`${v.bC} ia dar uns ${v.be} com ${v.bA} em ${v.bF}; ${v.cC} deu só ${v.ce}. Quem bate mais forte tinha que ir.`,v=>`${v.bC} dava ~${v.be}, ${v.cC} fez ~${v.ce}. O cara certo ficou no banco.`],
+    dmg:[v=>`Fez uns ${v.ce} tendo ${v.be} disponível. Parece pouco por turno, mas no fim da partida pesa.`,v=>`Tinha ${v.be} de dano na mesa e você levou ${v.ce}. Valor largado, amigo.`],
+    ahead:[v=>`Pelo dano de agora parece boa, mas olhando uns turnos à frente, ${v.bC} de ${v.bA} em ${v.bF} fica ${v.lb}% contra ${v.lc}% da sua. Faltou olhar um passo adiante.`,v=>`O imediato é bom, mas no longo prazo a sua dá ${v.lc}% e ${v.bC} (${v.bA} em ${v.bF}) dá ${v.lb}%. O turno seguinte pesa.`]},
+   end:{great:['Continua assim.','Nada pra corrigir. Raro eu falar isso.','Joga assim e a gente se entende.'],
+    good:['Olha o número antes de clicar e vira ótima.','Falta pouquinho.'],
+    meh:['Dica de amigo: olha o dano esperado antes de clicar. Sempre funciona. Em você, às vezes.','Pensar não gasta turno, tenta aí.','Tem número na tela pra ser lido, tá?'],
+    bad:['Relê a análise com calma. Eu espero.','Se for pra errar assim, joga de olho fechado. Pelo menos é divertido.','Anotado: sua melhor jogada hoje foi abrir o jogo.']},
+   free:l=>`Tinha ${l} pra usar e não gasta o turno. Largou valor de graça aí.`,
+   ctx:{open:['Bora lá, vou olhar cada jogada sua.','Primeira jogada, vamos ver como você começa.'],behind:['Você tá atrás em vida, cada decisão pesa mais agora.','Vida desfavorável. Aqui erro custa caro, amigão.'],ahead:['Tá na frente em vida. Agora é conservar e fechar.','Vantagem sua. Joga seguro e não inventa.'],last:['Última carta. Aqui não tem segunda chance, hein.']},
+   think:{combo:[v=>`Gostei: bate em ${v.cF} e deixa pra ${v.fC} terminar depois (~${v.fo}). Jogada de dois turnos.`,v=>`Boa preparação: o dano em ${v.cF} mais o de ${v.fC} (~${v.fo}) fecha o abate na sequência.`],
+    danger:[v=>`Cuidado: ${v.rC} pode derrubar ${v.rF} (${v.rk}%) na resposta e essa jogada não impede.`,v=>`Risco que passou batido: ${v.rC} tem ${v.rk}% de abater ${v.rF} no troco.`],
+    deny:[v=>`E ainda tirou ${v.rC} do caminho, que ameaçava ${v.rF} (${v.rk}% de abate). Pensou no turno do outro, gostei.`,v=>`Bônus: neutralizou ${v.rC}, que ia mirar ${v.rF} com ${v.rk}% de abate. Antecipação boa.`]},
+   rx:{mc_g:[v=>`Crítico! ${v.xd} em ${v.xF}. Jogada boa e dado bom, combo perfeito.`,v=>`E saiu Crítico: ${v.xd} de dano. Aproveitou a sorte na hora certa.`],
+    mc_l:[v=>`Saiu Crítico (${v.xd} em ${v.xF}), mas foi o dado salvando você. A jogada continua torta.`,v=>`O dado te salvou: ${v.xd} em ${v.xF}. Não se acostuma, hein.`],
+    mp_g:[v=>`Pequeno Crítico: ${v.xd} em ${v.xF}. Boa jogada com bônus.`,v=>`Pequeno Crítico, ${v.xd} de dano. A conta e o dado concordaram.`],
+    mp_l:[v=>`O Pequeno Crítico (${v.xd}) consertou a jogada. Dessa vez o dado cobriu você.`,v=>`Pequeno Crítico de ${v.xd}. Resultado bom, jogada ruim. Eu vi.`],
+    mf_g:[v=>`Falha crítica, ${v.xC} perdeu 3 de vida. A decisão tava certa, foi azar puro, não erro.`,v=>`Falha crítica. Azar, não culpa sua. Acontece.`],
+    mf_b:[v=>`Jogada ruim E falha crítica. ${v.xC} perdeu 3 de vida. Quando erra, erra completo, né?`,v=>`Falha crítica em cima de escolha fraca. Pacote completo, parabéns.`],
+    fc:[v=>`O inimigo acertou Crítico: ${v.xC} fez ${v.xd} em ${v.xF}. Não tinha como prever, não se culpa.`,v=>`Crítico de ${v.xC}: ${v.xd} em ${v.xF}. É a vida, amigo.`],
+    fp:[v=>`${v.xC} fez Pequeno Crítico em ${v.xF} (${v.xd}). Dano acima da média, põe essa margem na próxima conta.`,v=>`Pequeno Crítico deles: ${v.xd} em ${v.xF}. Estraga qualquer previsão.`],
+    ff:[v=>`${v.xC} do inimigo teve falha crítica e perdeu 3 de vida. Aproveita a brecha.`,v=>`Falha crítica do adversário. Presente, usa.`]},
+   sumHi:S=>`${S.n} jogadas: ${S.tg}, ${S.tm} e ${S.tb}. ${S.b>S.g?'Saldo no vermelho, mas dá pra virar, só precisa de mais cabeça.':'Saldo positivo, você jogou bem. Não vai ficar convencido, hein.'}`,
+   tips:{kill:'Dá prioridade pra abate: carta morta não bate mais.',target:'Escolhe o alvo por quem mais machuca seu time.',attr:'Compara a defesa do alvo em cada atributo. Dano é ataque menos defesa.',card:'Manda o atacante que mais dá dano naquele alvo.',dmg:'Olha o dano esperado antes de confirmar.',free:'Usa as habilidades livres, elas não gastam turno.',ahead:'Pensa no turno seguinte: quem vai te bater e quanto custa?',danger:'Antes de atacar, olha qual carta inimiga pode derrubar uma sua no troco.'},
+   sumEnd:['Fechou. Na próxima, mais cabeça e menos clique.','É isso. Qualquer coisa, me chama de novo.']},
   velho:{nm:'Tartarugo Velho',idle:'Vamos observar com atenção, jovem.',
    intro:{great:['Muito bem jogado, jovem.','Isso é jogar com calma e cabeça.','Uma jogada que o meu casco aprova.'],
     good:['Boa jogada, ainda que haja algo a lapidar.','Foi bom, mas existia um caminho um pouco melhor.','Razoável e consciente. Vamos ao detalhe.'],
@@ -3967,42 +3967,42 @@ const AN=(function(){
    sumEnd:['Goblin mandar beijo fedido. Voltar logo!','Agora Goblin ter fome. Fim. Pode jogar de novo, Goblin assistir.']}
  };
   const PEREN={
-  brobos:{nm:'Brobos',idle:'I will calculate every move. Go ahead.',
-   intro:{great:['Correct. The numbers agree with you.','Good decision. Rational and efficient.','Exactly what the analysis would recommend.','Optimal move. No reservations.','That was calculation, not luck. Respect.'],
-    good:['Acceptable. There is a marginally better option.','Good, but not optimal. The difference is small and measurable.','A reasonable decision. Let us see the numbers.','It works. It just does not maximize the result.'],
-    meh:['That was a miscalculation. Yours.','Hmm. You picked exactly the option the math ruled out.','Interesting. Statistically, a terrible idea.','I redid the math three times. The result did not improve.','If the goal was to waste value, congratulations: it worked.'],
-    bad:['That was a disaster. I did not need to calculate, but I did, for precision.','You ignored every number and picked the worst path. Impressive.','I looked for logic in that move. There is none.','A brainless frog would decide better. And I am the frog.','Seriously? I show the math and you pick the opposite?']},
-   why:{kill:[v=>`${v.cC} with ${v.cA} on ${v.cF}: ${v.ck}% chance to kill. A card out of play deals zero damage, so it is the best trade possible.`,v=>`${v.ck}% kill probability on ${v.cF}. Removing a card removes all its future attacks. Pure logic.`],
-    threat:[v=>`${v.cF} was the biggest threat (${v.cth}). Neutralizing whoever deals the most damage cuts what you lose each turn.`,v=>`Right target: ${v.cF}, threat ${v.cth}, the highest on the table. Well-calculated priority.`],
-    dmg:[v=>`${v.cC} with ${v.cA} on ${v.cF}: ~${v.ce} expected damage, the highest value among the options.`,v=>`Expected damage ~${v.ce}, the maximum available. You maximized the turn.`],
-    plan:[v=>`${v.cC} with ${v.cA} on ${v.cF} yields only ~${v.ce} now, against ~${v.be} for the immediate option. But simulating the next turns, you end up with ${v.lc}% estimated advantage against ${v.lb}%. You thought ahead. Rare.`,v=>`Lower immediate damage (~${v.ce} against ~${v.be}), but a few-turn simulation gives ${v.lc}% advantage against ${v.lb}%. The long-term decision was correct.`]},
-   fact:{kill:[v=>`You could have killed ${v.bF} (${v.bk}% chance) with ${v.bC}'s ${v.bA}. You went for ${v.cF}: only ${v.ck}%. A kill removes future attacks; spread damage does not.`,v=>`${v.bF} was within reach of a kill (${v.bk}%) and you chose ${v.cF} (${v.ck}%). Kill probability beats loose damage.`],
-    target:[v=>`The target was ${v.bF}: threat ${v.bth} against ${v.cth} for ${v.cF}. Hit whoever deals your team the most damage first.`,v=>`${v.bF} (threat ${v.bth}) hurts more than ${v.cF} (${v.cth}). Remove the biggest source of damage first.`],
-    attr:[v=>`${v.cC}'s ${v.bA} is ${v.bof} against defense ${v.bdf}; your ${v.cA} is ${v.cof} against ${v.cdf}. Damage is attack minus defense: check the defense before clicking.`,v=>`You used ${v.cA} (${v.cof} against defense ${v.cdf}) when ${v.bA} was ${v.bof} against ${v.bdf}. The defense gap decides the damage.`],
-    card:[v=>`${v.bC} would do ~${v.be} with ${v.bA} on ${v.bF}; ${v.cC} only does ~${v.ce}. Whoever deals more damage should attack.`,v=>`Direct comparison: ~${v.be} from ${v.bC} against ~${v.ce} from ${v.cC}. The right attacker sat idle.`],
-    dmg:[v=>`Expected damage ~${v.ce} against ~${v.be} for the best option. The difference is lost value.`,v=>`There was ~${v.be} damage available and you took ~${v.ce}. Small gap per turn, large at the end.`],
-    ahead:[v=>`By current damage it looks fine, but simulating a few turns, ${v.bC} with ${v.bA} on ${v.bF} gives ${v.lb}% estimated advantage against ${v.lc}% for yours. You missed looking ahead.`,v=>`Long-term read: your move leads to ${v.lc}% advantage, the alternative (${v.bC}, ${v.bA} on ${v.bF}) leads to ${v.lb}%. The next turn matters.`]},
-   end:{great:['Keep that pattern.','No further remarks. Rare for me to say that.','Data and decision aligned. Continue.'],
-    good:['Compare the options and you reach the optimal one.','Close. Close, not there.'],
-    meh:['Free tip: look at the expected damage before clicking. Always works. Almost always, with you.','Thinking costs zero turns. Try it.','If there is a number on screen, it is there to be read.'],
-    bad:['Suggestion: reread the analysis. Slowly. I will wait.','If you are going to err like this, play with your eyes closed. At least that is consistent.','Noted: your best move today was opening the game.']},
-   free:l=>`${l} was available, and it does not spend the turn. Efficiency wasted.`,
-   ctx:{open:['Opening of the match. I will judge each decision by the numbers.','First analyzed move. Let us see if the logic survives.'],behind:['You are behind on total life. Every decision weighs more now.','Unfavorable life count. A mistake here is expensive.'],ahead:['You lead on life. Now it is conserve and close.','Life advantage is yours. The right risk is none.'],last:['Your last card. A mistake here has no second chance.']},
-   think:{combo:[v=>`Two-turn read: it leaves ${v.cF} weak and ${v.fC} finishes the job later (~${v.fo} damage). Good preparation.`,v=>`Rational detail: the damage on ${v.cF} plus ${v.fC}'s (~${v.fo}) closes the kill in sequence.`],
-    danger:[v=>`Warning: ${v.rC} could take down ${v.rF} (${v.rk}% chance) next turn, and this move does not stop it.`,v=>`Ignored risk: ${v.rC} has a ${v.rk}% chance to kill ${v.rF} in response.`],
-    deny:[v=>`And it also neutralized ${v.rC}, who could most likely take you down (${v.rk}% against ${v.rF}). Good anticipation.`,v=>`Bonus: you removed ${v.rC} from action, which threatened ${v.rF} with a ${v.rk}% kill chance.`]},
-   rx:{mc_g:[v=>`Critical! ${v.xC} dealt ${v.xd} to ${v.xF}. A good choice amplified by the dice.`,v=>`And a Critical came out: ${v.xd} damage. A 3 in 36 chance on the right turn. Enjoy it.`],
-    mc_l:[v=>`Critical (${v.xd} on ${v.xF}), but do not be fooled: that was luck, not decision.`,v=>`The dice saved you: ${v.xd} on ${v.xF}. The move is still wrong.`],
-    mp_g:[v=>`Small Critical: ${v.xd} on ${v.xF}. A good move with a bonus.`,v=>`Small Critical confirmed, ${v.xd} damage. Calculation and dice agreed.`],
-    mp_l:[v=>`The Small Critical (${v.xd}) saved the move. The dice fixed your mistake, this time.`,v=>`You got a Small Critical and ${v.xd} damage. Good result, bad process.`],
-    mf_g:[v=>`Critical failure: ${v.xC} lost 3 life. The decision was right; the 1 in 36 chance did not care.`,v=>`Critical failure. Bad luck, not an error. An important distinction.`],
-    mf_b:[v=>`A bad move AND a critical failure. When the error is complete, it is almost elegant.`,v=>`Critical failure on top of a weak choice. Total loss, ${v.xC} lost 3 life.`],
-    fc:[v=>`The enemy hit a Critical: ${v.xC} dealt ${v.xd} to ${v.xF}. A rare event, impossible to predict.`,v=>`${v.xC}'s Critical: ${v.xd} damage on ${v.xF}. Variance, not your fault.`],
-    fp:[v=>`${v.xC} landed a Small Critical on ${v.xF} (${v.xd}). Above-average damage; add that margin to the next calculation.`,v=>`Enemy Small Critical: ${v.xd} on ${v.xF}. That ruins any prediction.`],
-    ff:[v=>`${v.xC} suffered a critical failure and lost 3 life. Courtesy of variance.`,v=>`Opponent critical failure. Take advantage of the opening.`]},
-   sumHi:S=>`${S.n} moves analyzed: ${S.tg}, ${S.tm} and ${S.tb}. ${S.b>S.g?'The balance is negative. It can be fixed, but it takes discipline.':'Positive balance. A result consistent with a reasonable read of the game.'}`,
-   tips:{kill:'Prioritize kills: a card out of play deals zero damage.',target:'Choose the target by threat (the damage it deals to your team).',attr:'Compare the target defense in each attribute. Damage is attack minus defense.',card:'Use the attacker that deals the most damage to that target.',dmg:'Compare expected damage before confirming.',free:'Use free abilities: they do not spend the turn.',ahead:'Simulate the next turn: who will attack you and how much will it cost?',danger:'Before attacking, check which enemy card can take one of yours down in response.'},
-   sumEnd:['Analysis complete. The data is there; use it.','The end. Next time, more calculation and less impulse.']},
+  brobos:{nm:'Brobos',idle:'Go ahead, I am watching everything.',
+   intro:{great:['Nice, that is it.','Well played, that was the right one.','You play like you know the game. I like it.','Perfect, nothing to fix.','There you go, buddy.'],
+    good:['Good, but you could squeeze a bit more.','Fine, just not the best.','Almost there, there was a slightly better one.','Decent move, let me just add a thought.'],
+    meh:['Oof, buddy... that was not the best one.','You picked exactly the one I would cross out. Congrats, talent.','Okay, but there was a much better option.','That threw value away, huh.','Almost! Almost got it, but no.'],
+    bad:['Dude... I showed you the numbers and you went the other way?','Seriously? You could not miss this much with your eyes closed.','That was bad, friend. Really bad.','I swear I looked for the reason behind this move. Found none.','At least you were consistent: wrong with conviction.']},
+   why:{kill:[v=>`${v.cC} with ${v.cA} on ${v.cF}: ${v.ck}% to take it down. A dead card does not hit back, so it is the strongest trade on the table.`,v=>`You went for the kill on ${v.cF} (${v.ck}%). Removing a card beats spread damage, and you know it.`],
+    threat:[v=>`You went for ${v.cF}, the one hurting your team most (${v.cth}). Take the damage off the table first, spot on.`,v=>`${v.cF} was the biggest threat (${v.cth}). Right target, pal.`],
+    dmg:[v=>`${v.cC} with ${v.cA} on ${v.cF}: about ${v.ce} expected damage, the most you had. No mistakes.`,v=>`About ${v.ce} damage, the best number on the table. You took what paid most.`],
+    plan:[v=>`Check this out: ${v.cC} with ${v.cA} on ${v.cF} gives only about ${v.ce} now (the best immediate was ${v.be}), but over the next turns your edge goes to ${v.lc}% against ${v.lb}%. You saw the long game. Respect.`,v=>`Less damage now (${v.ce} against ${v.be}), but looking a few turns ahead it is ${v.lc}% against ${v.lb}%. A thinker's move.`]},
+   fact:{kill:[v=>`You could kill ${v.bF} (${v.bk}%) with ${v.bC}'s ${v.bA}, and you went for ${v.cF}, only ${v.ck}%. A kill removes the card, spread damage does not.`,v=>`${v.bF} was ripe to fall (${v.bk}%) and you picked ${v.cF} (${v.ck}%). Kill chance beats loose damage, friend.`],
+    target:[v=>`The target was ${v.bF}: threat ${v.bth} against ${v.cth} for ${v.cF}. Take down whoever hits your team hardest first.`,v=>`${v.bF} (threat ${v.bth}) hurts more than ${v.cF} (${v.cth}). That one came first.`],
+    attr:[v=>`Your ${v.cA} is ${v.cof} against defense ${v.cdf}, but ${v.bA} was ${v.bof} against ${v.bdf}. Damage is attack minus defense: check the defense before you click, man.`,v=>`You used ${v.cA} (${v.cof} against ${v.cdf} defense) when ${v.bA} was ${v.bof} against ${v.bdf}. You hit the thick wall on purpose.`],
+    card:[v=>`${v.bC} would do about ${v.be} with ${v.bA} on ${v.bF}; ${v.cC} did only ${v.ce}. The harder hitter should have gone.`,v=>`${v.bC} gave ~${v.be}, ${v.cC} made ~${v.ce}. The right guy stayed on the bench.`],
+    dmg:[v=>`You did about ${v.ce} with ${v.be} available. Looks small per turn, but it adds up by the end.`,v=>`There was ${v.be} damage on the table and you took ${v.ce}. Value left behind, friend.`],
+    ahead:[v=>`It looks good by current damage, but a few turns ahead, ${v.bC}'s ${v.bA} on ${v.bF} is ${v.lb}% against your ${v.lc}%. You missed one step ahead.`,v=>`The immediate is good, but long term yours gives ${v.lc}% and ${v.bC} (${v.bA} on ${v.bF}) gives ${v.lb}%. The next turn weighs.`]},
+   end:{great:['Keep it up.','Nothing to fix. Rare for me to say.','Play like this and we will get along.'],
+    good:['Check the number before clicking and it becomes great.','Just a little missing.'],
+    meh:['Friendly tip: look at expected damage before clicking. Always works. On you, sometimes.','Thinking does not spend a turn, give it a try.','There are numbers on the screen to be read, okay?'],
+    bad:['Reread the analysis calmly. I will wait.','If you are going to miss like that, play with your eyes closed. At least it is fun.','Noted: your best move today was opening the game.']},
+   free:l=>`You had ${l} to use and it does not spend the turn. Free value left behind.`,
+   ctx:{open:['Here we go, I will look at every move.','First move, let us see how you start.'],behind:['You are behind on life, every decision weighs more now.','Unfavorable life. A mistake costs a lot here, buddy.'],ahead:['You are ahead on life. Now conserve and close it out.','Your advantage. Play safe and do not get creative.'],last:['Last card. No second chance here, okay.']},
+   think:{combo:[v=>`I like it: hit ${v.cF} and leave ${v.fC} to finish later (~${v.fo}). A two-turn move.`,v=>`Good setup: the damage on ${v.cF} plus ${v.fC}'s (~${v.fo}) closes the kill right after.`],
+    danger:[v=>`Careful: ${v.rC} can take down ${v.rF} (${v.rk}%) in response and this move does not stop it.`,v=>`A risk that slipped by: ${v.rC} has ${v.rk}% to kill ${v.rF} on the comeback.`],
+    deny:[v=>`And you also took out ${v.rC}, who threatened ${v.rF} (${v.rk}% kill). Thinking about their turn, I like it.`,v=>`Bonus: you neutralized ${v.rC}, who was going to aim at ${v.rF} with ${v.rk}% kill. Good anticipation.`]},
+   rx:{mc_g:[v=>`Critical! ${v.xd} on ${v.xF}. Good move and good dice, perfect combo.`,v=>`And a Critical came out: ${v.xd} damage. You used the luck at the right time.`],
+    mc_l:[v=>`A Critical came out (${v.xd} on ${v.xF}), but that was the dice saving you. The move is still crooked.`,v=>`The dice saved you: ${v.xd} on ${v.xF}. Do not get used to it, okay.`],
+    mp_g:[v=>`Small Critical: ${v.xd} on ${v.xF}. Good move with a bonus.`,v=>`Small Critical, ${v.xd} damage. The math and the dice agreed.`],
+    mp_l:[v=>`The Small Critical (${v.xd}) fixed the move. The dice covered for you this time.`,v=>`Small Critical of ${v.xd}. Good result, bad move. I saw it.`],
+    mf_g:[v=>`Critical failure, ${v.xC} lost 3 life. The decision was right, pure bad luck, not a mistake.`,v=>`Critical failure. Bad luck, not your fault. It happens.`],
+    mf_b:[v=>`Bad move AND a critical failure. ${v.xC} lost 3 life. When you mess up, you mess up completely, huh?`,v=>`Critical failure on top of a weak choice. Full package, congrats.`],
+    fc:[v=>`The enemy hit a Critical: ${v.xC} did ${v.xd} on ${v.xF}. No way to predict it, do not blame yourself.`,v=>`${v.xC}'s Critical: ${v.xd} on ${v.xF}. That is life, friend.`],
+    fp:[v=>`${v.xC} landed a Small Critical on ${v.xF} (${v.xd}). Above-average damage, put that margin in the next calculation.`,v=>`Their Small Critical: ${v.xd} on ${v.xF}. It ruins any forecast.`],
+    ff:[v=>`Enemy ${v.xC} had a critical failure and lost 3 life. Use the opening.`,v=>`Opponent's critical failure. A gift, use it.`]},
+   sumHi:S=>`${S.n} moves: ${S.tg}, ${S.tm} and ${S.tb}. ${S.b>S.g?'In the red, but you can turn it around, just needs more brain.':'Positive balance, you played well. Do not get cocky, though.'}`,
+   tips:{kill:'Prioritize kills: a dead card does not hit back.',target:'Pick the target by who hurts your team most.',attr:'Compare the target defense on each stat. Damage is attack minus defense.',card:'Send the attacker that deals the most to that target.',dmg:'Check expected damage before confirming.',free:'Use the free abilities, they do not spend the turn.',ahead:'Think about the next turn: who will hit you and what will it cost?',danger:'Before attacking, check which enemy card can take down one of yours in response.'},
+   sumEnd:['Done. Next time, more brain and less clicking.','That is it. Call me again anytime.']},
   velho:{nm:'Old Turtle',idle:'Let us observe with care, young one.',
    intro:{great:['Very well played, young one.','That is playing with calm and a clear head.','A move my shell approves of.'],
     good:['A good move, though there is something to polish.','It was good, but a slightly better path existed.','Reasonable and thoughtful. Let us see the detail.'],
@@ -4387,14 +4387,14 @@ const AN=(function(){
   return null;}
  // ===== Voz própria de cada mentor nas falas novas =====
  const MT={
- brobos:{pt:{ph:(n,p)=>`${n} tende a ${p}`,jn:'. ',me:s=>`Seu time, em números: ${s}. Tente não desperdiçar.`,fo:s=>`Do outro lado: ${s}. Nada que a matemática não resolva.`,
-   pr:(C,F,k,p)=>`Previsão racional: ${C} em ${F}, ${k}% de derrubar${p?`, e a carta ainda pode ${p}`:''}. Se você ignorar, é escolha sua.`,sf:(a,b,d)=>`Próximo passo lógico: ${a} para terminar ${b} (~${d}). Elementar.`,cd:(n,p)=>`Lembrete técnico: ${n} pode ${p}. Use a seu favor, ou não.`,
-   tg:(n,k,x,y)=>k==='red'?`${n} reduz ${x} de dano de ${y}. Escolher outro atributo seria... inteligente.`:k==='sh'?`${n} recebe 3 a menos de tudo até um Crítico quebrar o casco. Anote isso.`:`${n} pode reagir: ${x}. Surpresa só para quem não leu a carta.`,
-   ev:{dm:s=>`${s} Prejuízo contabilizado.`,df:s=>`${s} Baixa do oponente, contabilizada com prazer.`,rf:s=>`${s} Previsível para quem lê as cartas.`,rm:s=>`${s} Funcionou como projetado.`,sm:s=>`${s} Efeito negativo anotado; resolva antes que custe mais.`,sf:s=>`${s} Dano passivo grátis, o melhor tipo.`,ot:s=>`${s} Anotado.`}},
-  en:{ph:(n,p)=>`${n} tends to ${p}`,jn:'. ',me:s=>`Your team, in numbers: ${s}. Try not to waste it.`,fo:s=>`Other side: ${s}. Nothing math cannot solve.`,
-   pr:(C,F,k,p)=>`Rational forecast: ${C} on ${F}, ${k}% to take it down${p?`, and the card can still ${p}`:''}. If you ignore it, that is your choice.`,sf:(a,b,d)=>`Logical next step: ${a} to finish ${b} (~${d}). Elementary.`,cd:(n,p)=>`Technical reminder: ${n} can ${p}. Use it in your favor, or not.`,
-   tg:(n,k,x,y)=>k==='red'?`${n} cuts ${x} damage from ${y}. Picking another stat would be... intelligent.`:k==='sh'?`${n} takes 3 less from everything until a Critical breaks the shell. Write that down.`:`${n} can react: ${x}. A surprise only to those who did not read the card.`,
-   ev:{dm:s=>`${s} Loss accounted for.`,df:s=>`${s} Opponent casualty, accounted for with pleasure.`,rf:s=>`${s} Predictable for anyone who reads the cards.`,rm:s=>`${s} Worked as designed.`,sm:s=>`${s} Negative effect noted; fix it before it costs more.`,sf:s=>`${s} Free passive damage, the best kind.`,ot:s=>`${s} Noted.`}}},
+ brobos:{pt:{ph:(n,p)=>`${n} pode ${p}`,jn:' e ',me:s=>`Seu time: ${s}.`,fo:s=>`Do lado de lá: ${s}. Fica de olho.`,
+   pr:(C,F,k,p)=>`Fica esperto: ${C} pode ir em ${F} (${k}% de derrubar)${p?`, e a carta ainda pode ${p}`:''}.`,sf:(a,b,d)=>`Seu próximo passo é ${a} pra fechar ${b} (~${d}), né?`,cd:(n,p)=>`${n} pode ${p}.`,
+   tg:(n,k,x,y)=>k==='red'?`${n} corta ${x} de dano de ${y}. Bate em outra coisa, amigão.`:k==='sh'?`${n} aguenta 3 a menos de tudo até levar um Crítico. Anota aí.`:`${n} pode reagir: ${x}. Não vai me dizer que foi surpresa.`,
+   ev:{dm:s=>`${s} Doeu, né.`,df:s=>`${s} Uma a menos pra eles.`,rf:s=>`${s} Previsível pra quem lê a carta.`,rm:s=>`${s} Funcionou direitinho.`,sm:s=>`${s} Resolve isso antes que custe mais.`,sf:s=>`${s} Dano de graça, o melhor tipo.`,ot:s=>s}},
+  en:{ph:(n,p)=>`${n} can ${p}`,jn:' and ',me:s=>`Your team: ${s}.`,fo:s=>`On the other side: ${s}. Keep an eye out.`,
+   pr:(C,F,k,p)=>`Heads up: ${C} may go for ${F} (${k}% to take it down)${p?`, and the card can also ${p}`:''}.`,sf:(a,b,d)=>`Your next step is ${a} to finish ${b} (~${d}), right?`,cd:(n,p)=>`${n} can ${p}.`,
+   tg:(n,k,x,y)=>k==='red'?`${n} cuts ${x} damage from ${y}. Hit something else, pal.`:k==='sh'?`${n} takes 3 less from everything until a Critical lands. Write that down.`:`${n} can react: ${x}. Do not tell me that was a surprise.`,
+   ev:{dm:s=>`${s} Ouch, right.`,df:s=>`${s} One less for them.`,rf:s=>`${s} Predictable if you read the card.`,rm:s=>`${s} Worked nicely.`,sm:s=>`${s} Fix that before it costs more.`,sf:s=>`${s} Free damage, the best kind.`,ot:s=>s}}},
  velho:{pt:{ph:(n,p)=>`${n} sabe ${p}`,jn:'; ',me:s=>`Veja o que você tem em mãos, jovem: ${s}.`,fo:s=>`Do outro lado do campo: ${s}. Respeite quem o vento trouxe.`,
    pr:(C,F,k,p)=>`Eu já vi esse movimento: ${C} virá sobre ${F} (${k}% de derrubar)${p?`, e a carta ainda sabe ${p}`:''}. Quem observa não se surpreende.`,sf:(a,b,d)=>`Seu caminho provável, jovem: ${a} para terminar ${b} (~${d}). Paciência.`,cd:(n,p)=>`Uma lição, jovem: ${n} sabe ${p}.`,
    tg:(n,k,x,y)=>k==='red'?`Lembre, jovem: ${n} corta ${x} de dano de ${y}. Toda muralha tem seu lado fraco.`:k==='sh'?`${n} aguenta 3 a menos de qualquer golpe, até que um Crítico quebre o casco. Um dia, tudo quebra.`:`${n} pode reagir, jovem: sabe ${x}. Cuidado com o que parece dormir.`,
@@ -4521,28 +4521,24 @@ const AN=(function(){
    if(th&&P.think&&P.think[th]){parts.push((typeof P.think[th]==='function'?P.think[th]:pk('th'+th,P.think[th],sd))(v));if(th==='danger')iss.danger=(iss.danger||0)+1;}
    // mentores: os dois times, previsões, habilidades e efeitos (voz de cada mentor)
    {const ex=[],cid=U[j.c.c],tid=U[j.c.f],ak=j.c.a,A=a=>(LBL[a]||a),M=mt(pid,E),pl=id=>PLAN[id]?PLAN[id][E?1:0]:'';
-    if(idx===1){const tl=(ids)=>{const l=ids.filter(i=>PLAN[i]).slice(0,2);return l.length?l.map(i=>M.ph(nm(i),pl(i))).join(M.jn):null;};
-     const m1=tl(T.my),f1=tl(T.fo);if(m1)ex.push([1,M.me(m1)]);if(f1)ex.push([1,M.fo(f1)]);}
-    const evs=evLines(rec,k,mine,Nm,E);
+    if(idx===1){const l=T.fo.filter(i=>PLAN[i]).slice(0,2);if(l.length)ex.push([1,M.fo(l.map(i=>M.ph(nm(i),pl(i))).join(M.jn))]);}
+    const evs=evLines(rec,k,mine,Nm,E).filter(x=>x.p<=3);
     if(evs.length)ex.push([2,M.ev[evs[0].c](evs[0].s)]);
-    if(evs.length>1&&evs[1].p<=2)ex.push([2,M.ev[evs[1].c](evs[1].s)]);
     if(tid&&!seenN['d'+tid]){let t=null;
      if(tid==='guerreiro'&&(ak==='mald'||ak==='dist'))t=M.tg(nm(tid),'red',3,A(ak));
      else if(tid==='velho'&&(ak==='atq'||ak==='mag'))t=M.tg(nm(tid),'red',ak==='atq'?3:2,A(ak));
      else if(tid==='princesa')t=M.tg(nm(tid),'sh');
      else if(REACTS[tid])t=M.tg(nm(tid),'rc',pl(tid));
      if(t){seenN['d'+tid]=1;ex.push([3,t]);}}
-    if(cid&&PLAN[cid]&&!seenN['a'+cid]&&idx>1){seenN['a'+cid]=1;ex.push([4,M.cd(nm(cid),pl(cid))]);}
-    if(d.rt&&(idx%2===1||d.rt.k>=0.3)){const rid=U[d.rt.c];ex.push([3,M.pr(v.rC,v.rF,v.rk,rid?pl(rid):'')]);}
-    if(j.c.foc!==undefined&&j.c.fo>0.5&&idx%2===0)ex.push([5,M.sf(v.fC,v.cF,v.fo)]);
-    ex.sort((x,y)=>x[0]-y[0]);const lim=idx===1?4:3;ex.slice(0,lim).forEach(x=>parts.push(x[1]));}
+    if(d.rt&&d.rt.k>=0.4&&j.q!=='great'){const rid=U[d.rt.c];ex.push([4,M.pr(v.rC,v.rF,v.rk,rid?pl(rid):'')]);}
+    ex.sort((x,y)=>x[0]-y[0]);const lim=idx===1?2:1;ex.slice(0,lim).forEach(x=>parts.push(x[1]));}
    // reação a crítico, pequeno crítico e falha crítica
    const good=(j.q==='great'||j.q==='good');let rk=null,rv=Object.assign({},v);
    const fill=(x)=>{rv.xC=Nm(x.C);rv.xF=x.F!==null?Nm(x.F):'';rv.xd=x.d;};
    if(oc.me){fill(oc.me);rk=oc.me.cls==='crit'?('mc_'+(good?'g':'l')):(oc.me.cls==='pc'?('mp_'+(good?'g':'l')):('mf_'+(good?'g':'b')));lk[rk.slice(0,2)]++;}
    else if(oc.foe){fill(oc.foe);rk=oc.foe.cls==='crit'?'fc':(oc.foe.cls==='pc'?'fp':'ff');lk[rk]++;}
    if(rk&&P.rx&&P.rx[rk])parts.push((typeof P.rx[rk]==='function'?P.rx[rk]:pk('rx'+rk,P.rx[rk],sd))(rv));
-   if(j.q!=='great'&&d.fr&&d.fr.length){const f=d.fr[0];freeSeen[f.t]=(freeSeen[f.t]||0)+1;if(freeSeen[f.t]<=2){parts.push(P.free(f.l));iss.free=(iss.free||0)+1;}}
+   if(j.q!=='great'&&d.fr&&d.fr.length){const f=d.fr[0];freeSeen[f.t]=(freeSeen[f.t]||0)+1;if(freeSeen[f.t]<=1){parts.push(P.free(f.l));iss.free=(iss.free||0)+1;}}
    const closer=pk('en'+j.q,P.end[j.q],idx*3+d.ei);
    const tag=oc.me?` · ${(E?OCE:OCP)[oc.me.cls]}`:'';
    items.push({ei:d.ei,q:j.q,head:`${(E?QLE:QLP)[j.q]} · ${Nm(j.c.c)} ${ICON[j.c.a]||''} → ${Nm(j.c.f)}${tag}`,body:parts.join(' '),closer});
