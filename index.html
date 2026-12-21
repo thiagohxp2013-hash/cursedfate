@@ -95,7 +95,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .rpsl{width:100%;margin:8px 0}.rpbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.rpauto{font-size:12.5px;opacity:.85}
 .cmtbub{display:flex;gap:9px;background:#2a1850;border:1px solid #6b45c4;border-radius:14px;padding:9px;margin-top:8px}.cmtbub img{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#120a24;flex:0 0 auto}
 .cmtbub>div{min-width:0}.cmtbub small{opacity:.85}.cmtbub .bt{margin-top:4px;font-size:14px;line-height:1.35}.cmtbub .cl{opacity:.9}
-.cmtbub.great{border-color:#4cd07d}.cmtbub.bad{border-color:#e0566b}.cmtbub.meh{border-color:#d9a441}.cmtbub.end ul{margin:6px 0 6px 18px;padding:0}
+.cmtbub.great{border-color:#4cd07d}.cmtbub.bad{border-color:#e0566b}.cmtbub.meh{border-color:#d9a441}.cmtbub.sp-brill{border-color:#ffd24a;box-shadow:0 0 10px #ffd24a66}.cmtbub.sp-bait{border-color:#4cc9d0}.cmtbub.sp-dis{border-color:#7a1f2e;background:#2a1020}.cmtbub.end ul{margin:6px 0 6px 18px;padding:0}
 @media (max-height:700px){.tile .st{font-size:9.5px}.panel{min-height:128px}}
 
 /* animações */
@@ -4482,6 +4482,18 @@ const AN=(function(){
  MT.morte.en.bx=(n,r,k)=>`Pardon me: ${n} would fall anyway (${k}% from ${r}). Bowing out with an explosion, 2 damage and Light Burn on all, was elegant.`;
  MT.ella.pt.bx=(n,r,k)=>`Acho que o ${n} ia cair mesmo (${k}%). Explodir e queimar todo mundo um pouquinho foi legal!`;
  MT.ella.en.bx=(n,r,k)=>`I think ${n} was going to fall anyway (${k}%). Blowing up and burning everyone a little was cool!`;
+ MT.brobos.pt.sp={bl:()=>`Cara, isso foi brilhante. Lance de quem enxerga uns turnos à frente.`,bt:()=>`E olha a isca: ele foi direto onde você queria. Mano, isso é jogar xadrez com carta.`,ds:n=>`Isso foi um desastre, mano. ${n} fez um lance sem abertura nenhuma, não rendeu nada pra ninguém. Depois me explica.`,op:(c,f)=>`Aliás, tinha um brilhante aqui: ${c} em ${f}. Não era o de maior dano, mas o jogo ficava melhor lá na frente.`};
+ MT.brobos.en.sp={bl:()=>`Man, that was brilliant. A move from someone who sees a few turns ahead.`,bt:()=>`And look at that bait: he went straight where you wanted. Man, this is playing chess with cards.`,ds:n=>`That was a disaster, man. ${n} made a move with no opening at all, it gave nothing to anyone. Explain it to me later.`,op:(c,f)=>`By the way, there was a brilliant one here: ${c} on ${f}. Not the highest damage, but the game gets better down the line.`};
+ MT.velho.pt.sp={bl:()=>`Isso, jovem. Um lance que poucos enxergam.`,bt:()=>`Uma isca bem posta, jovem. Ele mordeu e o campo respondeu.`,ds:n=>`${n} sem propósito, jovem. Nenhum caminho se abriu e nenhuma lição ficou.`,op:(c,f)=>`Havia um lance brilhante, jovem: ${c} em ${f}. Não é o mais forte hoje, mas rende amanhã.`};
+ MT.velho.en.sp={bl:()=>`That, young one. A move few can see.`,bt:()=>`A well-placed bait, young one. He bit and the field answered.`,ds:n=>`${n} with no purpose, young one. No path opened and no lesson remained.`,op:(c,f)=>`There was a brilliant move, young one: ${c} on ${f}. Not the strongest today, but it pays tomorrow.`};
+ MT.goblin.pt.sp={bl:()=>`BRILHANTE! Goblin nem entender, mas brilhar!`,bt:()=>`ARMADILHA! Bicho cair! Goblin amar!`,ds:n=>`${n} fazer nada! NADA! Goblin ver pedra mais esperta!`,op:(c,f)=>`Goblin ver lance brilhante: ${c} em ${f}! Bater menos, mas ganhar depois!`};
+ MT.goblin.en.sp={bl:()=>`BRILLIANT! Goblin not understand, but shine!`,bt:()=>`TRAP! Creature fall! Goblin love!`,ds:n=>`${n} do nothing! NOTHING! Goblin see rock smarter!`,op:(c,f)=>`Goblin see brilliant move: ${c} on ${f}! Hit less, but win later!`};
+ MT.atlas.pt.sp={bl:()=>`Manobra brilhante. Sacrifício tático com ganho estratégico.`,bt:()=>`Emboscada concluída. O inimigo atacou exatamente onde a defesa estava preparada.`,ds:n=>`Desastre tático. ${n} sem objetivo, sem cobertura, sem ganho. Reavaliar.`,op:(c,f)=>`Havia manobra brilhante: ${c} sobre ${f}. Menos dano agora, posição superior depois.`};
+ MT.atlas.en.sp={bl:()=>`Brilliant maneuver. Tactical sacrifice with strategic gain.`,bt:()=>`Ambush complete. The enemy attacked exactly where the defense was set.`,ds:n=>`Tactical disaster. ${n} with no objective, no cover, no gain. Reassess.`,op:(c,f)=>`There was a brilliant maneuver: ${c} on ${f}. Less damage now, superior position later.`};
+ MT.morte.pt.sp={bl:()=>`Que lance elegante. Poucos o veriam.`,bt:()=>`Uma isca tão cortês que ele aceitou sem desconfiar.`,ds:n=>`Com licença, mas ${n} não fez nada de útil. Nem eu tenho o que levar daqui.`,op:(c,f)=>`Com licença: havia um lance brilhante, ${c} em ${f}. Menos dano agora, mais vantagem depois.`};
+ MT.morte.en.sp={bl:()=>`What an elegant move. Few would see it.`,bt:()=>`A bait so courteous he accepted without suspicion.`,ds:n=>`Pardon me, but ${n} did nothing useful. Not even I have anything to take from here.`,op:(c,f)=>`Pardon me: there was a brilliant move, ${c} on ${f}. Less damage now, more advantage later.`};
+ MT.ella.pt.sp={bl:()=>`Uau, foi brilhante! Eu nem teria pensado nisso!`,bt:()=>`Ele caiu na armadilha! Eu acho que foi de propósito, né?`,ds:n=>`Ai, ${n} não fez nada... Mas tudo bem, a gente aprende!`,op:(c,f)=>`Acho que tinha um lance brilhante: ${c} em ${f}! Bate menos agora, mas depois fica melhor!`};
+ MT.ella.en.sp={bl:()=>`Wow, that was brilliant! I would not even have thought of it!`,bt:()=>`He fell into the trap! I think it was on purpose, right?`,ds:n=>`Aw, ${n} did nothing... But it's okay, we learn!`,op:(c,f)=>`I think there was a brilliant move: ${c} on ${f}! Hits less now, but gets better later!`};
  const mt=(P,E)=>(MT[P]||MT.brobos)[E?'en':'pt'];
  const evC=(e,r)=>{const a=e.anim||{},t=e.txt||'';if(a.kind==='die')return /oponente caiu|Enemy /.test(r.s)?'df':'dm';
   if(/Anjo da Luz redireciona|Leo ignora|Goblin Esq\. toma|Ella protege|Minhoca troca/.test(t))return /^(O oponente reagiu|The opponent reacted)/.test(r.s)?'rf':'rm';
@@ -4543,29 +4555,41 @@ const AN=(function(){
    lb:pc(b.lk||0),lc:pc(c.lk||0),fo:fx(c.fo||0),fC:c.foc!==undefined?Nm(c.foc):'?'};
   if(d&&d.rt){v.rC=Nm(d.rt.c);v.rF=Nm(d.rt.f);v.rk=pc(d.rt.k);}
   return v;}
- const QLP={great:'⭐ Ótima',good:'👍 Boa',meh:'😐 Mediana',bad:'💥 Ruim'},QLE={great:'⭐ Great',good:'👍 Good',meh:'😐 So-so',bad:'💥 Poor'};
+ const QLP={great:'⭐ Ótima',good:'👍 Boa',meh:'😐 Mediana',bad:'💥 Ruim'},QLE={great:'⭐ Great',good:'👍 Good',meh:'😐 So-so',bad:'💥 Poor'},SPP={brill:'✨ Brilhante',bait:'🪤 Isca',dis:'🕳️ Desastre'},SPE={brill:'✨ Brilliant',bait:'🪤 Bait',dis:'🕳️ Disaster'};
  const OCP={crit:'🎯 Crítico',pc:'✨ P. Crítico',fail:'💢 Falha crítica'},OCE={crit:'🎯 Critical',pc:'✨ Small crit',fail:'💢 Crit. failure'};
  function run(rec,pid){
   const P=per(pid),U=uidMap(rec),E=EN(),mine=mineSet(rec);const Nm=u=>{const id=U[u];return id?nm(id):'?';};const pk=mkPk();let dg=0;const T=teamIds(rec,U,mine),seenN={};
-  const items=[];const cnt={great:0,good:0,meh:0,bad:0},iss={},freeSeen={};let idx=0;const lk={mc:0,mp:0,mf:0,fc:0,fp:0,ff:0};
+  const items=[];const cnt={great:0,good:0,meh:0,bad:0},spc={brill:0,bait:0,dis:0},iss={},freeSeen={};let idx=0,opSeen=0;const lk={mc:0,mp:0,mf:0,fc:0,fp:0,ff:0};
   for(let k=0;k<rec.dp.length;k++){
    const d=rec.dp[k];
-   if(d.act!=='atk'){const bn=bxOf(rec,k);if(bn&&d.rt&&Nm(d.rt.f)===bn&&d.rt.k>=0.4){idx++;cnt.good++;const sd0=idx+d.ei,bE=k+1<rec.dp.length?rec.dp[k+1].ei:rec.ev.length;
-    items.push({ei:d.ei,q:'good',head:`${(E?QLE:QLP).good} · ${bn} 💥`,tag:'',tagAt:0,segs:[{t:pk('in'+'good',P.intro.good,sd0),at:0},{t:mt(pid,E).bx(bn,Nm(d.rt.c),pc(d.rt.k)),at:0}],end:bE,body:'',closer:pk('en'+'good',P.end.good,idx*3+d.ei)});items[items.length-1].body=items[items.length-1].segs.map(x=>x.t).join(' ');}continue;}
+   if(d.act!=='atk'){const bn=bxOf(rec,k);if(bn&&d.rt&&Nm(d.rt.f)===bn&&d.rt.k>=0.4){const bsp=d.rt.k>=0.6?'brill':null,bq=bsp?'great':'good';idx++;cnt[bq]++;if(bsp)spc.brill++;const sd0=idx+d.ei,bE=k+1<rec.dp.length?rec.dp[k+1].ei:rec.ev.length;
+    items.push({ei:d.ei,q:bq,sp:bsp,head:`${bsp?(E?SPE:SPP).brill:(E?QLE:QLP).good} · ${bn} 💥`,tag:'',tagAt:0,segs:[{t:pk('in'+bq,P.intro[bq],sd0),at:0},{t:mt(pid,E).bx(bn,Nm(d.rt.c),pc(d.rt.k)),at:0}].concat(bsp?[{t:mt(pid,E).sp.bl(),at:0}]:[]),end:bE,body:'',closer:pk('en'+bq,P.end[bq],idx*3+d.ei)});items[items.length-1].body=items[items.length-1].segs.map(x=>x.t).join(' ');}continue;}
    const j=judge(d);if(!j)continue;idx++;
    if(d.rt&&d.rt.f===j.c.c&&d.rt.k>=0.4&&sacOf(rec,k)){if(j.q==='meh'||j.q==='bad')j.q='good';j.kind='sac';j.pos=true;}
    else if(d.rt&&d.rt.f===j.c.c&&d.rt.k>=0.5&&(j.q==='meh'||j.q==='bad')){const same=d.top.filter(x=>x.c===j.c.c),mx=same.reduce((a,x)=>Math.max(a,x.e||0),0);if(mx>0&&(j.c.e||0)>=mx*0.9){j.q='good';j.kind='last';j.pos=true;}}
+   // lances especiais: só contam se realmente aconteceram
+   let sp=null;const b0=d.top[0],rkp=d.nc>1?d.rk/(d.nc-1):0;
+   if(j.kind==='sac'&&d.rt.k>=0.6)sp='brill';
+   else if(j.kind==='plan'&&j.c.lk!==undefined&&b0.lk!==undefined&&j.c.lk>=b0.lk+0.15&&j.r<0.9)sp='brill';
+   else if(j.q==='bad'&&j.r<0.15&&(j.c.e||0)<=0.25*Math.max(b0.e||0,0.01)&&(j.c.k||0)<0.1&&rkp>=0.6)sp='dis';
+   const evA=evLines(rec,k,mine,Nm,E),rxm=evA.find(x=>x.c==='rm');
+   if(!sp&&rxm&&j.q!=='bad')sp='bait';
+   if(sp==='brill')j.q='great';
    const oc=outcome(rec,k,mine);
-   const v=vars(j,Nm,d,oc);cnt[j.q]++;
+   const v=vars(j,Nm,d,oc);cnt[j.q]++;if(sp)spc[sp]++;
    const segs=[];const sd=idx+d.ei;const AD=(t,at)=>segs.push({t,at:at||0});const bEnd=k+1<rec.dp.length?rec.dp[k+1].ei:rec.ev.length;
    // contexto da partida (vida total de cada lado)
    if(P.ctx&&d.my&&d.en){const ms=d.my.reduce((a,x)=>a+Math.max(0,x),0),es=d.en.reduce((a,x)=>a+Math.max(0,x),0);let key=null;
     if(idx===1)key='open';else if(d.my.length===1&&d.en.length>1)key='last';else if(es>0&&ms<es*0.65)key='behind';else if(ms>es*1.6)key='ahead';
     if(key&&(key==='open'||key==='last'||idx%2===0)&&P.ctx[key])AD(pk('ctx'+key,P.ctx[key],sd));}
    AD(pk('in'+j.q,P.intro[j.q],sd));
+   if(sp==='brill')AD(mt(pid,E).sp.bl());
+   if(sp==='dis')AD(mt(pid,E).sp.ds(v.cC));
    if(j.pos){AD(j.kind==='sac'?mt(pid,E).sc(v.cC,Nm(d.rt.c),pc(d.rt.k)):j.kind==='last'?mt(pid,E).lt(v.cC,Nm(d.rt.c),pc(d.rt.k)):(typeof P.why[j.kind]==='function'?P.why[j.kind]:pk('wy'+j.kind,P.why[j.kind],sd))(v));if(j.kind==='plan')iss.ahead=(iss.ahead||0);}
    else{AD((typeof P.fact[j.kind]==='function'?P.fact[j.kind]:pk('ft'+j.kind,P.fact[j.kind],sd))(v));iss[j.kind]=(iss[j.kind]||0)+1;}
    if(P.strat){const alt=d.top.find(x=>!(x.c===j.c.c&&x.a===j.c.a&&x.f===j.c.f));if(alt){const Ai=a=>(ICON[a]||'')+' '+(LBL[a]||a);AD(pk('strat',P.strat,sd)(Object.assign({},v,{aC:Nm(alt.c),aA:Ai(alt.a),aF:Nm(alt.f),ae:fx(alt.e),ak:pc(alt.k)})));}}
+   if(sp==='bait')AD(mt(pid,E).sp.bt(),rxm.i+1);
+   if(!sp&&!opSeen&&j.kind==='ahead'&&j.b&&j.b!==b0&&j.b.sc<b0.sc*0.97){opSeen=1;AD(mt(pid,E).sp.op(Nm(j.b.c),Nm(j.b.f)));}
    // pensar à frente: preparar abate, impedir resposta perigosa, ou aviso de risco
    const c=j.c;let th=null;
    if(d.rt&&d.rt.k>=0.3&&c.f===d.rt.c&&c.k>=0.4)th='deny';
@@ -4594,14 +4618,15 @@ const AN=(function(){
    if(j.q!=='great'&&d.fr&&d.fr.length){const f=d.fr[0];freeSeen[f.t]=(freeSeen[f.t]||0)+1;if(freeSeen[f.t]<=1){AD(P.free(f.l));iss.free=(iss.free||0)+1;}}
    const closer=pk('en'+j.q,P.end[j.q],idx*3+d.ei);
    const tag=oc.me?` · ${(E?OCE:OCP)[oc.me.cls]}`:'';
-   items.push({ei:d.ei,q:j.q,head:`${(E?QLE:QLP)[j.q]} · ${Nm(j.c.c)} ${ICON[j.c.a]||''} → ${Nm(j.c.f)}`,tag,tagAt:oc.me?oc.me.i+1:0,segs,end:bEnd,body:segs.map(x=>x.t).join(' '),closer});
+   items.push({ei:d.ei,q:j.q,sp,head:`${sp?(E?SPE:SPP)[sp]:(E?QLE:QLP)[j.q]} · ${Nm(j.c.c)} ${ICON[j.c.a]||''} → ${Nm(j.c.f)}`,tag,tagAt:oc.me?oc.me.i+1:0,segs,end:bEnd,body:segs.map(x=>x.t).join(' '),closer});
   }
   const top=Object.keys(iss).filter(x=>iss[x]>0).sort((a,b)=>iss[b]-iss[a]).slice(0,2);
   const S={n:items.length,g:cnt.great,m:cnt.good+cnt.meh,b:cnt.bad};if(E){S.tg=S.g+(S.g===1?' great one':' great ones');S.tm=S.m+(S.m===1?' so-so one':' so-so ones');S.tb=S.b+(S.b===1?' poor one':' poor ones');}else{S.tg=S.g+(S.g===1?' ótima':' ótimas');S.tm=S.m+(S.m===1?' mediana':' medianas');S.tb=S.b+(S.b===1?' ruim':' ruins');}
+  const spl=(spc.brill+spc.bait+spc.dis>0)?`<br>${[spc.brill?`✨ ${E?'Brilliant':'Brilhantes'}: ${spc.brill}`:'',spc.bait?`🪤 ${E?'Bait':'Iscas'}: ${spc.bait}`:'',spc.dis?`🕳️ ${E?'Disaster':'Desastres'}: ${spc.dis}`:''].filter(Boolean).join(' · ')}`:'';
   let sum;
   const dice=lk.mc+lk.mp+lk.fc+lk.fp>0?`<br>🎲 ${E?`Dice: you had ${lk.mc} Critical(s) and ${lk.mp} Small Critical(s); the enemy had ${lk.fc} and ${lk.fp}.`:`Dados: você teve ${lk.mc} Crítico(s) e ${lk.mp} Pequeno(s) Crítico(s); o inimigo teve ${lk.fc} e ${lk.fp}.`}`:'';
   if(!items.length)sum=E?`<b>${P.nm}</b>: I found none of your attack moves to analyze in this match.`:`<b>${P.nm}</b>: não achei jogadas de ataque suas para analisar nesta partida.`;
-  else sum=`<b>${E?'Summary by':'Resumo de'} ${P.nm}</b><br>${P.sumHi(S)}${dice}`+(top.length?`<br><br><b>${E?'To improve:':'Para melhorar:'}</b><ul>${top.map(k=>`<li>${P.tips[k]}</li>`).join('')}</ul>`:`<br><br>${E?'No big slips to point out.':'Sem vacilos grandes para apontar.'}`)+`<i>${pick(P.sumEnd,items.length)}</i>`;
+  else sum=`<b>${E?'Summary by':'Resumo de'} ${P.nm}</b><br>${P.sumHi(S)}${spl}${dice}`+(top.length?`<br><br><b>${E?'To improve:':'Para melhorar:'}</b><ul>${top.map(k=>`<li>${P.tips[k]}</li>`).join('')}</ul>`:`<br><br>${E?'No big slips to point out.':'Sem vacilos grandes para apontar.'}`)+`<i>${pick(P.sumEnd,items.length)}</i>`;
   return{items,sum,name:P.nm};
  }
  return{run,per};
@@ -4687,7 +4712,7 @@ const RP=(function(){
    const per=AN.per(st.pid);
    if(st.i>=n){bub=`<div class="cmtbub end"><img src="${img(st.pid,-9)}" alt=""><div><b>${per.nm}</b><div class="bt">${st.an.sum}</div></div></div>`;}
    else{const it=curItem();
-    if(it)bub=`<div class="cmtbub ${it.q}"><img src="${img(st.pid,-9)}" alt=""><div><b>${per.nm}</b> <small>${esc(it.head+(it.tag&&it.tagAt<=st.i?it.tag:''))}</small><div class="bt">${esc(it.segs?it.segs.filter(x=>x.at<=st.i).map(x=>x.t).join(' '):it.body)}</div>${(!it.end||st.i>=it.end)?`<div class="bt cl"><i>${esc(it.closer)}</i></div>`:''}</div></div>`;
+    if(it)bub=`<div class="cmtbub ${it.q}${it.sp?' sp-'+it.sp:''}"><img src="${img(st.pid,-9)}" alt=""><div><b>${per.nm}</b> <small>${esc(it.head+(it.tag&&it.tagAt<=st.i?it.tag:''))}</small><div class="bt">${esc(it.segs?it.segs.filter(x=>x.at<=st.i).map(x=>x.t).join(' '):it.body)}</div>${(!it.end||st.i>=it.end)?`<div class="bt cl"><i>${esc(it.closer)}</i></div>`:''}</div></div>`;
     else bub=`<div class="cmtbub"><img src="${img(st.pid,-9)}" alt=""><div><b>${per.nm}</b><div class="bt">${per.idle}</div></div></div>`;}
   }
   return [ctl,bar+bub];
