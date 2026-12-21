@@ -3141,6 +3141,7 @@ function allCards(){return ST.mode==='aivai'||ST.kind==='custom';}
 // cartas ainda não liberadas: a IA não as escolhe (Tim antes da loja; Druida até o evento)
 // a IA nunca escolhe o Papai Noel (nem depois de 25/12): só quem joga com ele é o jogador
 function aiHid(){const h=hiddenIdx();['noel'].forEach(k=>{const n=IDS.indexOf(k);if(n>=0&&!h.includes(n))h.push(n);});return h;}
+function itemGone(it,p){const c=it&&it.card;if(!c)return false;if(p&&Array.isArray(p.unlocked)&&p.unlocked.includes(it.id))return false;return (c==='noel'&&PF.noelOff())||((c==='dracofago'||c==='luna')&&!CF.IDS.includes(c));}
 function hiddenIdx(){const h=[PF.noelOff()?IDS.indexOf('noel'):-1,PF.SHOP_CARDS.druida>0?-1:IDS.indexOf('druida'),PF.SHOP_CARDS.bruxa>0?-1:IDS.indexOf('bruxa')];return h.filter(i=>i>=0);}
 function ownIdx(){if(ST.kind==='theme'&&ST.theme){const t=THEMES.find(x=>x.id===ST.theme);if(t)return IDS.map((_,i)=>i).filter(i=>t.f(IDS[i])&&!(IDS[i]==='noel'&&PF.noelOff()));}return IDS.map((_,i)=>i).filter(i=>isOwn(IDS[i]));}
 function isOwn(id){if(id==='noel'&&PF.noelOff())return false;return allCards()||PF.hasCard(ST.me,id);}
@@ -3494,7 +3495,7 @@ function customHTML(){
    ${ST.mode!=='online'?`<div class="cfg"><label>🏟️ Arena (Frenesi)</label><button class="big alt" data-act="carena">${ST.carena&&CF.ARENAS[ST.carena]?CF.ARENAS[ST.carena].i+' '+esc(CF.ARENAS[ST.carena].n):'Nenhuma (toque para trocar)'}</button>${ST.carena&&CF.ARENAS[ST.carena]?`<small class="hint">${esc(CF.ARENAS[ST.carena].d)}</small>`:''}</div>`:''}<div class="cta"><button class="big ${ok?'':'off'}" data-act="startCustomGame">${ok?'Começar batalha':'Escolha 3 cartas de cada lado'}</button></div></div>`;
 }
 function libGrid(){
-  const TOP=PF.MARKS[PF.MARKS.length-1][0],l=fltIds(IDS).map(id=>{const n=PF.cpOf(ST.me,id);const lk=!PF.hasCard(ST.me,id);return libTile(id,{cls:lk?'locked':'',tag:lk?'🔒 '+PF.cardHow(id):'⭐ '+n+' pts',tagc:n>=TOP?'mx':''});}).join('');
+  const TOP=PF.MARKS[PF.MARKS.length-1][0],l=fltIds(IDS.filter(id=>!(id==='noel'&&PF.noelOff()))).map(id=>{const n=PF.cpOf(ST.me,id);const lk=!PF.hasCard(ST.me,id);return libTile(id,{cls:lk?'locked':'',tag:lk?'🔒 '+PF.cardHow(id):'⭐ '+n+' pts',tagc:n>=TOP?'mx':''});}).join('');
   return (l+soonTile())||'<p class="hint" style="grid-column:1/-1">Nenhuma carta encontrada.</p>';
 }
 function libHTML(){
@@ -4835,7 +4836,7 @@ async function bkGo(mode){
 }
 function profileHTML(){
   const p=ST.me,rk=PF.rankOf(p.points);const tab=ST.ptab;
-  const list=PF.itemSort(tab==='avatar'?PF.AVATARS:(tab==='frame'?PF.FRAMES:PF.TITLES));
+  const list=PF.itemSort(tab==='avatar'?PF.AVATARS:(tab==='frame'?PF.FRAMES:PF.TITLES)).filter(it=>!itemGone(it,p));
   const key=tab==='avatar'?'avatar':(tab==='frame'?'frame':'title');
   const cell=it=>{
     const has=PF.owned?false:false;const own=p.unlocked.includes(it.id);const sel=p[key]===it.id;
@@ -4922,7 +4923,7 @@ function favPicker(){
 }
 function persoHTML(){
   const p=ST.me,tab=ST.ctab||'avatar',M=PF.MAXM;
-  const list=PF.itemSort(tab==='avatar'?PF.AVATARS:(tab==='frame'?PF.FRAMES:(tab==='title'?PF.TITLES.filter(t=>!t.mast&&!t.maxt):PF.TITLES.filter(t=>t.mast||t.maxt))));
+  const list=PF.itemSort(tab==='avatar'?PF.AVATARS:(tab==='frame'?PF.FRAMES:(tab==='title'?PF.TITLES.filter(t=>!t.mast&&!t.maxt):PF.TITLES.filter(t=>t.mast||t.maxt)))).filter(it=>!itemGone(it,p));
   const rows=list.map(it=>{
     const own=p.unlocked.includes(it.id);
     const vis=tab==='avatar'?PF.avatarHTML({avatar:it.id,frame:'f_none'},40,img):(tab==='frame'?`<div class="avatar ${it.id}" style="--s:40px"><span>🙂</span></div>`:`<div class="ttlbox sm">🏷️</div>`);
