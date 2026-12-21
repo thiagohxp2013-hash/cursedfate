@@ -3356,7 +3356,7 @@ function rivalOf(){
    if(lb.length>1){const b=lb[1];return{up:false,p:b,gap:Math.max(0,me.points-b.points),pos:1,mine:me.points,tgt:b.points};}
   }catch(e){}return null;}
 function rvText(r){return r.up?`${esc(r.p.name)} · faltam ${r.gap} pts`:`Você lidera · ${esc(r.p.name)} está ${r.gap} pts atrás`;}
-const GAME_URL='https://thiagohxp2013-hash.github.io/cursedfate/';
+const GAME_URL='https://cursedfate.cursedfate.workers.dev/';
 function shareText(){
   const E=c=>String.fromCodePoint(c),TR=E(0x1F3C6),FI=E(0x1F525),CA=E(0x1F3F0),BO=E(0x26A1);
   const en=window.CF_LANG==='en',me=ST.me,lb=PF.leaderboard().filter(p=>!p.local||p.id===PF.S.cur),i=lb.findIndex(p=>p.id===PF.S.cur),pos=i>=0?i+1:0,rk=PF.rankOf(me.points),M=PF.marksOf(me);
