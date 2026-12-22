@@ -4454,14 +4454,14 @@ const AN=(function(){
    pr:(C,F,k,p)=>`If I may predict: ${C} should try ${F} (${k}% to take it down)${p?`, and the card can still ${p}`:''}. Only a piece of advice: stay alert.`,sf:(a,b,d)=>`Your likely path, if I may: ${a} to conclude ${b} (~${d}).`,cd:(n,p)=>`A gentle piece of advice: ${n} can ${p}.`,
    tg:(n,k,x,y)=>k==='red'?`Pardon me: ${n} cuts ${x} damage from ${y}. Perhaps another stat would be kinder to you.`:k==='sh'?`${n} takes 3 less from everything, until a Critical breaks the shell. Everything ends, after all.`:`Forgive me: ${n} may react, as it can ${x}.`,
    ev:{dm:s=>`${s} My condolences. I know the feeling well.`,df:s=>`${s} Rest in peace.`,rf:s=>`${s} Pardon me, it was to be expected.`,rm:s=>`${s} Very well used.`,sm:s=>`${s} I ask for care with this effect.`,sf:s=>`${s} A discreet effect, but effective.`,ot:s=>`${s} Pardon me, noted.`}}},
- ella:{pt:{ph:(n,p)=>`${n}, acho, pode ${p}`,jn:'. E ',me:s=>`Olha o seu time! ${s}. Que legal!`,fo:s=>`Olha o outro time! ${s}. Acho que vai ser difícil.`,
-   pr:(C,F,k,p)=>`Acho que o oponente vai tentar ${C} em ${F} (${k}% de derrubar)${p?`. A carta também pode ${p}`:''}. Fiquei preocupada.`,sf:(a,b,d)=>`Acho que você quer ${a} para terminar ${b} (uns ${d}). Boa ideia!`,cd:(n,p)=>`Eu li aqui que ${n} pode ${p}. Legal!`,
-   tg:(n,k,x,y)=>k==='red'?`Ih, ${n} corta ${x} de dano de ${y}. Acho que outro atributo é melhor.`:k==='sh'?`${n} recebe 3 a menos de tudo, até levar um Crítico. Que carta forte!`:`Cuidado, acho que ${n} pode reagir: pode ${x}.`,
-   ev:{dm:s=>`${s} Ai, que pena.`,df:s=>`${s} Ufa! Acho que foi bom.`,rf:s=>`${s} Nossa, não esperava.`,rm:s=>`${s} Que legal!`,sm:s=>`${s} Coitado, acho que dói.`,sf:s=>`${s} Funcionou! Que bom.`,ot:s=>`${s} Olha só.`}},
-  en:{ph:(n,p)=>`${n}, I think, can ${p}`,jn:'. And ',me:s=>`Look at your team! ${s}. How cool!`,fo:s=>`Look at the other team! ${s}. I think it will be hard.`,
-   pr:(C,F,k,p)=>`I think the opponent will try ${C} on ${F} (${k}% to take it down)${p?`. The card can also ${p}`:''}. I got worried.`,sf:(a,b,d)=>`I think you want ${a} to finish ${b} (about ${d}). Good idea!`,cd:(n,p)=>`I read here that ${n} can ${p}. Cool!`,
-   tg:(n,k,x,y)=>k==='red'?`Oh, ${n} cuts ${x} damage from ${y}. I think another stat is better.`:k==='sh'?`${n} takes 3 less from everything, until it gets a Critical. What a strong card!`:`Careful, I think ${n} can react: it can ${x}.`,
-   ev:{dm:s=>`${s} Oh, what a pity.`,df:s=>`${s} Phew! I think that was good.`,rf:s=>`${s} Wow, I did not expect that.`,rm:s=>`${s} How cool!`,sm:s=>`${s} Poor thing, I think it hurts.`,sf:s=>`${s} It worked! Great.`,ot:s=>`${s} Look at that.`}}}};
+ ella:{pt:{ph:(n,p)=>`${n}, acho, pode ${p}`,jn:'. E ',me:s=>`Olha o seu time! ${s}.`,fo:s=>`Olha o outro time! ${s}.`,
+   pr:(C,F,k,p)=>`Acho que o oponente vai tentar ${C} em ${F} (${k}% de derrubar)${p?`. A carta também pode ${p}`:''}.`,sf:(a,b,d)=>`Acho que você quer ${a} para terminar ${b} (uns ${d}).`,cd:(n,p)=>`Eu li aqui que ${n} pode ${p}.`,
+   tg:(n,k,x,y)=>k==='red'?`Ih, ${n} corta ${x} de dano de ${y}. Acho que outro atributo é melhor.`:k==='sh'?`${n} recebe 3 a menos de tudo, até levar um Crítico.`:`Cuidado, acho que ${n} pode reagir: pode ${x}.`,
+   ev:{dm:s=>`${s} Ai.`,df:s=>`${s} Ufa.`,rf:s=>s,rm:s=>s,sm:s=>s,sf:s=>s,ot:s=>s}},
+  en:{ph:(n,p)=>`${n}, I think, can ${p}`,jn:'. And ',me:s=>`Look at your team! ${s}.`,fo:s=>`Look at the other team! ${s}.`,
+   pr:(C,F,k,p)=>`I think the opponent will try ${C} on ${F} (${k}% to take it down)${p?`. The card can also ${p}`:''}.`,sf:(a,b,d)=>`I think you want ${a} to finish ${b} (about ${d}).`,cd:(n,p)=>`I read here that ${n} can ${p}.`,
+   tg:(n,k,x,y)=>k==='red'?`Oh, ${n} cuts ${x} damage from ${y}. I think another stat is better.`:k==='sh'?`${n} takes 3 less from everything, until it gets a Critical.`:`Careful, I think ${n} can react: it can ${x}.`,
+   ev:{dm:s=>`${s} Oh.`,df:s=>`${s} Phew.`,rf:s=>s,rm:s=>s,sm:s=>s,sf:s=>s,ot:s=>s}}}};
  MT.brobos.pt.sc=(n,r,k)=>`${n} ia cair de qualquer jeito (${k}% de ${r} derrubar). Sacrificar e já meter o Pequeno Crítico garantido foi esperto, mano. Dano que não depende de dado.`;
  MT.brobos.en.sc=(n,r,k)=>`${n} was going down anyway (${k}% for ${r} to take it down). Sacrificing for the guaranteed Small Critical was smart, man. Damage that does not depend on dice.`;
  MT.velho.pt.sc=(n,r,k)=>`${n} já estava condenado (${k}% de ${r} derrubá-lo). Entregar-se com um Pequeno Crítico garantido é sabedoria, jovem: nada de depender da sorte.`;
@@ -4534,6 +4534,19 @@ const AN=(function(){
  MT.morte.en.ib=(n,d)=>`Pardon me, there is a quiet gain: ${n} ${d}.`;
  MT.ella.pt.ib=(n,d)=>`Olha, o ${n} ainda ganha uma coisinha: ${n} ${d}!`;
  MT.ella.en.ib=(n,d)=>`Look, ${n} also gets a little extra: ${n} ${d}!`;
+ const OWN={brobos:'brobos',velho:'velho',goblin:'goblin',atlas:'atlas',morte:'morte',ella:'ella'};
+ MT.brobos.pt.ow={om:`Ei, você me escalou! Agora não tem desculpa pra jogar mal, mano.`,of:`Tô do outro lado, cara. Sem moleza hoje... mas torcendo por você mesmo assim.`,dm:`Poxa, perderam o Brobos. Eu avisei que eu era importante.`,df:`Derrubaram o Brobos! Mano, logo eu? Tá, boa jogada.`,cm:`Esse Crítico foi meu, viu? Pode agradecer, mano.`,cf:`O Brobos acertou um Crítico, mano... tá, esse foi meio injusto com você.`};
+ MT.brobos.en.ow={om:`Hey, you picked me! Now there's no excuse to play badly, man.`,of:`I'm on the other side, man. No going easy today... but still rooting for you.`,dm:`Ouch, you lost Brobos. Told you I was important.`,df:`You took down Brobos! Man, me of all cards? Fine, good play.`,cm:`That Critical was mine, you saw? You can thank me, man.`,cf:`Brobos landed a Critical, man... okay, that was kind of unfair to you.`};
+ MT.velho.pt.ow={om:`Ah, você chamou este velho casco para a batalha, jovem. Vou confiar em você.`,of:`Estou do outro lado do campo, jovem. Não o poupo por ser meu aluno.`,dm:`Este velho casco caiu, jovem. Faz parte. Mantenha a calma.`,df:`Derrubou o velho, jovem! Bom. Ensinei bem.`,cm:`Um Crítico do velho tartaruga! A idade não tirou a força, jovem.`,cf:`O velho acertou um Crítico em você, jovem. A experiência cobra seu preço.`};
+ MT.velho.en.ow={om:`Ah, you called this old shell to battle, young one. I will trust you.`,of:`I stand across the field, young one. I won't spare you for being my student.`,dm:`This old shell has fallen, young one. It happens. Keep your calm.`,df:`You felled the old one, young one! Good. I taught well.`,cm:`A Critical from the old turtle! Age did not take the strength, young one.`,cf:`The old one landed a Critical on you, young one. Experience takes its toll.`};
+ MT.goblin.pt.ow={om:`VOCÊ ESCOLHER GOBLIN! Goblin gostar de você! Goblin ajudar!`,of:`Goblin lá do outro lado! Goblin não querer bater em amigo... mas bater!`,dm:`Goblin cair! Goblin triste! Goblin voltar depois, vocês ver!`,df:`Você bater em Goblin! Goblin ficar bravo... mas boa pancada!`,cm:`GOBLIN CRÍTICO! Goblin forte! Goblin ganhar!`,cf:`Goblin dar Crítico em você! Desculpa! Mas Goblin gostar!`};
+ MT.goblin.en.ow={om:`YOU PICK GOBLIN! Goblin like you! Goblin help!`,of:`Goblin over there on other side! Goblin not want hit friend... but hit!`,dm:`Goblin fall! Goblin sad! Goblin come back later, you see!`,df:`You hit Goblin! Goblin angry... but good hit!`,cm:`GOBLIN CRITICAL! Goblin strong! Goblin win!`,cf:`Goblin give Critical on you! Sorry! But Goblin like!`};
+ MT.atlas.pt.ow={om:`Atlas em campo sob seu comando. Honrarei a missão.`,of:`Atlas está do lado inimigo. Nada pessoal: sigo a doutrina.`,dm:`Atlas fora de combate. Prossiga com a missão sem mim.`,df:`Atlas neutralizado pelo seu time. Execução limpa. Respeito.`,cm:`Atlas com Crítico confirmado. Alvo atingido.`,cf:`Atlas aplicou Crítico contra o seu time. Reorganize a defesa.`};
+ MT.atlas.en.ow={om:`Atlas in the field under your command. I will honor the mission.`,of:`Atlas is on the enemy side. Nothing personal: I follow doctrine.`,dm:`Atlas out of action. Proceed with the mission without me.`,df:`Atlas neutralized by your team. Clean execution. Respect.`,cm:`Atlas with confirmed Critical. Target hit.`,cf:`Atlas landed a Critical on your team. Reorganize the defense.`};
+ MT.morte.pt.ow={om:`Com licença, você me convidou. É uma honra acompanhá-lo, pelo tempo que a vida permitir.`,of:`Com licença, hoje estou do outro lado. Nada pessoal: é meu ofício.`,dm:`Até eu caio, às vezes. Curioso, não? Siga em frente.`,df:`Você derrubou a Morte. Poucos podem dizer isso. Parabéns, com licença.`,cm:`Um Crítico meu. Raro eu errar um encontro marcado.`,cf:`Meu Crítico em você. Com licença, é o que faço.`};
+ MT.morte.en.ow={om:`Pardon me, you invited me. It is an honor to accompany you, as long as life allows.`,of:`Pardon me, today I stand on the other side. Nothing personal: it is my trade.`,dm:`Even I fall, sometimes. Curious, isn't it? Carry on.`,df:`You brought Death down. Few can say that. Congratulations, pardon me.`,cm:`A Critical of mine. I seldom miss an appointment.`,cf:`My Critical on you. Pardon me, it is what I do.`};
+ MT.ella.pt.ow={om:`Você me escolheu! Vou tentar não atrapalhar.`,of:`Eu estou do outro lado, desculpa! Mas torço por você.`,dm:`A Ella caiu... tudo bem, eu acho.`,df:`Você derrubou a Ella! Ai, doeu, mas foi bonito.`,cm:`Foi um Crítico meu! Eu nem acredito!`,cf:`Eu acertei um Crítico em você... desculpa!`};
+ MT.ella.en.ow={om:`You picked me! I'll try not to get in the way.`,of:`I'm on the other side, sorry! But I'm rooting for you.`,dm:`Ella fell... it's okay, I think.`,df:`You took Ella down! Ouch, that hurt, but it was nice.`,cm:`That was my Critical! I can't believe it!`,cf:`I landed a Critical on you... sorry!`};
  const mt=(P,E)=>(MT[P]||MT.brobos)[E?'en':'pt'];
  const evC=(e,r)=>{const a=e.anim||{},t=e.txt||'';if(a.kind==='die')return /oponente caiu|Enemy /.test(r.s)?'df':'dm';
   if(/Anjo da Luz redireciona|Leo ignora|Goblin Esq\. toma|Ella protege|Minhoca troca/.test(t))return /^(O oponente reagiu|The opponent reacted)/.test(r.s)?'rf':'rm';
@@ -4621,13 +4634,13 @@ const AN=(function(){
    // contexto da partida (vida total de cada lado)
    if(P.ctx&&d.my&&d.en){const ms=d.my.reduce((a,x)=>a+Math.max(0,x),0),es=d.en.reduce((a,x)=>a+Math.max(0,x),0);let key=null;
     if(idx===1)key='open';else if(d.my.length===1&&d.en.length>1)key='last';else if(es>0&&ms<es*0.65)key='behind';else if(ms>es*1.6)key='ahead';
-    if(key&&(key==='open'||key==='last'||idx%2===0)&&P.ctx[key])AD(pk('ctx'+key,P.ctx[key],sd));}
+    if(key&&(key==='open'||key==='last'||(idx%2===0&&pid!=='ella'))&&P.ctx[key])AD(pk('ctx'+key,P.ctx[key],sd));}
    AD(pk('in'+j.q,P.intro[j.q],sd));
    if(sp==='brill')AD(mt(pid,E).sp.bl());
    if(sp==='dis')AD(mt(pid,E).sp.ds(v.cC));
    if(j.pos){AD(j.kind==='sac'?mt(pid,E).sc(v.cC,Nm(d.rt.c),pc(d.rt.k)):j.kind==='last'?mt(pid,E).lt(v.cC,Nm(d.rt.c),pc(d.rt.k)):(typeof P.why[j.kind]==='function'?P.why[j.kind]:pk('wy'+j.kind,P.why[j.kind],sd))(v));if(j.kind==='plan')iss.ahead=(iss.ahead||0);}
    else{AD((typeof P.fact[j.kind]==='function'?P.fact[j.kind]:pk('ft'+j.kind,P.fact[j.kind],sd))(v));iss[j.kind]=(iss[j.kind]||0)+1;}
-   if(P.strat){const alt=d.top.find(x=>!(x.c===j.c.c&&x.a===j.c.a&&x.f===j.c.f));if(alt){const Ai=a=>(ICON[a]||'')+' '+(LBL[a]||a);AD(pk('strat',P.strat,sd)(Object.assign({},v,{aC:Nm(alt.c),aA:Ai(alt.a),aF:Nm(alt.f),ae:fx(alt.e),ak:pc(alt.k)})));}}
+   if(P.strat&&pid!=='ella'){const alt=d.top.find(x=>!(x.c===j.c.c&&x.a===j.c.a&&x.f===j.c.f));if(alt){const Ai=a=>(ICON[a]||'')+' '+(LBL[a]||a);AD(pk('strat',P.strat,sd)(Object.assign({},v,{aC:Nm(alt.c),aA:Ai(alt.a),aF:Nm(alt.f),ae:fx(alt.e),ak:pc(alt.k)})));}}
    if(sp==='bait')AD(mt(pid,E).sp.bt(),rxm.i+1);
    if(!sp&&!opSeen&&j.kind==='ahead'&&j.b&&j.b!==b0&&j.b.sc<b0.sc*0.97){opSeen=1;AD(mt(pid,E).sp.op(Nm(j.b.c),Nm(j.b.f)));}
    // pensar à frente: preparar abate, impedir resposta perigosa, ou aviso de risco
@@ -4635,7 +4648,11 @@ const AN=(function(){
    if(d.rt&&d.rt.k>=0.3&&c.f===d.rt.c&&c.k>=0.4)th='deny';
    else if(c.fo&&c.k<0.5&&c.fh>c.e&&c.e+c.fo>=c.fh&&c.foc!==undefined&&(j.q==='great'||j.q==='good'))th='combo';
    else if(d.rt&&d.rt.k>=0.3&&c.f!==d.rt.c&&c.k<0.5&&j.kind!=='ahead'&&j.kind!=='sac'&&j.kind!=='last'&&dg<2){th='danger';dg++;}
-   if(th&&P.think&&P.think[th]){AD((typeof P.think[th]==='function'?P.think[th]:pk('th'+th,P.think[th],sd))(v));if(th==='danger')iss.danger=(iss.danger||0)+1;}
+   if(th&&P.think&&P.think[th]&&(pid!=='ella'||th==='danger')){AD((typeof P.think[th]==='function'?P.think[th]:pk('th'+th,P.think[th],sd))(v));if(th==='danger')iss.danger=(iss.danger||0)+1;}
+   // reações únicas quando a carta do próprio mentor está em campo (sua ou do oponente)
+   const mid=OWN[pid],OW=mid&&mt(pid,E).ow;
+   if(OW){if(idx===1){if(T.my.includes(mid))AD(OW.om);else if(T.fo.includes(mid))AD(OW.of);}
+    for(let i=d.ei;i<bEnd&&i<rec.ev.length;i++){const a=rec.ev[i].anim;if(a&&a.kind==='die'&&U[a.uid]===mid&&!seenN['ow'+a.uid]){seenN['ow'+a.uid]=1;AD(mine.has(a.uid)?OW.dm:OW.df,i+1);}}}
    // mentores: os dois times, previsões, habilidades e efeitos (voz de cada mentor)
    {const ex=[],cid=U[j.c.c],tid=U[j.c.f],ak=j.c.a,A=a=>(LBL[a]||a),M=mt(pid,E),pl=id=>PLAN[id]?PLAN[id][E?1:0]:'';
     if(idx===1){const l=T.fo.filter(i=>PLAN[i]).slice(0,2);if(l.length)ex.push([1,M.fo(l.map(i=>M.ph(nm(i),pl(i))).join(M.jn))]);}
@@ -4650,12 +4667,14 @@ const AN=(function(){
      else if(REACTS[tid])t=M.tg(nm(tid),'rc',pl(tid));
      if(t){seenN['d'+tid]=1;ex.push([3,t]);}}
     if(d.rt&&d.rt.k>=0.4&&j.q!=='great'){const rid=U[d.rt.c];ex.push([4,M.pr(v.rC,v.rF,v.rk,rid?pl(rid):'')]);}
-    ex.sort((x,y)=>x[0]-y[0]);const lim=idx===1?2:1;ex.slice(0,lim).forEach(x=>AD(x[1],x[2]));}
+    const exq=pid==='ella'?ex.filter(x=>x[0]<=2):ex;ex.length=0;exq.forEach(x=>ex.push(x));ex.sort((x,y)=>x[0]-y[0]);const lim=pid==='ella'?1:(idx===1?2:1);ex.slice(0,lim).forEach(x=>AD(x[1],x[2]));}
    // reação a crítico, pequeno crítico e falha crítica
    const good=(j.q==='great'||j.q==='good');let rk=null,rxAt=0,rv=Object.assign({},v);
    const fill=(x)=>{rv.xC=Nm(x.C);rv.xF=x.F!==null?Nm(x.F):'';rv.xd=x.d;};
    if(oc.me){rxAt=oc.me.i+1;fill(oc.me);rk=oc.me.cls==='crit'?('mc_'+(good?'g':'l')):(oc.me.cls==='pc'?('mp_'+(good?'g':'l')):('mf_'+(good?'g':'b')));lk[rk.slice(0,2)]++;}
    else if(oc.foe){rxAt=oc.foe.i+1;fill(oc.foe);rk=oc.foe.cls==='crit'?'fc':(oc.foe.cls==='pc'?'fp':'ff');lk[rk]++;}
+   if(OW){const cr=x=>x&&(x.cls==='crit'||x.cls==='pc')&&U[x.C]===mid;
+    if(cr(oc.me)&&!seenN.owcm){seenN.owcm=1;AD(OW.cm,oc.me.i+1);}else if(cr(oc.foe)&&!seenN.owcf){seenN.owcf=1;AD(OW.cf,oc.foe.i+1);}}
    if(rk&&P.rx&&P.rx[rk])AD((typeof P.rx[rk]==='function'?P.rx[rk]:pk('rx'+rk,P.rx[rk],sd))(rv),rxAt);
    if(j.q!=='great'&&d.fr&&d.fr.length){const f=d.fr[0];freeSeen[f.t]=(freeSeen[f.t]||0)+1;if(freeSeen[f.t]<=1){AD(P.free(f.l));iss.free=(iss.free||0)+1;}}
    const closer=pk('en'+j.q,P.end[j.q],idx*3+d.ei);
