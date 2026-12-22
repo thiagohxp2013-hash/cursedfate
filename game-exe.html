@@ -727,13 +727,13 @@ input{background:#fff;color:#000;border:3px solid #000;border-radius:12px}
 @keyframes pcpulse{0%{filter:none}30%{filter:sepia(1) saturate(4) hue-rotate(-12deg) brightness(1.25)}100%{filter:none}}
 
 /* filtro de cartas e ranking por personagem */
-.flt{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 8px}
+.flt{display:grid;grid-template-columns:1.5fr auto 1fr;gap:6px;margin:6px 0 8px}.flt button.fd{font:inherit;font-size:13px;font-weight:800;color:#fff;background:#3a1f66;border:2px solid #5a3a90;border-radius:10px;padding:8px 8px;cursor:pointer;white-space:nowrap}
 .flt input{grid-column:1/-1;padding:8px 12px}
 .flt select,.rkch select{font:inherit;color:#fff;background:#12091f;border:2px solid #5a3a90;border-radius:10px;padding:8px 10px;width:100%}
 .rktabs{margin:6px 0 10px}.wabtn{width:100%;margin:0 0 10px;background:#25d366!important;color:#06361a!important;font-weight:800}.rvcard{display:flex;align-items:center;gap:12px;margin:4px 0 10px;padding:10px 12px;border:3px solid #000;border-radius:14px;background:linear-gradient(135deg,#5a2b97,#7a3fc4);cursor:pointer}.rvcard small{display:block;color:#d9c2f5;font-size:12px}.rvcard b{display:block;color:#ffd166;font-size:15px;margin:1px 0}.rvbar .tb i{background:linear-gradient(90deg,#ff7a59,#ffd166)}
 .rkch{display:flex;align-items:center;gap:12px;margin:6px 0 10px}.rkch img{width:56px;height:56px;border-radius:12px;object-fit:cover;background:#d9c2f5}
 .rkch small{display:block;opacity:.75;margin-bottom:3px}.rkch>div{flex:1}
-@media (min-width:900px){.draft.dg>.flt{grid-column:1;grid-row:3}.draft.dg>.grid{grid-row:4/span 12}.flt{grid-template-columns:2fr 1fr 1fr}.flt input{grid-column:auto}}
+@media (min-width:900px){.draft.dg>.flt{grid-column:1;grid-row:3}.draft.dg>.grid{grid-row:4/span 12}.flt{grid-template-columns:2fr 1.5fr auto 1fr}.flt input{grid-column:auto}}
 /* desafio do dia / em breve */
 .lib.soon{background:#000!important;border-color:#000!important;display:flex;align-items:center;justify-content:center;min-height:150px;text-align:center;color:#8d82a8;font-weight:700;cursor:default}
 .lib.soon b{display:block;color:#fff;font-size:18px}
@@ -3155,8 +3155,9 @@ function libTile(id,o){
   return `<div class="lib ${o.cls||''}" data-act="${o.act||'openCard'}" data-id="${id}"><img src="${img(id)}" alt=""><div class="nm">${esc(nm(id))}</div><div class="mini">❤️${v[0]} ⚔️${v[1]} 🏹${v[2]} ✨${v[3]} ☠️${v[4]} 🛡️${v[5]}</div>${o.tag?`<div class="tag ${o.tagc||''}">${o.tag}</div>`:''}<button class="info" data-act="info" data-id="${id}">ⓘ</button></div>`;
 }
 // ---------- filtro de cartas (Cartas, Draft e Personalizado)
-ST.flt={q:'',sort:'def',show:'all'};
-const FLT_SORT=[['def','Ordem padrão','Default order'],['novas','🆕 Mais novas primeiro','🆕 Newest first'],['pts','Meus pontos (maior)','My points (high)'],['pts0','Meus pontos (menor)','My points (low)'],['vit','🏆 Mais vitórias','🏆 Most wins'],['sk','🎨 Mais skins (minhas)','🎨 Most skins (mine)'],['sk0','🎨 Menos skins (minhas)','🎨 Fewest skins (mine)'],['nome','Nome (A–Z)','Name (A–Z)'],['nomez','Nome (Z–A)','Name (Z–A)'],['tot','📊 Total de atributos (maior)','📊 Total stats (high)'],['tot0','📊 Total de atributos (menor)','📊 Total stats (low)'],['ofen','💥 Poder ofensivo (⚔️+🏹+✨+☠️)','💥 Offense (⚔️+🏹+✨+☠️)'],['def2','🧱 Defesa (❤️+🛡️)','🧱 Defense (❤️+🛡️)'],['preco','🪙 Preço na loja (maior)','🪙 Shop price (high)'],['preco0','🪙 Preço na loja (menor)','🪙 Shop price (low)'],['vida','❤️ Vida (maior)','❤️ Health (high)'],['vida0','❤️ Vida (menor)','❤️ Health (low)'],['atq','⚔️ Ataque (maior)','⚔️ Attack (high)'],['atq0','⚔️ Ataque (menor)','⚔️ Attack (low)'],['dist','🏹 Distância (maior)','🏹 Ranged (high)'],['dist0','🏹 Distância (menor)','🏹 Ranged (low)'],['mag','✨ Magia (maior)','✨ Magic (high)'],['mag0','✨ Magia (menor)','✨ Magic (low)'],['mald','☠️ Maldição (maior)','☠️ Curse (high)'],['mald0','☠️ Maldição (menor)','☠️ Curse (low)'],['res','🛡️ Resistência (maior)','🛡️ Resistance (high)'],['res0','🛡️ Resistência (menor)','🛡️ Resistance (low)']];
+ST.flt={q:'',sort:'def',show:'all',dir:'desc'};
+const FLT_SORT=[['def','Ordem padrão','Default order'],['pts','Meus pontos','My points'],['vit','🏆 Vitórias','🏆 Wins'],['sk','🎨 Skins (minhas)','🎨 Skins (mine)'],['nome','Nome','Name'],['tot','📊 Total de atributos','📊 Total stats'],['ofen','💥 Poder ofensivo (⚔️+🏹+✨+☠️)','💥 Offense (⚔️+🏹+✨+☠️)'],['def2','🧱 Defesa (❤️+🛡️)','🧱 Defense (❤️+🛡️)'],['preco','🪙 Preço na loja','🪙 Shop price'],['vida','❤️ Vida','❤️ Health'],['atq','⚔️ Ataque','⚔️ Attack'],['dist','🏹 Distância','🏹 Ranged'],['mag','✨ Magia','✨ Magic'],['mald','☠️ Maldição','☠️ Curse'],['res','🛡️ Resistência','🛡️ Resistance']];
+function fltDirTxt(){const en=window.CF_LANG==='en',a=ST.flt.dir==='asc';return a?(en?'⬆ Ascending':'⬆ Crescente'):(en?'⬇ Descending':'⬇ Decrescente');}
 const FLT_IDX={vida:0,atq:1,dist:2,mag:3,mald:4,res:5};
 function fltNorm(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
 function fltIds(ids,extra){
@@ -3165,25 +3166,26 @@ function fltIds(ids,extra){
     const own=PF.hasCard(ST.me,id);
     if(F.show==='own'&&!own)return false;if(F.show==='lock'&&own)return false;
     if(extra&&!extra(id,F.show))return false;return true;});
-  const nSk=id=>{const o=(ST.me&&ST.me.skins)||[];return PF.skinsOf(id).filter(x=>o.includes(x.id)).length;};const k=F.sort,sum=(id,ix)=>ix.reduce((t,i)=>t+DATA[id].v[i],0),M=(ST.me&&ST.me.mast)||{},SP=PF.SHOP_CARDS||{};
-  const val={pts:id=>PF.cpOf(ST.me,id),pts0:id=>-PF.cpOf(ST.me,id),vit:id=>M[id]||0,sk:id=>nSk(id),sk0:id=>-nSk(id),tot:id=>sum(id,[0,1,2,3,4,5]),tot0:id=>-sum(id,[0,1,2,3,4,5]),ofen:id=>sum(id,[1,2,3,4]),def2:id=>sum(id,[0,5]),preco:id=>SP[id]||0,preco0:id=>-(SP[id]||0),novas:id=>IDS.indexOf(id)};
-  if(val[k])r.sort((a,b)=>val[k](b)-val[k](a)||sum(b,[0,1,2,3,4,5])-sum(a,[0,1,2,3,4,5]));
-  else if(k==='nome')r.sort((a,b)=>nm(a).localeCompare(nm(b)));
-  else if(k==='nomez')r.sort((a,b)=>nm(b).localeCompare(nm(a)));
-  else{const lo=/0$/.test(k),ix=FLT_IDX[k.replace(/0$/,'')];if(ix!==undefined)r.sort((a,b)=>lo?DATA[a].v[ix]-DATA[b].v[ix]:DATA[b].v[ix]-DATA[a].v[ix]);}
+  const nSk=id=>{const o=(ST.me&&ST.me.skins)||[];return PF.skinsOf(id).filter(x=>o.includes(x.id)).length;};const k=F.sort,sum=(id,ix)=>ix.reduce((t,i)=>t+DATA[id].v[i],0),M=(ST.me&&ST.me.mast)||{},SP=PF.SHOP_CARDS||{},T=id=>sum(id,[0,1,2,3,4,5]);
+  const val={pts:id=>PF.cpOf(ST.me,id),vit:id=>M[id]||0,sk:id=>nSk(id),tot:T,ofen:id=>sum(id,[1,2,3,4]),def2:id=>sum(id,[0,5]),preco:id=>SP[id]||0};
+  if(val[k])r.sort((a,b)=>val[k](b)-val[k](a)||T(b)-T(a));
+  else if(k==='nome')r.sort((a,b)=>nm(b).localeCompare(nm(a)));
+  else if(FLT_IDX[k]!==undefined){const ix=FLT_IDX[k];r.sort((a,b)=>DATA[b].v[ix]-DATA[a].v[ix]||T(b)-T(a));}
+  if(F.dir==='asc')r.reverse();
   return r;
 }
 function fltBar(showFree){
   const F=ST.flt,sh=[['all','Todas'],['own','Liberadas'],['lock','Bloqueadas']];if(showFree)sh.push(['free','Livres']);
-  return `<div class="flt"><input id="fltQ" type="search" placeholder="🔎 Buscar carta" value="${esc(F.q)}" autocomplete="off" maxlength="30"><select id="fltS">${FLT_SORT.map(x=>`<option value="${x[0]}" ${F.sort===x[0]?'selected':''}>${window.CF_LANG==='en'?x[2]:x[1]}</option>`).join('')}</select><select id="fltF">${sh.map(x=>`<option value="${x[0]}" ${F.show===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></div>`;
+  return `<div class="flt"><input id="fltQ" type="search" placeholder="🔎 Buscar carta" value="${esc(F.q)}" autocomplete="off" maxlength="30"><select id="fltS">${FLT_SORT.map(x=>`<option value="${x[0]}" ${F.sort===x[0]?'selected':''}>${window.CF_LANG==='en'?x[2]:x[1]}</option>`).join('')}</select><button type="button" class="fd" id="fltD">${fltDirTxt()}</button><select id="fltF">${sh.map(x=>`<option value="${x[0]}" ${F.show===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></div>`;
 }
 function fltRefresh(){
   const g=document.querySelector('.draft .grid');if(!g)return;
   if(ST.screen==='lib')g.innerHTML=libGrid();else if(ST.screen==='draft')g.innerHTML=draftGrid();else if(ST.screen==='custom')g.innerHTML=customGrid();else if(ST.screen==='ffa')g.innerHTML=ffaGrid();else if(ST.screen==='mdraft')g.innerHTML=mdGrid();
 }
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('#fltD');if(b){ST.flt.dir=ST.flt.dir==='asc'?'desc':'asc';b.textContent=fltDirTxt();fltRefresh();}});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='fltQ'){ST.flt.q=e.target.value;fltRefresh();}});
 document.addEventListener('change',e=>{const t=e.target;if(!t)return;
-  if(t.id==='fltS'){ST.flt.sort=t.value;fltRefresh();}
+  if(t.id==='fltS'){ST.flt.sort=t.value;ST.flt.dir=t.value==='nome'?'asc':'desc';const b=document.getElementById('fltD');if(b)b.textContent=fltDirTxt();fltRefresh();}
   else if(t.id==='fltF'){ST.flt.show=t.value;fltRefresh();}
   else if(t.id==='rkChar'){ST.rk.char=t.value;render();}});
 function skinPick(id){
