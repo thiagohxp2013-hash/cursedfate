@@ -3159,7 +3159,7 @@ function soonTile(){const F=ST.flt;return PF.noelOff()&&!F.q&&F.show!=='own'?lib
 function libTile(id,o){
   o=o||{};const v=DATA[id].v;
   if(id==='noel'&&PF.noelOff())return `<div class="lib soon"><div>Em breve<b>dia 25</b></div></div>`;
-  return `<div class="lib ${o.cls||''}" data-act="${o.act||'openCard'}" data-id="${id}"><img src="${img(id)}" alt=""><div class="nm">${esc(nm(id))}</div><div class="mini">❤️${v[0]} ⚔️${v[1]} 🏹${v[2]} ✨${v[3]} ☠️${v[4]} 🛡️${v[5]}</div>${o.tag?`<div class="tag ${o.tagc||''}">${o.tag}</div>`:''}<button class="info" data-act="info" data-id="${id}">ⓘ</button></div>`;
+  return `<div class="lib ${o.cls||''}" data-act="${o.act||'openCard'}" data-id="${id}"${o.seat!==undefined?` data-seat="${o.seat}"`:''}><img src="${img(id,o.seat)}" alt=""><div class="nm">${esc(nm(id))}</div><div class="mini">❤️${v[0]} ⚔️${v[1]} 🏹${v[2]} ✨${v[3]} ☠️${v[4]} 🛡️${v[5]}</div>${o.tag?`<div class="tag ${o.tagc||''}">${o.tag}</div>`:''}<button class="info" data-act="info" data-id="${id}">ⓘ</button></div>`;
 }
 // ---------- filtro de cartas (Cartas, Draft e Personalizado)
 ST.flt={q:'',sort:'def',show:'all',dir:'desc'};
@@ -3200,7 +3200,7 @@ function skinPick(id){
   if(ST.screen!=='lib')return '';const sks=PF.skinsOf(id).filter(s=>!s.hide||s.ga||s.gold||s.pskin||s.dun||s.xmas||s.dshop||(s.ny&&PF.vt.win().n[0]<=PF.NOW())||ST.me.skins.includes(s.id)).sort((a,b)=>(b.gold?1:0)-(a.gold?1:0));if(!sks.length)return '';const cur=PF.skinOf(ST.me,id);
   return `<div class="skpick"><b>🎨 Skins</b><div class="skrow"><button class="sk ${!cur?'on':''}" data-act="eqSkin" data-card="${id}" data-skin=""><img src="${IMG[id]}" alt=""><small>Original</small></button>${sks.map(s=>ST.me.skins.includes(s.id)?`<button class="sk ${cur===s.id?'on':''}" data-act="eqSkin" data-card="${id}" data-skin="${s.id}"><img src="${SKIMG[s.id]}" alt=""><small>${esc(s.name)}</small></button>`:`<button class="sk lock" data-act="noop"><img src="${SKIMG[s.id]}" alt=""><small>${esc(s.name)}</small><i>🔒 ${s.gold?'100 pts':(s.price?'Loja':(s.pskin?'💎 Passe Premium':(s.ga?'Evento':(s.dun?'Passe da Dungeon':(s.dshop?'🔮 Loja da Dungeon':(s.ny?'Evento de Ano Novo':(s.xmas?({sk_menta:'Missão de Natal',sk_guardineves:'Aventura de Natal',sk_bruxanoel:'Passe de Natal'}[s.id]||'Natal'):'Campanha')))))))}</i></button>`).join('')}</div></div>`;
 }
-function cardDetail(id,snapCard){
+function cardDetail(id,snapCard,seat){
   const d=DATA[id],v=d.v;
   const s=snapCard?snapCard.s:{atq:v[1],dist:v[2],mag:v[3],mald:v[4],res:v[5]};
   const hp=snapCard?`${Math.max(snapCard.hp,0)}/${snapCard.maxhp}`:v[0];
@@ -3213,17 +3213,17 @@ function cardDetail(id,snapCard){
     if(snapCard.para>0)st+=`<p class="stt">⚡ ${STATUS_TXT.para} (restam ${snapCard.para})</p>`;
     if(snapCard.used>0)st+=`<p class="stt">Habilidade já usada: ${snapCard.used}x</p>`;
   }
-  return `<div class="detail"><img src="${img(id,snapCard?snapCard.owner:undefined)}" alt=""><h3>${esc(d.name)}${CF.ANIMALS.includes(id)?' <span class="animal" title="Animal — recebe o bônus do Druida">🐾</span>':''}${CF.SKELS[id]?' <span class="animal" title="Esqueleto — quando um Esqueleto aliado morre, os outros ganham +1 no atributo principal">🦴</span>':''}</h3>
+  return `<div class="detail"><img src="${img(id,snapCard?snapCard.owner:seat)}" alt=""><h3>${esc(d.name)}${CF.ANIMALS.includes(id)?' <span class="animal" title="Animal — recebe o bônus do Druida">🐾</span>':''}${CF.SKELS[id]?' <span class="animal" title="Esqueleto — quando um Esqueleto aliado morre, os outros ganham +1 no atributo principal">🦴</span>':''}</h3>
    <div class="grid6"><div>❤️<b>${hp}</b><small>Vida</small></div><div>⚔️<b>${s.atq}</b><small>Ataque</small></div><div>🏹<b>${s.dist}</b><small>Distância</small></div><div>✨<b>${s.mag}</b><small>Magia</small></div><div>☠️<b>${s.mald}</b><small>Maldição</small></div><div>🛡️<b>${s.res}</b><small>Resist.</small></div></div>
    <div class="abil"><b>${esc(d.ab)}</b> <em>${d.ty}</em><p>${esc(d.tx)}</p></div>${st}${skinPick(id)}</div>`;
 }
-function openDetail(id,uid){
+function openDetail(id,uid,seat){
   if(modalResolve)return;
   let sc=null;const g=ST.game;
   if(g&&ST.screen==='battle'&&uid){const sn=g.snap();for(const t of sn.teams)for(const c of t)if(String(c.uid)===String(uid))sc=c;}
   const n=PF.mastOf(ST.me,id),M=PF.MAXM;
   const mline=(ST.screen==='lib'||ST.screen==='home')?`<button class="ghost cpbtn" data-act="cpOpen" data-id="${id}">⭐ Pontos e recompensas · ${PF.cpOf(ST.me,id)}/${PF.MARKS[PF.MARKS.length-1][0]}</button><p class="mastline">🏅 ${n} ${n===1?'vitória':'vitórias'} com este personagem</p>`:'';
-  showModal(cardDetail(id,sc)+mline+`<button class="ghost" data-act="mclose">Fechar</button>`,'big');
+  showModal(cardDetail(id,sc,seat)+mline+`<button class="ghost" data-act="mclose">Fechar</button>`,'big');
 }
 // ---------- modais
 let modalResolve=null;
@@ -3471,7 +3471,7 @@ function draftGrid(){
   const ids=fltIds(IDS,(id,show)=>{const i=IDS.indexOf(id);if(d.all&&!d.all.includes(i)&&!isTk(id)&&!(id==='noel'&&PF.noelOff()&&ST.kind!=='theme'))return false;return show!=='free'||!isTk(id);});
   const h=ids.map(id=>{const i=IDS.indexOf(id);
     const taken=d.t[0].includes(i)?0:(d.t[1].includes(i)?1:-1);
-    return libTile(id,{cls:taken>=0?'taken':'',tag:taken>=0?nameOf(taken):'',tagc:taken===order[0]?'me':'ai'});}).join('');
+    return libTile(id,{seat:taken>=0&&taken!==order[0]?taken:undefined,cls:taken>=0?'taken':'',tag:taken>=0?nameOf(taken):'',tagc:taken===order[0]?'me':'ai'});}).join('');
   return (h+(ST.kind==='theme'?'':soonTile()))||'<p class="hint" style="grid-column:1/-1">Nenhuma carta encontrada.</p>';
 }
 function draftHTML(){
@@ -3497,7 +3497,7 @@ function customNames(){return ST.mode==='ai'?['Seu time','Time da IA']:(ST.mode=
 function customGrid(){
   const c=ST.custom;
   const tg=id=>(c.me.includes(id)&&c.ai.includes(id))?'Ambos':(c.me.includes(id)?(ST.mode==='ai'?'Você':'Time 1'):(c.ai.includes(id)?(ST.mode==='ai'?'IA':'Time 2'):''));
-  const h=fltIds(IDS,(id,show)=>show!=='free'||!(c.me.includes(id)||c.ai.includes(id))).map(id=>{const lk=!isOwn(id);return libTile(id,{act:lk?'openCard':'toggleCard',cls:lk?'taken locked':((c.me.includes(id)||c.ai.includes(id))?'taken':''),tag:lk?'🔒 Bloqueada':tg(id),tagc:c.me.includes(id)?'me':'ai'});}).join('');
+  const h=fltIds(IDS,(id,show)=>show!=='free'||!(c.me.includes(id)||c.ai.includes(id))).map(id=>{const lk=!isOwn(id);return libTile(id,{seat:(c.ai.includes(id)&&!c.me.includes(id))?-2:undefined,act:lk?'openCard':'toggleCard',cls:lk?'taken locked':((c.me.includes(id)||c.ai.includes(id))?'taken':''),tag:lk?'🔒 Bloqueada':tg(id),tagc:c.me.includes(id)?'me':'ai'});}).join('');
   return (h+soonTile())||'<p class="hint" style="grid-column:1/-1">Nenhuma carta encontrada.</p>';
 }
 function customHTML(){
@@ -3637,7 +3637,7 @@ const MD_MODES=[{label:'2 jogadores',sub:'Um contra um',value:'2'},{label:'3 jog
 const mdCfg=v=>v==='3'?{n:3,team:false}:(v==='4'?{n:4,team:false}:(v==='t4'?{n:4,team:true}:{n:2,team:false}));
 function multiOrder(n){const o=[];for(let r=0;r<3;r++){const a=[...Array(n).keys()];o.push(...(r%2?a.reverse():a));}return o;}
 function mdGrid(){const d=ST.md,N=d.n;const taken=i=>{for(let s=0;s<N;s++)if(d.t[s].includes(i))return s;return -1;};
-  return fltIds(d.all.map(i=>IDS[i]),(id,show)=>show!=='free'||taken(IDS.indexOf(id))<0).map(id=>{const i=IDS.indexOf(id),tk=taken(i);return libTile(id,{act:'mdTap',cls:tk>=0?'taken':'',tag:tk>=0?nameOf(tk):'',tagc:tk===ST.seat?'me':'ai'});}).join('')+soonTile()||'<p class="hint" style="grid-column:1/-1">Nenhuma carta encontrada.</p>';}
+  return fltIds(d.all.map(i=>IDS[i]),(id,show)=>show!=='free'||taken(IDS.indexOf(id))<0).map(id=>{const i=IDS.indexOf(id),tk=taken(i);return libTile(id,{act:'mdTap',seat:tk>=0&&tk!==ST.seat?tk:undefined,cls:tk>=0?'taken':'',tag:tk>=0?nameOf(tk):'',tagc:tk===ST.seat?'me':'ai'});}).join('')+soonTile()||'<p class="hint" style="grid-column:1/-1">Nenhuma carta encontrada.</p>';}
 function mdHTML(){
   const d=ST.md,N=d.n;
   const slot=s=>[0,1,2].map(i=>{const x=d.t[s][i];return x!==undefined?`<div class="slot f"><img src="${img(IDS[x],s)}"><small>${esc(nm(IDS[x]))}</small></div>`:'<div class="slot"></div>';}).join('');
@@ -5464,7 +5464,7 @@ function prepHTML(c,f,id,msg){
   c.team=c.team.filter(k=>alive.includes(k));
   const chips=cRoster(c).map(k=>{const dead=c.hp[k]===0,mx=CF.DATA[k].v[0],hp=c.hp[k]==null?mx:c.hp[k];
     return `<button class="cchip ${c.team.includes(k)?'on':''} ${dead?'dead':''}" ${dead?'':`data-act="campTg" data-id="${k}"`}><img src="${img(k)}" alt=""><span>${esc(nm(k))}</span>${f.dun?`<em>${dead?'caiu':'❤️ '+hp+'/'+mx}</em>`:''}</button>`;}).join('');
-  const foes=f.foe.map(k=>`<img class="cfoe" src="${img(k)}" alt="" title="${esc(nm(k))}">`).join('');
+  const foes=f.foe.map(k=>`<img class="cfoe" src="${img(k,-2)}" alt="" title="${esc(nm(k))}">`).join('');
   const bb=(c.bomba||c.bola)?`<p class="cs">Bônus: Bomba +${c.bomba} · Bola de Fogo +${c.bola}</p>`:'';
   const gob=(f.dun&&!c.rec.goblin&&c.dun)?`<div class="cshop"><div><b>O Goblin está te seguindo</b><small>Ele quer ser recrutado. É de graça.</small></div><button class="big sm" data-act="campBuy" data-w="gobfree">Recrutar</button></div>`:'';
   return `<p class="ctl">${esc(f.n)}</p><p class="cs">${esc(f.d)}</p><div class="cfoes">${foes}</div>${gob}<p class="cs">Escolha ${need} (${c.team.length}/${need}):</p><div class="cchips">${chips}</div>${bb}${msg}<div class="crow"><button class="big" data-act="campFight" data-id="${id}">⚔️ Lutar</button></div>`;
@@ -5625,7 +5625,7 @@ function rogueHTML(){
     body=`<p class="ctl">Escolha 3 cartas</p><p class="cs">Estas são as cartas desta run (${r.team.length}/3):</p><div class="cchips">${r.offers.map(k=>chip(k,r.team.includes(k),false,'','rgTog')).join('')}</div>${ST.rgm?`<p class="cerr">${esc(ST.rgm)}</p>`:''}<div class="crow"><button class="big" data-act="rgStart">Começar a run</button></div>`;
   }else if(r.phase==='prep'){
     const hpl=r.team.map(k=>{const mx=CF.DATA[k].v[0]+((r.bon[k]||{}).hp||0)+PF.dtLvl(ST.me,'vida'),dead=r.hp[k]===0,fz=!!(r.fz&&r.fz[k]),hp=r.hp[k]==null?mx:r.hp[k];return chip(k,!dead&&!fz,dead||fz,dead?'caiu':(fz?'❄️ congelado':'❤️ '+hp+'/'+mx),'rgInfo');}).join('');
-    body=`<p class="ctl">${r.boss?'👑 BOSS · ':''}Rodada ${r.round}</p>${r.msg?`<p class="cs">${r.msg}</p>`:''}${rgArenaLine(r)}<p class="cs">${r.round>10?'Inimigos reforçados: +'+Math.floor((r.round-1)/10)+' nos atributos.':'Os inimigos ficam mais fortes aos poucos.'}</p><div class="cfoes">${r.foe.map(k=>`<img class="cfoe" src="${img(k)}" alt="" title="${esc(nm(k))}">`).join('')}</div><p class="cs">Seu time (${r.team.length} carta${r.team.length>1?'s':''}, ${r.foe.length} inimiga${r.foe.length>1?'s':''}${r.round>1?' · +'+(4+PF.dtLvl(ST.me,'desc'))+' ❤️ de descanso':''}):</p><div class="cchips">${hpl}</div><div class="crow"><button class="big" data-act="rgFight">⚔️ Lutar</button></div>`;
+    body=`<p class="ctl">${r.boss?'👑 BOSS · ':''}Rodada ${r.round}</p>${r.msg?`<p class="cs">${r.msg}</p>`:''}${rgArenaLine(r)}<p class="cs">${r.round>10?'Inimigos reforçados: +'+Math.floor((r.round-1)/10)+' nos atributos.':'Os inimigos ficam mais fortes aos poucos.'}</p><div class="cfoes">${r.foe.map(k=>`<img class="cfoe" src="${img(k,-2)}" alt="" title="${esc(nm(k))}">`).join('')}</div><p class="cs">Seu time (${r.team.length} carta${r.team.length>1?'s':''}, ${r.foe.length} inimiga${r.foe.length>1?'s':''}${r.round>1?' · +'+(4+PF.dtLvl(ST.me,'desc'))+' ❤️ de descanso':''}):</p><div class="cchips">${hpl}</div><div class="crow"><button class="big" data-act="rgFight">⚔️ Lutar</button></div>`;
   }else if(r.phase==='reward'){
     body=`<p class="ctl">Vitória! Escolha um bônus</p><p class="cs">Rodada ${r.round-0} concluída · ${r.score} pontos</p><div class="crow">${r.offers.map((o,i)=>`<button class="big alt" data-act="rgPick" data-i="${i}">${rgOfferLbl(o)}</button>`).join('')}</div>`;
   }else{
@@ -5800,7 +5800,7 @@ function chalHTML(){
   const hint=st.hint?`<p class="cs">💡 <b>${esc(nm(c.hint))}</b> faz parte de uma solução.</p>`:(won?'':(st.lost>=3?'<button class="ghost" data-act="chalHint">💡 Ver dica (opcional)</button>':`<p class="cs">💡 Dica opcional depois de 3 derrotas (${st.lost}/3).</p>`));
   return `<div class="draft camp"><div class="hdr"><button class="ghost sm" data-act="home">‹ Menu</button><b>🧩 Desafio do Dia</b></div>
    <div class="cbox">${PF.isAdm()&&PF.admT().off?`<p class="cs" style="color:#ffd166">🛠️ Admin: dia de teste ${new Date(c.day*864e5).toLocaleDateString('pt-BR',{timeZone:'UTC'})}. Não grava vitória nem recompensa.</p>`:''}<p class="ctl">Dificuldade: ${dif}</p><p class="cs">Sem crítico e sem falha crítica: não há sorte. Escolha 3 cartas e vença o trio do dia. <b>Você começa.</b> Todo desafio tem solução.</p><p class="cs">${won?'✔ Você já venceu hoje. Novo desafio à meia-noite.':'🏆 1ª vitória do dia: 📦 1 pacote. Pode tentar quantas vezes quiser.'}</p>${hint}</div>
-   ${c.arena?arenaChip(c.arena):''}<div class="cloc">Oponente</div><div class="grid">${c.foe.map(id=>libTile(id,{act:'info'})).join('')}</div>
+   ${c.arena?arenaChip(c.arena):''}<div class="cloc">Oponente</div><div class="grid">${c.foe.map(id=>libTile(id,{act:'info',seat:-2})).join('')}</div>
    <div class="cloc"><span>Suas opções</span> (${m.length}/3)</div><div class="grid">${c.pool.map(id=>libTile(id,{act:'chalTap',cls:m.includes(id)?'taken':'',tag:m.includes(id)?'Você':'',tagc:'me'})).join('')}</div>
    <button class="big" data-act="chalGo" ${m.length===3?'':'disabled'}><b>Começar a luta</b></button></div>`;
 }
@@ -6357,7 +6357,7 @@ document.addEventListener('click',async e=>{
   if(e.target.id==='modal'&&!modalResolve&&ST.screen!=='x'&&!e.target.querySelector('.end')){closeModal();return;}
   const el=e.target.closest('[data-act]');if(!el)return;
   const act=el.dataset.act;const g=ST.game;
-  if(act==='info'){e.stopPropagation();openDetail(el.dataset.id,el.dataset.uid);return;}
+  if(act==='info'){e.stopPropagation();openDetail(el.dataset.id,el.dataset.uid,el.dataset.seat!==undefined?+el.dataset.seat:undefined);return;}
   if(act==='offInfo'){showModal(offHTML());return;}
   if(act==='pushToggle'){pushToggle().then(()=>showModal(cfgHTML()));return;}
   if(act==='offToggle'){const was=PF.offManual();PF.setOffline(!was);if(was){PF.catchUp();PF.syncClock().then(()=>{ST.me=PF.me();if(ST.screen==='home'||ST.screen==='profile')render();});PF.banCheck().then(()=>{banEnforce();}).catch(()=>{});friendsRefresh();}if(ST.screen==='home')render();showModal(offHTML());return;}
