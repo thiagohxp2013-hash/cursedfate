@@ -744,45 +744,45 @@ input{background:#fff;color:#000;border:3px solid #000;border-radius:12px}
 .stbtn.mhok{position:relative;overflow:hidden;background:#0a6fd0;border:3px solid #000;min-height:92px;isolation:isolate}
 .stbtn.mhok::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#1a0838 22%,#1a0838b0 46%,#1a083800 76%),var(--mhcapa) 0 57%/140% auto}
 .stbtn.mhok b{font-size:20px;text-shadow:0 2px 0 #000}.stbtn.mhok small{opacity:1;text-shadow:0 1px 0 #000}
-.mh{position:fixed;inset:0;z-index:9000;overflow:hidden;color:#fff;background:#12062a;animation:mhin .45s both;touch-action:manipulation;-webkit-user-select:none;user-select:none}
-.mh *{box-sizing:border-box}
+.mhtela{position:fixed;inset:0;z-index:9000;overflow:hidden;color:#fff;background:#12062a;animation:mhin .45s both;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.mhtela *{box-sizing:border-box}
 @keyframes mhin{from{opacity:0}}
-.mh.sai{opacity:0;transition:opacity .35s}
+.mhtela.sai{opacity:0;transition:opacity .35s}
 .mhx{position:absolute;z-index:9;top:calc(10px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));min-height:44px;padding:8px 16px;border-radius:14px;border:3px solid #000;background:#fff;color:#1a0838;font-weight:700;font-size:15px}
 .mhbg{position:absolute;inset:0;background:var(--mhcapa) 50% 60%/cover;clip-path:circle(0 at 50% 44%)}
 .mhbg::after{content:"";position:absolute;inset:0;background:linear-gradient(#1a083800 45%,#1a0838e6 88%)}
-.mh.abriu .mhbg{animation:mhabre .75s cubic-bezier(.2,.8,.3,1) forwards}
+.mhtela.abriu .mhbg{animation:mhabre .75s cubic-bezier(.2,.8,.3,1) forwards}
 @keyframes mhabre{to{clip-path:circle(150% at 50% 44%)}}
 .mhraio{position:absolute;left:50%;top:44%;width:220vmax;height:220vmax;margin:-110vmax;opacity:0;background:repeating-conic-gradient(#ffd23c55 0 9deg,#ffd23c00 9deg 24deg)}
-.mh.treme .mhraio{animation:mhgira 16s linear infinite,mhraio 1.5s forwards}.mh.abriu .mhraio{animation:mhgira 16s linear infinite,mhsome .9s forwards}
+.mhtela.treme .mhraio{animation:mhgira 16s linear infinite,mhraio 1.5s forwards}.mhtela.abriu .mhraio{animation:mhgira 16s linear infinite,mhsome .9s forwards}
 @keyframes mhgira{to{rotate:360deg}}@keyframes mhraio{to{opacity:.55}}@keyframes mhsome{from{opacity:.9}to{opacity:0}}
 .mhcena{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 .mhcad{width:min(46vmin,230px);translate:0 -6vh;opacity:0;scale:.2}
-.mh.voa .mhcad{animation:mhcai .6s .15s cubic-bezier(.3,1.6,.5,1) forwards}
+.mhtela.voa .mhcad{animation:mhcai .6s .15s cubic-bezier(.3,1.6,.5,1) forwards}
 @keyframes mhcai{to{opacity:1;scale:1}}
-.mh.treme .mhcad{opacity:1;scale:1;animation:mht 1.7s linear forwards}
+.mhtela.treme .mhcad{opacity:1;scale:1;animation:mht 1.7s linear forwards}
 @keyframes mht{0%,28%,60%{rotate:0deg}4%{rotate:-7deg}9%{rotate:7deg}14%{rotate:-5deg}19%{rotate:4deg}32%{rotate:-11deg}37%{rotate:11deg}42%{rotate:-9deg}48%{rotate:7deg}64%{rotate:-15deg;scale:1.05}69%{rotate:15deg}74%{rotate:-15deg;scale:1.1}79%{rotate:15deg}84%{rotate:-15deg;scale:1.16}89%{rotate:14deg}94%{rotate:-10deg}100%{rotate:0deg;scale:1.24}}
 .mhcad svg{display:block;width:100%;overflow:visible}
 .mhcad .r{fill:none;stroke:#000;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
-.mh.treme .r1{animation:mhr .2s .1s forwards}.mh.treme .r2{animation:mhr .2s .6s forwards}.mh.treme .r3{animation:mhr .25s 1.1s forwards}
+.mhtela.treme .r1{animation:mhr .2s .1s forwards}.mhtela.treme .r2{animation:mhr .2s .6s forwards}.mhtela.treme .r3{animation:mhr .25s 1.1s forwards}
 @keyframes mhr{to{stroke-dashoffset:0}}
 .mhcad g{transform-box:view-box}
-.mh.abriu .mhcad{opacity:1;scale:1.24}
-.mh.abriu .pa{animation:mhpa .95s cubic-bezier(.3,.2,.7,1) forwards}.mh.abriu .pb{animation:mhpb .95s cubic-bezier(.3,.2,.7,1) forwards}.mh.abriu .pc{animation:mhpc .95s cubic-bezier(.3,.2,.7,1) forwards}
+.mhtela.abriu .mhcad{opacity:1;scale:1.24}
+.mhtela.abriu .pa{animation:mhpa .95s cubic-bezier(.3,.2,.7,1) forwards}.mhtela.abriu .pb{animation:mhpb .95s cubic-bezier(.3,.2,.7,1) forwards}.mhtela.abriu .pc{animation:mhpc .95s cubic-bezier(.3,.2,.7,1) forwards}
 @keyframes mhpa{0%{opacity:1}35%{transform:translate(-90px,-50px) rotate(-60deg);opacity:1}to{transform:translate(-210px,420px) rotate(-260deg);opacity:0}}
 @keyframes mhpb{0%{opacity:1}35%{transform:translate(95px,-40px) rotate(70deg);opacity:1}to{transform:translate(220px,420px) rotate(280deg);opacity:0}}
 @keyframes mhpc{35%{transform:translate(10px,-190px) rotate(50deg);opacity:1}to{transform:translate(40px,400px) rotate(300deg);opacity:0}}
-.mhflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.mh.abriu .mhflash{animation:mhfl .6s}
+.mhflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.mhtela.abriu .mhflash{animation:mhfl .6s}
 @keyframes mhfl{0%{opacity:.95}to{opacity:0}}
 .mhest{position:absolute;left:50%;top:44%;width:var(--t);height:var(--t);margin:calc(var(--t)/-2);background:var(--c);border:3px solid #000;border-radius:3px;opacity:0;pointer-events:none}
-.mh.abriu .mhest{animation:mhe var(--d) cubic-bezier(.15,.7,.4,1) forwards}
+.mhtela.abriu .mhest{animation:mhe var(--d) cubic-bezier(.15,.7,.4,1) forwards}
 @keyframes mhe{0%{opacity:1;transform:translate(0,0) rotate(0)}70%{opacity:1}to{opacity:0;transform:translate(var(--x),var(--y)) rotate(540deg)}}
 .mhtit{position:absolute;left:0;right:0;top:calc(max(7vh,68px) + env(safe-area-inset-top,0px));text-align:center;padding:0 12px;opacity:0;font-family:"MH Letra",Fredoka,system-ui,sans-serif;font-weight:400;line-height:.98;font-size:min(15vw,17vh,92px);-webkit-text-stroke:.16em #0b0a10;paint-order:stroke fill;margin:0}
 .mhtit span{display:block;color:#ffc72c;font-size:.62em;margin-top:.12em}
-.mh.abriu .mhtit{animation:mhcar .5s .45s cubic-bezier(.2,1.5,.5,1) both}
+.mhtela.abriu .mhtit{animation:mhcar .5s .45s cubic-bezier(.2,1.5,.5,1) both}
 @keyframes mhcar{from{opacity:0;transform:scale(2.4)}to{opacity:1;transform:none}}
 .mhmsg{position:absolute;left:0;right:0;bottom:calc(8vh + env(safe-area-inset-bottom,0px));text-align:center;font-weight:700;font-size:min(6vw,30px);padding:0 16px;opacity:0;text-shadow:0 3px 0 #000}
-.mh.abriu .mhmsg{animation:mhsobe .45s 1s both}@keyframes mhsobe{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.mhtela.abriu .mhmsg{animation:mhsobe .45s 1s both}@keyframes mhsobe{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 .mhtr{position:absolute;inset:0;background:#000;display:grid;place-items:center;animation:mhin .4s both}
 .mhtr video{width:100%;height:100%;object-fit:contain;background:#000}
 .mhsom{position:absolute;left:50%;translate:-50%;bottom:calc(12vh + env(safe-area-inset-bottom,0px));min-height:52px;padding:10px 22px;border-radius:16px;border:3px solid #000;background:#ffc72c;color:#1a0838;font-weight:700;font-size:18px;white-space:nowrap}
@@ -791,20 +791,20 @@ input{background:#fff;color:#000;border:3px solid #000;border-radius:12px}
 .mhbt{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:100%}
 .mhbt button,.mhbt a{min-height:56px;display:grid;place-items:center;padding:8px 26px;border:3px solid #000;border-radius:18px;box-shadow:0 5px 0 #000;font-weight:700;font-size:19px;text-decoration:none;color:#1a0838;background:#fff}
 .mhbt .j{background:#ffc72c;min-width:min(62vw,240px);font-size:22px}.mhbt>:active{transform:translateY(4px);box-shadow:0 1px 0 #000}
-.mh button:focus-visible,.mh a:focus-visible{outline:4px solid #7fd4ff;outline-offset:2px}
+.mhtela button:focus-visible,.mhtela a:focus-visible{outline:4px solid #7fd4ff;outline-offset:2px}
 .mhpq{opacity:.85;background:none;text-decoration:underline;min-height:44px;font-size:14px;color:#fff}
-.mh.hub .mhbg{clip-path:none;animation:none}.mh.hub .mhtit{opacity:1;animation:none}.mh.hub .mhcena,.mh.hub .mhraio,.mh.hub .mhflash,.mh.hub .mhest,.mh.hub .mhmsg{display:none}
+.mhtela.hub .mhbg{clip-path:none;animation:none}.mhtela.hub .mhtit{opacity:1;animation:none}.mhtela.hub .mhcena,.mhtela.hub .mhraio,.mhtela.hub .mhflash,.mhtela.hub .mhest,.mhtela.hub .mhmsg{display:none}
 @media(max-aspect-ratio:3/4){.mhbg{background:var(--mhcapa) 53% 8vh/auto 74vh no-repeat #0480e2}.mhbg::after{background:linear-gradient(#1a083800 52%,#1a0838 78%)}}
-.mhcad .pa,.mhcad .pb{opacity:0}.mh.abriu .pi{display:none}
+.mhcad .pa,.mhcad .pb{opacity:0}.mhtela.abriu .pi{display:none}
 @media(orientation:landscape) and (max-height:520px){.mhtit{top:3vh;font-size:min(9vw,17vh)}.mhbt button,.mhbt a{min-height:46px;font-size:17px}.mhbt .j{font-size:19px;min-width:200px}.mhfim{gap:6px;padding-bottom:3vh}.mhfim p{font-size:14px;max-width:70ch}.mhfim h2{font-size:21px}}
-@media(prefers-reduced-motion:reduce){.mh.treme .mhcad,.mh .mhraio,.mh .mhest,.mhflash{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.mhtela.treme .mhcad,.mhtela .mhraio,.mhtela .mhest,.mhflash{animation:none!important}}
 
 .mhrel{display:block;font-family:"MH Letra",Fredoka,system-ui,sans-serif;font-size:27px;line-height:1.15;color:#ffc72c;-webkit-text-stroke:5px #0b0a10;paint-order:stroke fill;font-variant-numeric:tabular-nums}
 .mhcont{display:flex;gap:8px;justify-content:center}.mhcont>div{min-width:min(20vw,86px);padding:8px 4px 6px;border:3px solid #000;border-radius:16px;background:#1a0838e8;box-shadow:0 4px 0 #000}
 .mhcont b{display:block;font-family:"MH Letra",Fredoka,system-ui,sans-serif;font-weight:400;font-size:min(11vw,46px);line-height:1;color:#ffc72c;font-variant-numeric:tabular-nums}.mhcont span{font-size:13px;font-weight:700}
-.mh.pronto .mhcad{opacity:1;scale:1}
+.mhtela.pronto .mhcad{opacity:1;scale:1}
 .mhnum{position:absolute;left:0;right:0;top:calc(44% + min(34vmin,168px));text-align:center;font-family:"MH Letra",Fredoka,system-ui,sans-serif;font-size:min(26vmin,130px);line-height:1;color:#ffc72c;-webkit-text-stroke:.14em #0b0a10;paint-order:stroke fill;opacity:0;pointer-events:none}
-.mh.conta .mhnum{opacity:1}.mh.conta .mhnum.bate{animation:mhbate .35s cubic-bezier(.2,1.5,.5,1)}
+.mhtela.conta .mhnum{opacity:1}.mhtela.conta .mhnum.bate{animation:mhbate .35s cubic-bezier(.2,1.5,.5,1)}
 @keyframes mhbate{from{scale:1.7;opacity:.2}to{scale:1;opacity:1}}
 #mhpil{position:fixed;z-index:8900;left:50%;translate:-50%;top:calc(8px + env(safe-area-inset-top,0px));padding:7px 16px;border:3px solid #000;border-radius:16px;background:#ffc72c;color:#1a0838;font-weight:700;font-size:14px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;pointer-events:none;box-shadow:0 3px 0 #000}
 @media(orientation:landscape) and (max-height:520px){.mhcad{width:38vmin}.mhnum{top:68%;font-size:25vh}.mhcont b{font-size:30px}.mhcont>div{padding:5px 4px 3px}}
@@ -7238,7 +7238,7 @@ function mhLibera(){MH.ok=true;try{localStorage.setItem('cf_mh','1');}catch(e){}
 function mhFecha(){const el=MH.el;if(!el)return;MH.fase='';mhLimpa();const v=el.querySelector('video');if(v)v.pause();MH.el=null;el.classList.add('sai');setTimeout(()=>{el.remove();if(ST.screen==='home'&&!MH.el)render();},350);syncMusic();}
 function mhAbre(){
   if(MH.el)return MH.el;
-  const el=document.createElement('div');el.className='mh';el.setAttribute('role','dialog');el.setAttribute('aria-label','Modo História');
+  const el=document.createElement('div');el.className='mhtela';el.setAttribute('role','dialog');el.setAttribute('aria-label','Modo História');
   const CO=['#ffc72c','#fff','#dca0f5','#e23b3b','#3fae49'];let es='';
   for(let i=0;i<26;i++){const a=i/26*6.283+Math.random()*.3,r=32+Math.random()*38;es+=`<i class="mhest" style="--t:${10+Math.random()*16|0}px;--c:${CO[i%5]};--x:${(Math.cos(a)*r).toFixed(1)}vmax;--y:${(Math.sin(a)*r).toFixed(1)}vmax;--d:${(.9+Math.random()*.8).toFixed(2)}s"></i>`;}
   el.innerHTML=`<div class="mhraio"></div><div class="mhbg"></div><div class="mhcena"><div class="mhcad"><svg viewBox="0 0 200 230" stroke="#000" stroke-width="9" stroke-linejoin="round">
@@ -7253,7 +7253,7 @@ function mhAbre(){
 }
 function mhBotao(txt,f){const el=MH.el;let b=el.querySelector('.mhx');if(!b){b=document.createElement('button');b.className='mhx';el.appendChild(b);}b.textContent=txt;b.onclick=e=>{e.stopPropagation();f();};}
 function mhAnima(jaCaiu){
-  const el=mhAbre();mhLimpa();{const v0=el.querySelector('video');if(v0)v0.pause();}try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}el.className='mh';void el.offsetWidth;el.querySelector('.mhcorpo').innerHTML='';MH.fase='anima';mhPilula('');syncMusic();
+  const el=mhAbre();mhLimpa();{const v0=el.querySelector('video');if(v0)v0.pause();}try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}el.className='mhtela';void el.offsetWidth;el.querySelector('.mhcorpo').innerHTML='';MH.fase='anima';mhPilula('');syncMusic();
   const d=jaCaiu?1100:0;
   // já deixa o trailer carregando enquanto o cadeado quebra
   const v=document.createElement('video');v.preload='auto';v.playsInline=true;v.setAttribute('playsinline','');v.poster=MH_ARQ+'capa.jpg';v.src=MH_ARQ+'trailer.mp4';MH.v=v;
@@ -7265,7 +7265,7 @@ function mhAnima(jaCaiu){
   mhT(()=>visto?mhPagina(true):mhTrailer(),(visto?5200:6300)-d); // quem já viu o trailer na contagem vai direto para o Jogar
 }
 function mhTrailer(){
-  const el=mhAbre();mhLimpa();el.className='mh hub';MH.fase='trailer';syncMusic();const c=el.querySelector('.mhcorpo'),volta=av=>mhSolto()?mhPagina(true,av):mhEspera(av);
+  const el=mhAbre();mhLimpa();el.className='mhtela hub';MH.fase='trailer';syncMusic();const c=el.querySelector('.mhcorpo'),volta=av=>mhSolto()?mhPagina(true,av):mhEspera(av);
   const v=MH.v||document.createElement('video');MH.v=null;v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('controlslist','nodownload');
   if(!v.src){v.poster=MH_ARQ+'capa.jpg';v.src=MH_ARQ+'trailer.mp4';}
   c.innerHTML='<div class="mhtr"></div>';const cx=c.firstChild;cx.appendChild(v);
@@ -7282,15 +7282,15 @@ function mhTrailer(){
 }
 // antes da hora: contagem grande e o trailer
 function mhEspera(aviso){
-  const el=mhAbre();mhLimpa();MH.v=null;MH.fase='espera';el.className='mh hub esp';mhBotao('Fechar',mhFecha);syncMusic();
+  const el=mhAbre();mhLimpa();MH.v=null;MH.fase='espera';el.className='mhtela hub esp';mhBotao('Fechar',mhFecha);syncMusic();
   const p=mhPartes(),c=el.querySelector('.mhcorpo');
   c.innerHTML=`<div class="mhfim"><div class="mhcont" role="timer">${['Dias','Horas','Min','Seg'].map((n,i)=>`<div><b data-mhn="${i}">${p[i]}</b><span>${n}</span></div>`).join('')}</div><p>${aviso||'O Modo História abre para todo mundo na segunda, 28 de dezembro, às 12:00 (horário de Brasília).'}</p><div class="mhbt"><button class="j t">Ver trailer</button></div>${MH_TESTE?'<div class="mhpq">Teste: aqui a contagem dura 40 segundos</div>':''}</div>`;
   const t=c.querySelector('.t');t.onclick=()=>{MH.v=null;mhTrailer();};t.focus({preventScroll:true});
 }
 // últimos 10 segundos: o cadeado cai e os números aparecem embaixo dele
-function mhFinal(){const el=mhAbre();mhLimpa();MH.fase='final';MH.fez=-1;el.className='mh';void el.offsetWidth;el.querySelector('.mhcorpo').innerHTML='';el.classList.add('voa','conta');mhBotao('Fechar',()=>{MH.semf=true;mhFecha();});syncMusic();}
+function mhFinal(){const el=mhAbre();mhLimpa();MH.fase='final';MH.fez=-1;el.className='mhtela';void el.offsetWidth;el.querySelector('.mhcorpo').innerHTML='';el.classList.add('voa','conta');mhBotao('Fechar',()=>{MH.semf=true;mhFecha();});syncMusic();}
 function mhPagina(novo,aviso){
-  const el=mhAbre();mhLimpa();MH.v=null;MH.fase='pagina';el.className='mh hub';mhBotao('Fechar',mhFecha);
+  const el=mhAbre();mhLimpa();MH.v=null;MH.fase='pagina';el.className='mhtela hub';mhBotao('Fechar',mhFecha);
   const ab=GAME_URL+'storymode/',c=el.querySelector('.mhcorpo');
   c.innerHTML=`<div class="mhfim"><h2>Capítulo 1: Começo de uma Era</h2><p>${aviso||'Uma aventura em 3D com o Guerreiro, o Mago e o Arqueiro. Jogue com o celular deitado. Na primeira vez baixa cerca de 30 MB.'}</p><div class="mhbt">${MH_TESTE?`<a class="j" href="${ab}" target="_blank" rel="noopener">Jogar</a>`:'<button class="j">Jogar</button>'}<button class="t">Ver trailer</button></div>${MH_TESTE?'<button class="mhpq">Só no teste: repetir com contagem de 15 segundos</button>':''}</div>`;
   c.querySelector('.t').onclick=mhTrailer;const r=c.querySelector('.mhpq');if(r)r.onclick=()=>{MH.ok=false;try{localStorage.removeItem('cf_mh');localStorage.removeItem('cf_mhtr');}catch(e){}MH_T0=PF.NOW()+15000;MH.semf=false;MH.viu=false;try{sessionStorage.setItem('mh_t0',MH_T0);}catch(e){}mhFecha();};
