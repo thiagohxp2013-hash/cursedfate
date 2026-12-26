@@ -7317,4 +7317,13 @@ function initApp(){
 (function(){const old=renderPanel;})();
 
 initApp();</script>
+<script>
+/* conserto de 26/12: destrava o Story Mode em aparelhos que guardaram a página inicial com redirecionamento (erro ao abrir pela segunda vez) */
+(async function(){try{
+  if(!/^https?:$/.test(location.protocol)||!('serviceWorker' in navigator)||!window.caches)return;
+  const n='cfsm-aa5c84af';
+  if((await caches.keys()).indexOf(n)>=0){const c=await caches.open(n);for(const k of await c.keys())if(k.url.indexOf('/storymode/index.html')>0)await c.delete(k);}
+  for(const r of await navigator.serviceWorker.getRegistrations())if(/\/storymode\/$/.test(r.scope))r.update().catch(function(){});
+}catch(e){}})();
+</script>
 </body></html>
