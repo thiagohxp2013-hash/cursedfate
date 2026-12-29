@@ -6858,7 +6858,7 @@ async function openAdmin(){
   </details>
   <details style="margin:8px 0"><summary style="${sm}">📊 Painel, estatísticas e histórico</summary>
    <div style="display:flex;gap:6px;margin:6px 0"><button class="ghost" data-act="admView" data-k="players" style="${bt}">Jogadores</button><button class="ghost" data-act="admView" data-k="stats" style="${bt}">Uso do jogo</button><button class="ghost" data-act="admView" data-k="log" style="${bt}">Histórico</button></div>
-   <a href="painel.html" style="display:block;text-align:center;margin:6px 0;color:#ffe14a;font-weight:800">📈 Abrir painel de atividade</a>
+   <button class="ghost" style="display:block;width:100%;margin:6px 0;color:#ffe14a;font-weight:800" onclick="cfPainel()">📈 Abrir painel de atividade</button>
    <div id="admOut" style="font-size:13px"></div>
   </details>
   <details style="margin:8px 0"><summary style="${sm}">⚖️ Balanceamento</summary>
@@ -7371,5 +7371,5 @@ initApp();</script>
   for(const r of await navigator.serviceWorker.getRegistrations())if(/\/storymode\/$/.test(r.scope))r.update().catch(function(){});
 }catch(e){}})();
 </script>
-<script>window.CF_BUILD=164;</script><script src="atividade.js"></script>
+<script>window.CF_BUILD=165;(function(){function p(u,erro){var s=document.createElement('script');s.src=u;s.onerror=erro||null;document.body.appendChild(s);}p('atividade.js',function(){p('https://thiagohxp2013-hash.github.io/cursedfate/atividade.js');});})();</script>
 </body></html>

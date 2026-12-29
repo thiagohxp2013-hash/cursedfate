@@ -1,9 +1,10 @@
 // Cursed Fate 14.3: registro de atividade (para o painel) e aviso de versão nova.
 // Guarda só o apelido, a parte do jogo e o tempo. Quem está em "Aparecer offline" entra sem nome.
 (function(){
-if(!/^https?:$/.test(location.protocol))return;
+// pasta de onde este arquivo veio (no APK o jogo roda de dentro do aparelho, então precisa do endereço completo)
+var BASE=((document.currentScript&&document.currentScript.src)||'').replace(/atividade\.js.*$/,'');
 var DB=window.CF_DB||'https://cursedfate-b5f95-default-rtdb.firebaseio.com';
-var BUILD=164, PASSO=30, PARADO=5*60000;
+var BUILD=165, PASSO=30, PARADO=5*60000;
 var historia=/\/storymode(\/|$)/.test(location.pathname);
 
 // ---------- quem é
@@ -45,6 +46,17 @@ setInterval(function(){if(ativo())manda(PASSO);},PASSO*1000);
 // troca de tela aparece logo no painel
 setInterval(function(){if(ativo()&&antes&&modo()!==antes&&Date.now()-ultimo>5000)manda(0);},6000);
 
+// ---------- painel: abre por cima do jogo, sem sair dele (assim vale no site e no APK)
+window.cfPainel=function(){
+  if(document.getElementById('cfPainel'))return;
+  var cx=document.createElement('div');cx.id='cfPainel';
+  cx.style.cssText='position:fixed;inset:0;z-index:100000;background:#0d0d0d;display:flex;flex-direction:column';
+  cx.innerHTML='<button style="margin:8px;padding:12px;border-radius:8px;border:0;background:#ffe14a;color:#000;font:800 15px sans-serif">‹ Voltar ao jogo</button><p style="color:#fff;text-align:center;font:14px sans-serif">Carregando…</p>';
+  cx.firstChild.onclick=function(){cx.remove();};document.body.appendChild(cx);
+  fetch(BASE+'painel.html',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(t){
+    var q=document.createElement('iframe');q.style.cssText='flex:1;width:100%;border:0';q.srcdoc=t;cx.replaceChild(q,cx.lastChild);
+  }).catch(function(){cx.lastChild.textContent='Sem internet. Volte e tente de novo.';});
+};
 // ---------- versão nova (o Story Mode já tem o próprio botão)
 if(historia||window.__NEU)return;
 var btn=null,nova=false;
@@ -75,7 +87,7 @@ function atualiza(){
 }
 function confere(){
   if(nova||navigator.onLine===false||document.hidden)return;
-  fetch('sw.js?upd='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
+  fetch(BASE+'sw.js?upd='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
     var v=/cf-v(\d+)/.exec(t);if(v&&+v[1]>(window.CF_BUILD||BUILD)){nova=true;mostra();}
   }).catch(function(){});
 }
