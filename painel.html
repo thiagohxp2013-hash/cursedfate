@@ -1,0 +1,96 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Painel Cursed Fate</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d0d0d;color:#fff;font:14px/1.4 system-ui,sans-serif;padding:14px;max-width:900px;margin:auto}
+h1{font-size:20px;margin:0 0 10px}h2{font-size:14px;margin:0 0 10px;color:#c3c2b7}
+.c{background:#1a1a19;border-radius:12px;padding:14px;margin:10px 0}
+.t{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.t .c{margin:0}.t b{display:block;font-size:28px}.t small,small,.mt{color:#898781}
+.f{display:flex;gap:6px;flex-wrap:wrap}button{background:#1a1a19;color:#fff;border:1px solid #383835;border-radius:8px;padding:8px 14px}button.on{background:#3987e5;border-color:#3987e5}
+.cols{display:flex;align-items:flex-end;gap:2px;height:130px;border-bottom:1px solid #383835}.cols div{flex:1;background:#3987e5;border-radius:4px 4px 0 0;min-height:0}
+.eixo{display:flex;gap:2px;margin-top:4px}.eixo span{flex:1;text-align:center;font-size:10px;color:#898781;overflow:visible;white-space:nowrap}
+.br{display:flex;align-items:center;gap:8px;margin:5px 0}.br span{width:110px}.br i{display:block;height:12px;border-radius:0 4px 4px 0;background:#3987e5}
+.p{border-bottom:1px solid #2c2c2a;padding:8px 0;cursor:pointer}.p>div:first-child{display:flex;justify-content:space-between;gap:8px}.p .dt{display:none;margin-top:6px}.p.ab .dt{display:block}
+input{width:100%;padding:9px;border-radius:8px;border:1px solid #383835;background:#0d0d0d;color:#fff}
+#dica{min-height:20px;color:#c3c2b7;font-size:12px}
+</style></head><body>
+<h1>📊 Painel do Cursed Fate</h1>
+<div id="app"><p class="mt">Carregando…</p></div>
+<script>
+var DB='https://cursedfate-b5f95-default-rtdb.firebaseio.com';
+var NOMES={menu:'Menu',vs:'VS contra IA',local:'VS local',online:'Online',amigos:'Amigos',dungeon:'Dungeon',historia:'Modo História',desafio:'Desafio do Dia',missoes:'Missões',tematico:'Temático',custom:'Personalizado',tutorial:'Tutorial',cartas:'Cartas',loja:'Loja',ranking:'Ranking',perfil:'Perfil',replay:'Replay'};
+var DEMO=/[?&]demo/.test(location.search)||window.CF_DEMO;
+var dias=1,dados=null,jog={},busca='',erro='',aviso='',abertos={};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';';});};
+var nome=function(m){return NOMES[m]||esc(m);};
+var diaBR=function(t){return new Date(t-3*3600e3).toISOString().slice(0,10);};
+var dm=function(d){return d.slice(8,10)+'/'+d.slice(5,7);};
+var tempo=function(s){s=Math.round(s);if(s<60)return s+' s';var m=Math.round(s/60);return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min';};
+var quando=function(t){if(!t)return 'sem registro';var s=(Date.now()-t)/1000,h=new Date(t-3*3600e3).toISOString();if(s<100)return 'agora';var d=diaBR(t),hm=h.slice(11,16);return d===diaBR(Date.now())?'hoje '+hm:d===diaBR(Date.now()-864e5)?'ontem '+hm:dm(d)+' '+hm;};
+var soma=function(o){var t=0;for(var k in o)t+=+o[k]||0;return t;};
+function demo(){
+  var N=['Akira :D','Jogador A','Jogador B','Jogador C','Jogador D','Visitante'],M=['menu','dungeon','historia','vs','desafio','missoes','online'],o={},x=7;
+  var r=function(n){x=(x*9301+49297)%233280;return Math.floor(x/233280*n);};
+  for(var i=0;i<14;i++){var d=diaBR(Date.now()-i*864e5);o[d]={};N.forEach(function(n,j){if(j&&r(3)===0)return;var m={},h={};for(var k=0;k<3;k++){var s=60+r(1500);var md=M[r(M.length)];m[md]=(m[md]||0)+s;var hr=String(8+r(15)).padStart(2,'0');h[hr]=(h[hr]||0)+s;}
+    var on=i===0&&j<3;o[d]['id'+j]={n:n,u:Date.now()-i*864e5-(on?20000:600000+j*3600000),d:Date.now()-(j+1)*240000,s:on?['dungeon','historia','vs'][j]:'menu',m:m,h:h};});}
+  return o;
+}
+async function carrega(){
+  erro='';aviso='';
+  if(DEMO){dados=demo();return desenha();}
+  try{
+    var ini=diaBR(Date.now()-29*864e5);
+    var r=await fetch(DB+'/atividade.json?orderBy=%22%24key%22&startAt=%22'+ini+'%22',{cache:'no-store'});
+    if(r.status===401||r.status===403){dados={};aviso='O Firebase ainda não liberou o registro de atividade. Publique a regra "atividade".';}
+    else if(!r.ok)throw 0;else dados=(await r.json())||{};
+    var p=await fetch(DB+'/players.json',{cache:'no-store'});if(p.ok)jog=(await p.json())||{};
+  }catch(e){erro='Sem conexão com o banco. Tentando de novo em 30 s.';}
+  desenha();
+}
+function colunas(v,rot,dicas){
+  var max=Math.max.apply(null,v.concat([1]));
+  return '<div class="cols">'+v.map(function(x,i){return '<div data-dica="'+esc(dicas[i])+'" style="height:'+(x?Math.max(2,x/max*100):0)+'%"></div>';}).join('')+'</div><div class="eixo">'+rot.map(function(t){return '<span>'+t+'</span>';}).join('')+'</div>';
+}
+function desenha(){
+  var app=document.getElementById('app');
+  if(!dados){app.innerHTML='<p class="mt">'+(erro||'Carregando…')+'</p>';return;}
+  var hoje=diaBR(Date.now()),lista=[],i;for(i=0;i<dias;i++)lista.push(diaBR(Date.now()-i*864e5));
+  var P={},horas=Array(24).fill(0),modos={},online=[];
+  Object.keys(dados).forEach(function(d){Object.keys(dados[d]).forEach(function(id){
+    var e=dados[d][id],p=P[id]||(P[id]={id:id,n:e.n,u:0,m:{},tot:0,dias:0});
+    if((e.u||0)>p.u){p.u=e.u;p.n=e.n;p.s=e.s;p.d=e.d;}
+    if(lista.indexOf(d)<0)return;
+    var t=soma(e.m);p.tot+=t;p.dias++;
+    for(var m in e.m){p.m[m]=(p.m[m]||0)+e.m[m];modos[m]=(modos[m]||0)+e.m[m];}
+    for(var h in e.h)horas[+h]+=e.h[h];
+  });});
+  Object.keys(jog).forEach(function(id){var j=jog[id];if(!P[id])P[id]={id:id,n:j.name,u:0,m:{},tot:0,dias:0};P[id].perfil=j;});
+  var todos=Object.keys(P).map(function(k){return P[k];});
+  online=todos.filter(function(p){return p.u&&Date.now()-p.u<100000;});
+  var noPeriodo=todos.filter(function(p){return p.dias;}),total=soma(modos);
+  var h='<div class="f">'+[[1,'Hoje'],[7,'7 dias'],[30,'30 dias']].map(function(o){return '<button data-dias="'+o[0]+'" class="'+(dias===o[0]?'on':'')+'">'+o[1]+'</button>';}).join('')+'</div>';
+  if(DEMO)h+='<div class="c">⚠️ <b>Demonstração:</b> nomes e números inventados.</div>';
+  if(aviso||erro)h+='<div class="c">⚠️ '+(aviso||erro)+'</div>';
+  h+='<div class="t" style="margin-top:10px"><div class="c"><small>Jogando agora</small><b>'+online.length+'</b></div><div class="c"><small>Jogadores no período</small><b>'+noPeriodo.length+'</b></div><div class="c"><small>Tempo total</small><b>'+tempo(total)+'</b></div><div class="c"><small>Média por jogador</small><b>'+tempo(noPeriodo.length?total/noPeriodo.length:0)+'</b></div></div>';
+  h+='<div class="c"><h2>🟢 Agora</h2>'+(online.map(function(p){return '<div class="p"><div><b>'+esc(p.n)+'</b><span>'+nome(p.s)+(p.d?' · há '+tempo(Math.max(0,(Date.now()-p.d)/1000)):'')+'</span></div></div>';}).join('')||'<small>Ninguém agora.</small>')+'</div>';
+  h+='<div class="c"><h2>🕐 Em que horas jogam (Brasília)</h2>'+colunas(horas,horas.map(function(_,i){return i%3?'':i+'h';}),horas.map(function(x,i){return i+'h às '+(i+1)+'h: '+tempo(x);}))+'<div id="dica">Toque numa barra para ver o valor.</div></div>';
+  var d14=[];for(i=13;i>=0;i--)d14.push(diaBR(Date.now()-i*864e5));
+  var qt=d14.map(function(d){return dados[d]?Object.keys(dados[d]).length:0;});
+  h+='<div class="c"><h2>📅 Jogadores por dia (14 dias)</h2>'+colunas(qt,d14.map(function(d,i){return i%3===1?dm(d):'';}),qt.map(function(x,i){return dm(d14[i])+': '+x+' jogador(es)';}))+'</div>';
+  var om=Object.keys(modos).sort(function(a,b){return modos[b]-modos[a];});
+  h+='<div class="c"><h2>🎮 Tempo em cada parte do jogo</h2>'+(om.map(function(m){return '<div class="br"><span>'+nome(m)+'</span><div style="flex:1"><i style="width:'+Math.max(1,modos[m]/modos[om[0]]*100)+'%"></i></div><small>'+tempo(modos[m])+'</small></div>';}).join('')||'<small>Sem registro no período.</small>')+'</div>';
+  var ult=function(p){return p.u||(p.perfil&&p.perfil.upd)||0;};
+  var L=todos.filter(function(p){return !busca||String(p.n).toLowerCase().indexOf(busca.toLowerCase())>=0;}).sort(function(a,b){return ult(b)-ult(a);});
+  h+='<div class="c"><h2>👥 Jogadores e última entrada</h2><input id="q" placeholder="Buscar pelo nome" value="'+esc(busca)+'">'+L.slice(0,150).map(function(p){
+    var ms=Object.keys(p.m).sort(function(a,b){return p.m[b]-p.m[a];}),j=p.perfil;
+    return '<div class="p'+(abertos[p.id]?' ab':'')+'" data-id="'+esc(p.id)+'"><div><b>'+esc(p.n)+'</b><span>'+(p.u?quando(p.u):(ult(p)?'progresso: '+quando(ult(p)):'sem registro'))+'</span></div><small>'+(p.tot?tempo(p.tot)+' em '+p.dias+' dia(s) · mais em '+nome(ms[0]):'sem jogo registrado no período')+'</small><div class="dt">'+ms.map(function(m){return nome(m)+': '+tempo(p.m[m]);}).join('<br>')+(j?'<br><small>'+(+j.points||0)+' pontos · '+(+j.wins||0)+' vitórias · '+(+j.losses||0)+' derrotas</small>':'')+'</div></div>';}).join('')+'</div>';
+  h+='<p class="mt">Atualiza sozinho a cada 30 s. O tempo só conta com o jogo aberto na tela e em uso (para após 5 min sem toque). "Progresso" é a última mudança no ranking, de antes do registro começar.</p>';
+  var foco=document.activeElement&&document.activeElement.id==='q';
+  app.innerHTML=h;if(foco){var q=document.getElementById('q');q.focus();q.setSelectionRange(busca.length,busca.length);}
+}
+function dica(e){var t=e.target.closest('[data-dica]');if(t)document.getElementById('dica').textContent=t.dataset.dica;}
+document.addEventListener('pointerover',dica);
+document.addEventListener('click',function(e){dica(e);var b=e.target.closest('[data-dias]');if(b){dias=+b.dataset.dias;desenha();}var p=e.target.closest('.p[data-id]');if(p){abertos[p.dataset.id]=!abertos[p.dataset.id];p.classList.toggle('ab');}});
+document.addEventListener('input',function(e){if(e.target.id==='q'){busca=e.target.value;desenha();}});
+var adm=false;try{adm=/^[0-9a-f]{64}$/.test(localStorage.getItem('cf_admk')||'');}catch(e){}
+if(DEMO||adm){carrega();setInterval(function(){if(!document.hidden)carrega();},30000);}
+else document.getElementById('app').innerHTML='<div class="c">🔒 Só o administrador. Abra o jogo neste aparelho, ative o modo admin em Configurações → Código e volte aqui.</div>';
+</script></body></html>
