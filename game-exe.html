@@ -7294,10 +7294,10 @@ function mhPagina(novo,aviso){
   const j=c.querySelector('button.j');if(j){j.onclick=()=>mhJogar(j);j.focus({preventScroll:true});}
 }
 async function mhJogar(b){
-  if(window.__NEU){try{Neutralino.os.open(GAME_URL+'storymode/');}catch(e){}return;}
+  if(window.__NEU){try{Neutralino.os.open(GAME_URL+'storymode/'+(window.cfVai?cfVai(true):''));}catch(e){}return;}
   if(navigator.onLine===false){let tem=false;try{tem=(await caches.keys()).some(k=>k.indexOf('cfsm-')===0);}catch(e){}if(!tem){mhPagina(false,'Você está sem internet. Abra o Modo História uma vez com internet; depois ele funciona sem conexão.');return;}}
   b.textContent='Abrindo...';try{sessionStorage.setItem('cf_volta','1');}catch(e){}
-  setTimeout(()=>{b.textContent='Jogar';},4000);location.href=MH_SITE+'storymode/';
+  setTimeout(()=>{b.textContent='Jogar';},4000);location.href=MH_SITE+'storymode/'+(window.cfVai?cfVai(!!MH_SITE):'');
 }
 // aviso pequeno no alto da tela, para quem está no meio de uma partida
 function mhPilula(t){let p=document.getElementById('mhpil');if(!t){if(p)p.remove();return;}if(!p){p=document.createElement('div');p.id='mhpil';p.setAttribute('role','status');document.body.appendChild(p);}if(p.textContent!==t)p.textContent=t;}
@@ -7362,5 +7362,5 @@ function initApp(){
  }catch(e){}
  initApp();
 })();</script>
-<script>window.CF_BUILD=166;(function(){function p(u,erro){var s=document.createElement('script');s.src=u;s.onerror=erro||null;document.body.appendChild(s);}p('atividade.js',function(){p('https://thiagohxp2013-hash.github.io/cursedfate/atividade.js');});})();</script>
+<script>window.CF_BUILD=167;(function(){function p(u,erro){var s=document.createElement('script');s.src=u;s.onerror=erro||null;document.body.appendChild(s);}p('atividade.js',function(){p('https://thiagohxp2013-hash.github.io/cursedfate/atividade.js');});})();</script>
 </body></html>

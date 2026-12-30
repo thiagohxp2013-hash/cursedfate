@@ -4,12 +4,24 @@
 // pasta de onde este arquivo veio (no APK o jogo roda de dentro do aparelho, então precisa do endereço completo)
 var BASE=((document.currentScript&&document.currentScript.src)||'').replace(/atividade\.js.*$/,'');
 var DB=window.CF_DB||'https://cursedfate-b5f95-default-rtdb.firebaseio.com';
-var BUILD=166, PASSO=30, PARADO=5*60000;
+var BUILD=167, PASSO=30, PARADO=5*60000;
 var historia=/\/storymode(\/|$)/.test(location.pathname);
 
 // ---------- quem é
+// No APK o Modo História abre em outro endereço, que não conhece a conta: o jogo manda o apelido junto
+// (depois do #, que não vai para o servidor).
+if(historia){try{var h=/#cfq=([^&]+)/.exec(location.hash);if(h){localStorage.setItem('cf_quem',decodeURIComponent(h[1]));history.replaceState(null,'',location.pathname+location.search);}}catch(e){}}
+window.cfVai=function(fora){
+  try{
+    if(!fora){localStorage.removeItem('cf_quem');return '';} // mesmo endereço: a conta já está lá
+    var j=JSON.parse(localStorage.getItem('cf_accs')||'null'),p=j&&j.accs&&j.accs[j.cur];
+    var q=p&&p.id&&!p.guest?(p.hide?{h:1}:{i:p.id,n:p.name}):{};
+    return '#cfq='+encodeURIComponent(JSON.stringify(q));
+  }catch(e){return '';}
+};
 function eu(){
   var p=null;try{var j=JSON.parse(localStorage.getItem('cf_accs')||'null');p=j&&j.accs&&j.accs[j.cur];}catch(e){}
+  if(historia){try{var q=JSON.parse(localStorage.getItem('cf_quem')||'null');if(q)p=q.h?{hide:true}:q.i?{id:q.i,name:q.n}:null;}catch(e){}}
   if(p&&p.id&&!p.guest&&!p.hide)return{id:String(p.id).replace(/[^A-Za-z0-9_-]/g,'').slice(0,40),n:String(p.name||'Jogador').slice(0,24)};
   var a='';try{a=localStorage.getItem('cf_anon')||'';if(!a){a='anon_'+Math.random().toString(36).slice(2,10);localStorage.setItem('cf_anon',a);}}catch(e){a='anon_semid';}
   return{id:a,n:p&&p.hide?'Oculto':'Visitante'};
