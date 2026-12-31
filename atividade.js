@@ -4,7 +4,7 @@
 // pasta de onde este arquivo veio (no APK o jogo roda de dentro do aparelho, então precisa do endereço completo)
 var BASE=((document.currentScript&&document.currentScript.src)||'').replace(/atividade\.js.*$/,'');
 var DB=window.CF_DB||'https://cursedfate-b5f95-default-rtdb.firebaseio.com';
-var BUILD=168, PASSO=30, PARADO=5*60000;
+var BUILD=169, PASSO=30, PARADO=5*60000;
 var historia=/\/storymode(\/|$)/.test(location.pathname);
 
 // ---------- quem é
