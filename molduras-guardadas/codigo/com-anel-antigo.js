@@ -40,9 +40,9 @@ function charFrameCSS(id){
  const s=`.avatar.f_c_${id}`;const sim=FSIM[id];let deco='';
  if(sim){const [c,b,l]=sim;
   // posições calculadas sobre o anel: valem para qualquer tamanho de retrato
-  const p=(x,g,px)=>`calc(var(--s)*${(x-g/2).toFixed(4)} + ${px+8}px)`;
+  const p=(x,g,px)=>`calc(var(--s)*${(x-g/2+.2).toFixed(4)} + ${px-8}px)`;
   const item=(u,x,xp,y,yp,g)=>`${u} ${p(x,g,xp)} ${p(y,g,yp)}/calc(var(--s)*${g}) calc(var(--s)*${g}) no-repeat`;
-  deco=`${s}::after{content:'';position:absolute;inset:-16px;pointer-events:none;z-index:2;background:${[item(brasaoURI(b,c,aro),.5,4,1,2,.32),item(ladoURI(l,c),0,6,.5,4,.22),item(ladoURI(l,c),1,2,.5,4,.22)].join(',')}}`;}
+  deco=`${s}::after{content:'';position:absolute;inset:calc(var(--s)*-.2);pointer-events:none;z-index:2;background:${[item(brasaoURI(b,c,aro),.5,4,1,2,.32),item(ladoURI(l,c),0,6,.5,4,.22),item(ladoURI(l,c),1,2,.5,4,.22)].join(',')}}`;}
  return `${s}{position:relative;overflow:visible;border:4px solid transparent;background:linear-gradient(#34205a,#34205a) padding-box,${ring} border-box;box-shadow:${glow};${an}}`
   +`${s}>img,${s}>span{border-radius:50%}`+deco;
 }
