@@ -1087,7 +1087,7 @@ class Game{
   const nv=this.has(p,'novato');
   if(nv&&!f.novato&&me.some(x=>x!==nv&&x.hp<x.maxhp)) out.push({t:'novato',label:'Cura Mágica',desc:`Cura ${1+UP(nv,'cura')} ❤️ de um aliado (1x por turno)`,card:nv});
   const lu=this.has(p,'luna');
-  if(lu&&lu.used<2&&!lu.sil&&me.length) out.push({t:'luna',label:'Comando: Suporte',desc:'Cura 3 ❤️ e remove efeitos negativos; o alvo fica Paralisado por 1 turno (2x por jogo)',card:lu});
+  if(lu&&lu.used<2&&!lu.sil&&!(this.flags[p]&&this.flags[p].luna)&&me.length) out.push({t:'luna',label:'Comando: Suporte',desc:'Cura 3 ❤️ e remove efeitos negativos; o alvo fica Paralisado por 1 turno (2x por jogo)',card:lu});
   const av=this.has(p,'alves');
   if(av&&!f.alves&&this.alves[p]===0&&me.some(x=>x.s.res>=1)) out.push({t:'alves',label:'Equipamento Encantado',desc:'Aliado perde 1 🛡️; o próximo ataque do time causa +2',card:av});
   const imp=this.has(p,'impacto');
@@ -1129,7 +1129,7 @@ class Game{
  *useFree(p,a,arg){
   const f=this.flags[p];
   if(a.t==='novato'){const h=1+UP(a.card,'cura');arg.hp=Math.min(arg.maxhp,arg.hp+h);f.novato=true;this.msg(`💚 ${this.nm(a.card)} cura ${h} ❤️ de ${this.nm(arg)}`,{uid:arg.uid,kind:'heal',val:h});}
-  else if(a.t==='luna'){const h=Math.min(arg.maxhp-arg.hp,3);arg.hp+=h;arg.burn=0;arg.burnDmg=0;arg.bleed=-1;arg.poison=false;arg.sil=0;arg.para=2;a.card.used++;this.msg(`🌙 ${this.nm(a.card)} usa Comando: Suporte em ${this.nm(arg)}: cura ${h} ❤️, remove os efeitos negativos e o deixa Paralisado por 1 turno`,{uid:arg.uid,kind:'heal',val:h});}
+  else if(a.t==='luna'){const h=Math.min(arg.maxhp-arg.hp,3);arg.hp+=h;arg.burn=0;arg.burnDmg=0;arg.bleed=-1;arg.poison=false;arg.sil=0;arg.para=1;a.card.used++;this.flags[p].luna=true;this.msg(`🌙 ${this.nm(a.card)} usa Comando: Suporte em ${this.nm(arg)}: cura ${h} ❤️, remove os efeitos negativos e o deixa Paralisado por 1 turno`,{uid:arg.uid,kind:'heal',val:h});}
   else if(a.t==='bruxa'){const e=arg[0],k=arg[1];e.s[k]=Math.max(0,e.s[k]-2);a.card.used++;f.bruxa=true;this.msg(`🧙‍♀️ ${this.nm(a.card)} usa Poção Maliciosa: ${this.nm(e)} perde 2 ${ICON[k]}!`,{uid:e.uid,kind:'status',txt:'-2'+ICON[k]});}
   else if(a.t==='bola'){arg.burn=3;arg.burnDmg=2;a.card.used++;this.msg(`🔥 ${this.nm(a.card)} lança Bola de Fogo: ${this.nm(arg)} está Queimado!`,{uid:arg.uid,kind:'status',txt:'🔥'});}
   else if(a.t==='curildo'){this.sorte[p]=true;a.card.used+=1;this.msg(`🍀 ${this.nm(a.card)} ativa Anjo da Sorte: o próximo ataque do time é Pequeno Crítico!`,{uid:a.card.uid,kind:'buff',txt:'🍀'});}
@@ -1194,7 +1194,7 @@ class Game{
   const br=this.has(p,'bruxa');
   if(br&&foes.length&&br.hp<=8&&br.used<2&&!f.bruxa){const bd=this.board(p);let best=null;for(const e of foes)for(const k of S5){if(e.s[k]<=0)continue;const o=e.s[k];e.s[k]=Math.max(0,o-2);const v=this.board(p);e.s[k]=o;if(!best||v>best.v)best={v,e,k};}if(best&&best.v>bd+0.5)yield* this.useFree(p,{t:'bruxa',card:br},[best.e,best.k]);}
   const lu=this.has(p,'luna');
-  if(lu&&lu.used<2&&!lu.sil&&me.length){
+  if(lu&&lu.used<2&&!lu.sil&&!(this.flags[p]&&this.flags[p].luna)&&me.length){
    const bx=c=>{let b=0;for(const at of ATT)for(const t of foes){const v=this.exp(c,at,t)[0];if(v>b)b=v;}return b;};
    const ex=new Map(me.map(c=>[c,c.para>0?0:bx(c)]));
    const sorted=[...ex.values()].sort((a,b)=>b-a);
