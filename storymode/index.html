@@ -4994,7 +4994,7 @@ const ferido=()=>!semFer()&&(PR.fer||[]).some(x=>x>0),
 let vidT='',comeK='';
 function curaF(){if(!ferido())return 0;PR.fer=[0,0,0];sfx.up();heroes.forEach(h=>{const c=h.max-h.hp;h.hp=h.max;if(c>0){num(h.p.clone().setY(2.9),'+'+c,'#7dff8a',1.6);puff(h.p.clone().setY(.7),12,['#7dff8a','#fff','#ffc62b'],2.6,.18,-3)}});return 1}
 function vidaM(dt){const on=G.st=='mapa'&&!painel&&!G.cena&&ferido(),co=heroes[0].p.x>300&&heroes[0].p.z<-1026.5&&heroes[0].p.z>-1108&&!PR.tumba;if(co){vidT='';return}
- const t=on?heroes.map(h=>h.k+h.hp).join():'';if(t!=vidT){vidT=t;if(t)vidas();show('vid',!!t)}
+ const t=on?heroes.map(h=>h.k+h.hp+(FACE[h.k]==FACE.goblin?'g':'')+FACE[h.k].length).join():'';if(t!=vidT){vidT=t;if(t)vidas();show('vid',!!t)}
  if(on&&!PR.ferT&&!G.caca&&$('tip').classList.contains('off')&&(G.tFer=(G.tFer||0)+dt)>1.2){PR.ferT=1;const m='O machucado fica depois da luta. Descanse numa fogueira ou coma algo da mochila';tip(m);setTimeout(()=>{if(G.st=='mapa'&&!painel&&$('tip').textContent==m)tip()},6500)}}
 const curaB=()=>Math.max(0,...heroes.map(h=>efe(h,'cura')||0));
 function comeM(k,i){const o=COMIDA[k];if(!qtI(k)||!ferido())return;guardaI(k,-1);arrumaL();for(const h of o.todos?heroes:[heroes[i]]){const c=Math.min(o.cura+curaB(),h.max-h.hp);h.hp+=c;h.an='win';h.ta=0;h.q=0;if(c>0)num(h.p.clone().setY(2.9),'+'+c,'#7dff8a',1.6);puff(h.p.clone().setY(1.3),12,['#7dff8a','#fff'],3,.17,-2)}setTimeout(()=>{if(painel==2)heroes.forEach(h=>h.an='idle')},900);guardaV();salva();sfx.up()}
